@@ -1,7 +1,7 @@
 (function(){
 var TEST_BUILD=false; // Synchronisation Supabase activee.
 var SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co",SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
-var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),remoteReady=false,saveTimer=null,siteDataExtra={};
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),remoteReady=false,saveTimer=null,saveInFlight=false,siteDataExtra={},siteDataRevision=null;
 // Cache ELO : les calculs coûteux sont réutilisés tant que les résultats ne changent pas.
 var eloCache={},eloFingerprint=null,eloVersion=0,eloWorker=null,eloWorkerUrl=null,eloWorkerFailed=false,eloPending={},profileRankCacheState=null,profileRankCacheRunners=null,profileRankCacheValue=null,boardCacheState=null,boardCacheRunners=null,boardCacheValue={},fightMetricCacheState=null,fightMetricCache={},authUser=null,linkedRunner=null,pendingRunner=null,elocoinsBalance=0,referralCode='',referralUsageCount=0,avatarMap={},runnerDetails={},socialBusy=false;
 function invalidateEloCache(){
@@ -70,14 +70,39 @@ function save(dataChanged){
   if(remoteReady && S.admin && !TEST_BUILD){
     clearTimeout(saveTimer);
     saveTimer=setTimeout(async function(){
+      if(saveInFlight){
+        saveTimer=setTimeout(function(){save();},350);
+        return;
+      }
+      saveInFlight=true;
       try{
         var sess=await sb.auth.getSession();
-        if(!sess.data.session || sess.data.session.user.id!==ADMIN_AUTH_USER_ID)return;
+        if(!sess.data.session || sess.data.session.user.id!==ADMIN_AUTH_USER_ID){
+          msg.sync="Session administrateur expirée : reconnecte-toi. Aucune sauvegarde n'a été effectuée.";
+          render();
+          return;
+        }
+        if(!siteDataRevision)throw new Error("Version de référence absente. Recharge le site avant toute nouvelle sauvegarde.");
         var payload=Object.assign({},siteDataExtra,{runners:S.runners,races:S.races,chronos:S.chronos||[],likes:S.likes||{},liked:S.liked||{},trash:S.trash||[]});
-        var res=await sb.from("site_data").upsert({id:1,data:payload,updated_at:new Date().toISOString()},{onConflict:"id"});
-        if(res.error){console.error("Erreur sauvegarde Supabase",res.error);msg.sync="Erreur de sauvegarde Supabase : "+res.error.message;render();}
-        else {msg.sync="Modifications enregistrées sur le serveur.";}
-      }catch(err){console.error("Erreur sauvegarde Supabase",err);}
+        var nextRevision=new Date().toISOString();
+        var res=await sb.from("site_data").update({data:payload,updated_at:nextRevision}).eq("id",1).eq("updated_at",siteDataRevision).select("updated_at").maybeSingle();
+        if(res.error)throw res.error;
+        if(!res.data){
+          msg.sync="Conflit de sauvegarde : une autre version des données existe sur le serveur. Tes modifications n'ont pas écrasé cette version. Recharge le site avant de recommencer.";
+          console.error("Conflit de version site_data");
+          render();
+          return;
+        }
+        siteDataRevision=res.data.updated_at;
+        msg.sync="Sauvegarde confirmée : les modifications sont bien enregistrées sur le serveur.";
+        render();
+      }catch(err){
+        console.error("Erreur sauvegarde Supabase",err);
+        msg.sync="Échec de sauvegarde Supabase : "+(err&&err.message?err.message:"erreur inconnue")+". Les modifications ne sont pas confirmées sur le serveur.";
+        render();
+      }finally{
+        saveInFlight=false;
+      }
     },700);
   }
 }
@@ -2161,9 +2186,9 @@ sb.auth.onAuthStateChange(function(){setTimeout(async function(){await refreshRu
     var auth=await sb.auth.getSession();
     await refreshRunnerAuth();
     S.admin=false;
-    var q=await sb.from("site_data").select("data").eq("id",1).maybeSingle();
+    var q=await sb.from("site_data").select("data,updated_at").eq("id",1).maybeSingle();
     if(q.error)throw q.error;
-    if(q.data&&q.data.data){var d=q.data.data;if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides. Aucune donnée locale ou distante ne sera remplacée.");siteDataExtra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)siteDataExtra[k]=d[k];});S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];}else{throw new Error("Aucune ligne de données trouvée dans site_data (id=1). Aucune sauvegarde automatique effectuée.");}
+    if(q.data&&q.data.data){var d=q.data.data;if(!q.data.updated_at)throw new Error("Version de sauvegarde absente dans site_data. Aucune sauvegarde automatique ne sera autorisée.");siteDataRevision=q.data.updated_at;if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides. Aucune donnée locale ou distante ne sera remplacée.");siteDataExtra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)siteDataExtra[k]=d[k];});S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];}else{throw new Error("Aucune ligne de données trouvée dans site_data (id=1). Aucune sauvegarde automatique effectuée.");}
     remoteReady=true;try{localStorage.removeItem(KEY)}catch(ignoreLegacyCache){}loadUpcomingCourses();invalidateEloCache();reconcileStoredRankFilters();render();
   }catch(e){remoteReady=false;console.error("Lecture Supabase impossible :",e);msg.sync="Lecture Supabase impossible : "+(e.message||"erreur inconnue")+". Aucune sauvegarde automatique effectuée.";render();}
 })();
