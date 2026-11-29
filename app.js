@@ -445,7 +445,7 @@ function runnerProfile(id,isMine){
   addMedal(disciplineMedals.nature.silver,'🥈','Argent · Courses nature','#22C55E');
   addMedal(disciplineMedals.nature.bronze,'🥉','Bronze · Courses nature','#22C55E');
   var medalHTML='<div class="pf-medals">'+(medalItems.length?medalItems.join(''):'<p class="pf-section-copy">Aucune médaille obtenue pour le moment.</p>')+'</div>';
-  var distanceKm=0,departments={};mine.forEach(function(c){var raw=String(c.dist||'').toLowerCase().replace(',','.');var match=raw.match(/(\\d+(?:\\.\\d+)?)\\s*(km|kms|kilom[eè]tres?)/);if(match)distanceKm+=Number(match[1]);var dep=String(c.department||c.departement||'').trim();if(dep)departments[dep]=1;});
+  var distanceKm=0,departments={};mine.forEach(function(c){var raw=String(c.dist||'').toLowerCase().replace(',','.');var match=raw.match(/(\d+(?:\\.\d+)?)\s*(km|kms|kilom[eè]tres?)/);if(match)distanceKm+=Number(match[1]);var dep=String(c.department||c.departement||'').trim();if(dep)departments[dep]=1;});
   var bestPlace=null;mine.forEach(function(c){var pl=place(c);if(Number.isFinite(Number(pl))&&(!bestPlace||Number(pl)<bestPlace))bestPlace=Number(pl);});
   var formSummary='<div class="pf-form-summary"><div><strong>'+total+'</strong><span>Courses disputées</span></div><div><strong>'+(distanceKm?distanceKm.toLocaleString('fr-FR',{maximumFractionDigits:1})+' km':'—')+'</strong><span>Distance cumulée connue</span></div><div><strong>'+Object.keys(departments).length+'</strong><span>Départements</span></div><div><strong>'+(bestPlace?bestPlace+'e':'—')+'</strong><span>Meilleur classement</span></div></div>';
   var records={};mine.forEach(function(c){var a=c.results.filter(function(x){return x.id===id})[0],key=c.dist||'Distance non renseignée';if(a&&Number.isFinite(Number(a.time))&&(!records[key]||Number(a.time)<records[key].time))records[key]={time:Number(a.time),race:c.name,date:c.date}});
@@ -1268,12 +1268,12 @@ function parseDelimitedResults(txt,provider){
   function idx(h,tests){for(var i=0;i<h.length;i++){var x=norm(h[i]).trim();if(tests.some(function(re){return re.test(x)}))return i}return -1}
   function rank(v){var x=clean(v),m=x.match(/(?:^|\D)(\d{1,5})\s*(?:er|e|è|ème)?(?:\s|$)/i);return m?Number(m[1]):0}
   function time(v){
-    var x=clean(v).replace(/\\s/g,'').replace(/[’‘]/g,"'");
-    var m=x.match(/^(\\d{1,2})h(\\d{1,2})[':](\\d{2})$/i);
+    var x=clean(v).replace(/\s/g,'').replace(/[’‘]/g,"'");
+    var m=x.match(/^(\d{1,2})h(\d{1,2})[':](\d{2})$/i);
     if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
-    m=x.match(/^(\\d{1,2})h(\\d{1,2})$/i);
+    m=x.match(/^(\d{1,2})h(\d{1,2})$/i);
     if(m)return Number(m[1])*3600+Number(m[2])*60;
-    return /^\\d{1,2}:\\d{2}(?::\\d{2})?$/.test(x)?secs(x):0;
+    return /^\d{1,2}:\d{2}(?::\d{2})?$/.test(x)?secs(x):0;
   }
   function cellsOf(line){if(line.indexOf('|')>=0){var c=line.split('|').map(clean);if(c[0]==='')c.shift();if(c[c.length-1]==='')c.pop();return c}if(line.indexOf('\t')>=0)return line.split('\t').map(clean);return null}
   function category(v){return !!parseCategorySex(clean(v),"").cat}
@@ -1923,7 +1923,7 @@ document.addEventListener("click",function(e){
   else if(a==="view"){S.testPreview=null;S.publicProfile=null;if(v==="races"&&S.view!=="races"){}render2(v);if(v==="upcoming")loadUpcomingCourses();}
   else if(a==="publicprofile"){accountPopoverOpen=false;S.publicProfile=v;S.view="rank";savePrefs();render();window.scrollTo(0,0)}
   else if(a==="backrank"){S.publicProfile=null;S.view="rank";render();window.scrollTo(0,0)}
-  else if(a==="duelRunner"){var profileId=v,searchBox=b.closest(".pf-compare-search"),field=searchBox?searchBox.querySelector("input"):null;if(!field){var candidates=document.querySelectorAll("#duelRunnerSearch");field=candidates.length?candidates[candidates.length-1]:null;}var typed=String(field&&field.value||"").trim(),normalized=norm(typed).replace(/\\s+/g," ").trim(),matches=S.runners.filter(function(x){if(isAnonymousRunnerName(x.name))return false;var label=runnerSelectionLabel(x);return x.id!==profileId&&(norm(label).replace(/\\s+/g," ").trim()===normalized||norm(runnerDisplayName(x)).replace(/\\s+/g," ").trim()===normalized);});if(!typed){alert("Saisis le nom du coureur à comparer.");if(field)field.focus();return;}if(!matches.length){alert("Aucun coureur trouvé avec ce nom : "+typed+". Vérifie l’orthographe ou sélectionne une proposition.");if(field)field.focus();return;}if(matches.length>1){alert("Plusieurs coureurs portent ce nom. Affine la recherche.");if(field)field.focus();return;}S.profileDuelOpponentByRunner=S.profileDuelOpponentByRunner||{};S.profileDuelOpponentByRunner[profileId]=matches[0].id;S.profileTab="duel";render();}
+  else if(a==="duelRunner"){var profileId=v,searchBox=b.closest(".pf-compare-search"),field=searchBox?searchBox.querySelector("input"):null;if(!field){var candidates=document.querySelectorAll("#duelRunnerSearch");field=candidates.length?candidates[candidates.length-1]:null;}var typed=String(field&&field.value||"").trim(),normalized=norm(typed).replace(/\s+/g," ").trim(),matches=S.runners.filter(function(x){if(isAnonymousRunnerName(x.name))return false;var label=runnerSelectionLabel(x);return x.id!==profileId&&(norm(label).replace(/\s+/g," ").trim()===normalized||norm(runnerDisplayName(x)).replace(/\s+/g," ").trim()===normalized);});if(!typed){alert("Saisis le nom du coureur à comparer.");if(field)field.focus();return;}if(!matches.length){alert("Aucun coureur trouvé avec ce nom : "+typed+". Vérifie l’orthographe ou sélectionne une proposition.");if(field)field.focus();return;}if(matches.length>1){alert("Plusieurs coureurs portent ce nom. Affine la recherche.");if(field)field.focus();return;}S.profileDuelOpponentByRunner=S.profileDuelOpponentByRunner||{};S.profileDuelOpponentByRunner[profileId]=matches[0].id;S.profileTab="duel";render();}
   else if(a==="profiletab"){if(["overview","records","races","duel","infos"].indexOf(v)>=0){S.profileTab=v;render();}}
   else if(a==="shareProfile"){var runnerToShare=S.runners.filter(function(x){return x.id===v})[0];if(runnerToShare){var profileUrl=window.location.href.split("#")[0]+"#profil="+encodeURIComponent(v),shareText="Découvre le profil de "+runnerToShare.name+" sur ELO COURSE.";if(navigator.share){navigator.share({title:"Profil ELO COURSE — "+runnerToShare.name,text:shareText,url:profileUrl}).catch(function(err){if(err&&err.name!=="AbortError")alert("Le partage n’a pas pu être ouvert. Tu peux copier ce lien : "+profileUrl);});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(profileUrl).then(function(){alert("Lien du profil copié. Tu peux le partager !");}).catch(function(){prompt("Copie le lien du profil :",profileUrl);});}else{prompt("Copie le lien du profil :",profileUrl);}}}
   else if(a==="togglelike"){
@@ -2061,7 +2061,7 @@ document.addEventListener("click",function(e){
     (async function(){function showAccountMessage(message){msg.runnerAccount=message;var status=document.getElementById('runneraccountmsg');if(status)status.textContent=message;}try{
       var email=document.getElementById('runneremail'),password=document.getElementById('runnerpassword');
       if(a==='runner_signup'){
-        var chosen=getRunnerByName();var newRunnerName=(document.getElementById('signupfullname').value||'').trim().replace(/\\s+/g,' ');if(!chosen&&!newRunnerName){showAccountMessage('Sélectionne ta fiche existante ou renseigne ton nom et ton prénom pour en créer une nouvelle.');return;}
+        var chosen=getRunnerByName();var newRunnerName=(document.getElementById('signupfullname').value||'').trim().replace(/\s+/g,' ');if(!chosen&&!newRunnerName){showAccountMessage('Sélectionne ta fiche existante ou renseigne ton nom et ton prénom pour en créer une nouvelle.');return;}
         var sex=document.getElementById('signupsex').value,dob=document.getElementById('signupdob').value,terms=document.getElementById('signupterms').checked,consent=document.getElementById('signupconsent').checked,guardian=document.getElementById('signupguardian').checked,guardianEmail=document.getElementById('signupguardianemail').value.trim(),referralCode=(document.getElementById('signupreferral').value||'').trim().toUpperCase();
         if(referralCode&&!/^[A-Z0-9]{3,32}$/.test(referralCode)){showAccountMessage('Le code parrain doit contenir uniquement des lettres et des chiffres (3 à 32 caractères).');return;}
         if(!email.value.trim()||!password.value||password.value.length<8){showAccountMessage('Indique un e-mail et un mot de passe de 8 caractères minimum.');return;}
