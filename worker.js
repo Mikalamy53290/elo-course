@@ -111,14 +111,15 @@ async function sitemap(data, consentedIds, sections) {
   const fixed = ["/","/courses-a-venir","/boutique","/training","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site"];
   const urls = [];
   const included = new Set();
-  for (const p of [...fixed,...sections.map(section=>section.path)]) {
-    if (included.has(p)) continue;
-    included.add(p);
-    urls.push(`<url><loc>${SITE+p}</loc></url>`);
-  }
-  for (const c of upcoming) urls.push(`<url><loc>${esc(SITE+upcomingPath(c))}</loc></url>`);
-  for (const r of runners) urls.push(`<url><loc>${esc(SITE+profilePath(r))}</loc></url>`);
-  for (const r of races) urls.push(`<url><loc>${esc(SITE+racePath(r))}</loc></url>`);
+  const addPath = path => {
+    if (!path || included.has(path)) return;
+    included.add(path);
+    urls.push(`<url><loc>${esc(SITE+path)}</loc></url>`);
+  };
+  for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
+  for (const c of upcoming) addPath(upcomingPath(c));
+  for (const r of runners) addPath(profilePath(r));
+  for (const r of races) addPath(racePath(r));
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`;
 }
 async function routeSEO(request, env) {
