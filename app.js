@@ -12,7 +12,8 @@ function invalidateEloCache(){
   profileRankCacheState=null;profileRankCacheRunners=null;profileRankCacheValue=null;
 }
 
-var profileResultExclusions=[],profileExclusionsLoaded=false;\nfunction isProfileResultExcluded(runnerId,raceId){return profileResultExclusions.some(function(x){return String(x.runner_id)===String(runnerId)&&String(x.race_id)===String(raceId);});}\nvar accountPopoverOpen=false,accountMode="signup",upcomingCourses=[],raceListScrollY=0,raceListScrollOpen=null,privateRunnerDetails={},raceListCache=null,raceListCacheRaces=null,raceListCacheRunners=null,raceCitiesLoaded=false,raceCitiesLoading=null,pendingAccountsHtml=null,pendingAccountsLoaded=false,pendingAccountsLoading=false;
+var profileResultExclusions=[],profileExclusionsLoaded=false;
+function isProfileResultExcluded(runnerId,raceId){return profileResultExclusions.some(function(x){return String(x.runner_id)===String(runnerId)&&String(x.race_id)===String(raceId);});}\nvar accountPopoverOpen=false,accountMode="signup",upcomingCourses=[],raceListScrollY=0,raceListScrollOpen=null,privateRunnerDetails={},raceListCache=null,raceListCacheRaces=null,raceListCacheRunners=null,raceCitiesLoaded=false,raceCitiesLoading=null,pendingAccountsHtml=null,pendingAccountsLoaded=false,pendingAccountsLoading=false;
 function localDayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function rememberDailyLogin(){try{localStorage.setItem("elo-course-auth-day",localDayKey())}catch(e){}}
 var KEY="elo-site-v2",UI_KEY="elo-course-ui-v1",MINR=1,ADMIN_AUTH_USER_ID="26789cc4-2ac3-4129-95c8-2234b1dc748d",ALL={},CONTACT="mimi.6q@live.fr";
@@ -2197,7 +2198,8 @@ sb.auth.onAuthStateChange(function(){setTimeout(async function(){await refreshRu
     var q=await sb.from("site_data").select("data,updated_at").eq("id",1).maybeSingle();
     if(q.error)throw q.error;
     if(q.data&&q.data.data){var d=q.data.data;if(!q.data.updated_at)throw new Error("Version de sauvegarde absente dans site_data. Aucune sauvegarde automatique ne sera autorisée.");siteDataRevision=q.data.updated_at;if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides. Aucune donnée locale ou distante ne sera remplacée.");siteDataExtra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)siteDataExtra[k]=d[k];});S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];}else{throw new Error("Aucune ligne de données trouvée dans site_data (id=1). Aucune sauvegarde automatique effectuée.");}
-    var exclusionsQuery=await sb.from('runner_result_exclusions').select('runner_id,race_id');if(exclusionsQuery.error)throw exclusionsQuery.error;profileResultExclusions=Array.isArray(exclusionsQuery.data)?exclusionsQuery.data:[];profileExclusionsLoaded=true;\n    remoteReady=true;try{localStorage.removeItem(KEY)}catch(ignoreLegacyCache){}loadUpcomingCourses();invalidateEloCache();reconcileStoredRankFilters();render();
+    var exclusionsQuery=await sb.from('runner_result_exclusions').select('runner_id,race_id');if(exclusionsQuery.error)throw exclusionsQuery.error;profileResultExclusions=Array.isArray(exclusionsQuery.data)?exclusionsQuery.data:[];profileExclusionsLoaded=true;
+    remoteReady=true;try{localStorage.removeItem(KEY)}catch(ignoreLegacyCache){}loadUpcomingCourses();invalidateEloCache();reconcileStoredRankFilters();render();
   }catch(e){remoteReady=false;console.error("Lecture Supabase impossible :",e);msg.sync="Lecture Supabase impossible : "+(e.message||"erreur inconnue")+". Aucune sauvegarde automatique effectuée.";render();}
 })();
 
