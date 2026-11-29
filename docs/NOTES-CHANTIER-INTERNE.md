@@ -30,3 +30,7 @@
 - Accepter les durées au format minutes:secondes, notamment `38:42` (et le format virgule déjà proposé).
 - Ne pas arrondir la durée à la minute entière.
 - Calculer l'allure à partir de la durée exacte et de la distance : pour 6,38 km en 38 min 42 s, afficher environ `6:04 /km`.
+
+## Carnet d’entraînement — suivi interne
+- Le plan d’entraînement est actuellement calculé dans le navigateur et conservé localement sur l’appareil (`localStorage`). Il n’est pas synchronisé avec le compte ELO COURSE.
+- Ne pas afficher ces limites techniques dans l’interface publique ; conserver une présentation simple. Réexaminer la synchronisation de compte lors d’un chantier dédié.
