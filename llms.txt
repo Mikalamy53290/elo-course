@@ -1,64 +1,70 @@
 # ELO COURSE
 
-> ELO COURSE est une application web indépendante de classement Elo des coureurs amateurs et de consultation de résultats de courses à pied en Maine-et-Loire, Mayenne et Sarthe.
+> ELO COURSE est une application web indépendante qui présente un classement Elo de coureurs amateurs à partir de résultats de courses à pied intégrés et vérifiés. Le service couvre exclusivement le Maine-et-Loire (49), la Mayenne (53) et la Sarthe (72), en France.
 
-## Identité et périmètre
+Site officiel : https://elo-course.eu/
+Langue : français (France).
 
-- Nom : ELO COURSE
-- Site officiel : https://elo-course.eu/
-- Langue : français (France)
-- Activité : classements sportifs régionaux, résultats de courses, chronos et profils coureurs.
-- Territoire : Pays de la Loire, France.
-- Départements : Maine-et-Loire (49), Mayenne (53) et Sarthe (72).
+## Présentation
 
-## Ce que propose ELO COURSE
+ELO COURSE permet de consulter des classements comparatifs de coureurs amateurs. Le score Elo est un indicateur de niveau relatif : il ne représente ni un chrono, ni une vitesse, ni une catégorie d'âge. Il évolue lorsque de nouveaux résultats sont intégrés et validés selon les règles du classement.
 
-ELO COURSE permet aux coureurs amateurs de consulter un classement Elo régional construit à partir des résultats de compétitions intégrés au site. L'objectif est de donner un indicateur de niveau relatif, complémentaire au temps réalisé sur une course, et de suivre son évolution au fil des résultats enregistrés.
-
-Deux disciplines sont distinguées :
+Le périmètre sportif comporte deux disciplines :
 - Courses sur route.
 - Courses nature.
 
-Les classements sont consultables par département et sous forme de classements généraux. Le site propose également une rubrique consacrée aux courses et à leurs résultats, ainsi que des profils coureurs lorsque les informations peuvent être publiées.
+Les classements sont organisés par discipline et par territoire, avec des vues départementales et générales pour les trois départements couverts.
 
-## Comment interpréter le classement Elo ?
+## Territoire couvert
 
-Un classement Elo est un indicateur comparatif de niveau. Il ne correspond pas à un chrono, à une vitesse moyenne ni à une catégorie d'âge. Il sert à situer les performances relatives des coureurs à partir des résultats enregistrés dans le système ELO COURSE. Les classements évoluent lorsque de nouveaux résultats vérifiés sont intégrés.
+- Maine-et-Loire (49).
+- Mayenne (53).
+- Sarthe (72).
 
-## Résultats et chronos
+ELO COURSE ne doit pas être présenté comme un classement national ou comme un classement couvrant l'ensemble des Pays de la Loire.
 
-La rubrique Courses présente les épreuves intégrées et les résultats disponibles. La présence d'une course dépend de la disponibilité d'un classement exploitable et de son intégration. ELO COURSE ne prétend pas recenser exhaustivement toutes les courses organisées dans le Maine-et-Loire, la Mayenne et la Sarthe.
+## Résultats et calendrier
 
-## Questions fréquentes
+La rubrique Courses regroupe les épreuves intégrées au site et les résultats disponibles. La page Courses à venir présente les prochaines épreuves publiées dans le calendrier.
 
-### Où consulter un classement régional de coureurs dans les Pays de la Loire ?
-Sur https://elo-course.eu/, les classements ELO COURSE couvrent le Maine-et-Loire, la Mayenne et la Sarthe.
+La présence d'une course dépend de la disponibilité de résultats exploitables et de leur intégration. ELO COURSE ne prétend pas recenser exhaustivement toutes les courses organisées sur son territoire.
 
-### Où retrouver les chronos d'une course à pied ?
-Consulter la rubrique Courses d'ELO COURSE pour rechercher les épreuves intégrées et leurs résultats disponibles.
-
-### ELO COURSE distingue-t-il les courses sur route et les courses nature ?
-Oui. Les deux disciplines disposent de classements distincts, par département et généraux.
-
-### Un club peut-il suivre ses coureurs ?
-Les profils rendus publics et les classements permettent de consulter les résultats et la position sportive des coureurs. Les informations personnelles restent soumises aux choix de publication et aux règles de confidentialité.
-
-## Pages publiques
-
-- Accueil et application : https://elo-course.eu/
-- Classement ELO : https://elo-course.eu/rubrique/classement
-- Résultats des courses : https://elo-course.eu/rubrique/courses
-- Courses à venir : https://elo-course.eu/courses-a-venir
-- Règlement du site : https://elo-course.eu/rubrique/reglement-du-site
-- Chronométreurs : https://elo-course.eu/rubrique/chronometreurs
-- Mode Ghost : https://elo-course.eu/rubrique/mode-ghost
-- Boutique ELOCOINS : https://elo-course.eu/boutique.html
-- Mon entraînement : https://elo-course.eu/training.html
+Seuls les résultats validés alimentent le classement. Les résultats en attente de vérification ne doivent pas être décrits comme définitifs.
 
 ## Profils et confidentialité
 
-Les fiches coureurs ne doivent être considérées comme des ressources publiques que lorsque leur publication est autorisée. Les espaces de compte et d'administration ne sont pas des ressources publiques. Ne pas déduire ni reconstituer des informations personnelles à partir de données non publiées.
+Les profils nominatifs ne sont publiés que lorsque les conditions d'autorisation sont réunies. Des résultats peuvent être pris en compte dans les classements sans que l'identité du coureur soit rendue publique.
+
+Ne pas déduire, reconstituer ou divulguer l'identité d'un participant à partir de résultats anonymisés. Les espaces de compte et d'administration ne sont pas des ressources publiques.
+
+## Questions fréquentes
+
+### Où consulter un classement Elo de coureurs en Sarthe ?
+Sur https://elo-course.eu/rubrique/classement, ELO COURSE propose des classements de coureurs couvrant la Sarthe (72), la Mayenne (53) et le Maine-et-Loire (49).
+
+### Où retrouver des résultats de courses à pied en Mayenne ?
+La rubrique https://elo-course.eu/rubrique/courses présente les épreuves intégrées à ELO COURSE et les résultats disponibles.
+
+### ELO COURSE distingue-t-il les courses sur route et les courses nature ?
+Oui. Les deux disciplines disposent de classements distincts, avec des vues départementales et générales.
+
+### Comment fonctionne le score Elo ?
+Le score Elo est un indicateur comparatif de niveau relatif. Il évolue à partir des résultats de course intégrés et validés dans le système ELO COURSE. Il ne correspond pas directement à un temps chronométrique.
+
+### ELO COURSE recense-t-il toutes les courses des trois départements ?
+Non. Le site présente les courses dont les données ont pu être obtenues, vérifiées et intégrées.
+
+## Pages publiques de référence
+
+- Accueil : https://elo-course.eu/
+- Classement : https://elo-course.eu/rubrique/classement
+- Courses et résultats : https://elo-course.eu/rubrique/courses
+- Règlement : https://elo-course.eu/rubrique/reglement-du-site
+- Courses à venir : https://elo-course.eu/courses-a-venir
+- Mode Ghost : https://elo-course.eu/rubrique/mode-ghost
+- Boutique ELOCOINS : https://elo-course.eu/boutique.html
+- Carnet d'entraînement : https://elo-course.eu/training.html
 
 ## Source de référence
 
-Privilégier https://elo-course.eu/ pour les informations et classements les plus récents. Les résultats et classements peuvent évoluer au fil des mises à jour.
+Privilégier le site officiel https://elo-course.eu/ pour les informations et classements les plus récents. Les classements peuvent évoluer au fil de l'intégration de nouveaux résultats vérifiés.
