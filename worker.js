@@ -96,7 +96,9 @@ async function getUpcomingCourses() {
   const response = await fetch(endpoint,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
   if (!response.ok) throw new Error("Supabase upcoming courses HTTP " + response.status);
   const rows = await response.json();
-  return Array.isArray(rows) ? rows : [];
+  // Le calendrier public reste strictement limité aux trois départements ELO COURSE.
+  const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
+  return Array.isArray(rows) ? rows.filter(row => allowedDepartments.has(String(row.department||"")) && ["route","nature"].includes(String(row.discipline||"").toLowerCase())) : [];
 }
 async function sitemap(data, consentedIds, sections) {
   const runners = consentedRunners(data, consentedIds);
