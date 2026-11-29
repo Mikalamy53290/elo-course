@@ -110,6 +110,10 @@ async function sitemap(data, consentedIds, sections) {
 }
 async function routeSEO(request, env) {
   const url = new URL(request.url), path = decodeURI(url.pathname);
+  // /rubrique sans identifiant ne correspond à aucune rubrique : retour à l’accueil.
+  if (path === "/rubrique" || path === "/rubrique/") {
+    return new Response(null,{status:301,headers:{"location":SITE+"/","cache-control":"public, max-age=3600"}});
+  }
   if (path === "/robots.txt") {
     const robots = [
       "User-agent: *",
