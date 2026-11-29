@@ -123,8 +123,16 @@ async function sitemap(data, consentedIds, sections) {
 }
 async function routeSEO(request, env) {
   const url = new URL(request.url), path = decodeURI(url.pathname);
-  // /boutique et /training sont les URL propres canoniques.
-  // Les assets Cloudflare servent automatiquement les fichiers .html correspondants.
+  // Servir explicitement les fichiers HTML derrière leurs URL canoniques propres.
+  // Évite les redirections en boucle du résolveur d'assets Cloudflare sur /training.
+  if (path === "/boutique" || path === "/boutique/") {
+    const target = new URL("/boutique.html", url);
+    return env.ASSETS.fetch(new Request(target, request));
+  }
+  if (path === "/training" || path === "/training/") {
+    const target = new URL("/training.html", url);
+    return env.ASSETS.fetch(new Request(target, request));
+  }
   // Ancienne rubrique retirée du site : conserver les données Supabase et rediriger les anciens liens.
   if (path === "/rubrique/chronometreurs" || path === "/rubrique/chronometreur") {
     return new Response(null,{status:301,headers:{"location":SITE+"/rubrique/courses","cache-control":"public, max-age=86400"}});
