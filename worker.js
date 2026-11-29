@@ -298,7 +298,30 @@ async function routeSEO(request, env) {
   const body=isUpcoming
     ? `<h1>${esc(race.name||"Course à venir")}</h1><p class="muted">${esc(dateFR(race.date))} · ${esc(race.dist||"Distance non précisée")} · ${esc(race.department||race.departement||"Sarthe, Mayenne ou Maine-et-Loire")}</p><p>Cette épreuve figure au calendrier public d’ELO COURSE. Retrouvez les informations disponibles sur sa date, sa distance et son territoire. Les résultats seront affichés lorsqu’ils auront été publiés et intégrés au classement.</p><a class="cta" href="/courses-a-venir">Voir toutes les courses à venir</a><a href="/">Retour au site</a>`
     : `<h1>${isMaineLibre ? "Résultats du 10 km du Mans 2026 – Le Maine Libre" : esc(race.name||"Course")}</h1><p class="muted">${isMaineLibre ? "21 novembre 2026 · 10 km · départ du Mans, arrivée à Allonnes (Sarthe)" : esc(dateFR(race.date))} · ${esc(race.dist||"Distance non précisée")} · ${esc(race.department||race.departement||"Sarthe, Mayenne ou Maine-et-Loire")}</p><p>${isMaineLibre ? "Retrouvez le classement et les résultats du 10 km du Mans, également appelé 10 km Le Maine Libre. Cette course de 10 kilomètres relie Le Mans à Allonnes. ELO COURSE présente les résultats publiés, les chronos disponibles et les profils de coureurs ayant autorisé leur affichage. Les résultats validés alimentent également le classement Elo des coureurs." : "Consultez les résultats disponibles de cette épreuve et les chronos publiés. Les résultats validés alimentent le classement ELO COURSE pour les coureurs concernés."}</p><div class="stats"><div class="stat"><strong>${results.length}</strong>résultats publiés</div><div class="stat"><strong>${publicResultRows.length}</strong>profils autorisés à être affichés</div></div><section class="panel"><h2>Classement de la course</h2>${resultList?'<ol class="list">'+resultList+'</ol>':'<p>Les résultats de cette épreuve sont comptabilisés, mais aucune identité de participant n’est actuellement publiée sur cette fiche.</p>'}${anonymizedCount?'<p class="muted">'+anonymizedCount+' résultat(s) sont conservés sous forme anonymisée afin de respecter les choix de publication des participants.</p>':''}${results.length>100?'<p class="muted">Les 100 premières places sont affichées ici. Les autres résultats restent comptabilisés dans le classement ELO COURSE.</p>':''}</section><a class="cta" href="/?course=${encodeURIComponent(String(race.id))}">Voir tous les résultats sur ELO COURSE</a><a href="/">Retour au site</a>`;
-  return new Response(layout({title,description,canonical:SITE+racePath(race),body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+  const raceUrl = SITE+racePath(race);
+  const eventSchema = {
+    "@context":"https://schema.org",
+    "@type":"SportsEvent",
+    "name":race.name||"Course à pied",
+    ...(race.date?{"startDate":String(race.date).slice(0,10)}:{}),
+    "eventStatus":isUpcoming?"https://schema.org/EventScheduled":"https://schema.org/EventCompleted",
+    "url":raceUrl,
+    "description":description,
+    ...(race.location?{"location":{"@type":"Place","name":race.location}}:{})
+  };
+  const breadcrumbSchema = {
+    "@context":"https://schema.org",
+    "@type":"BreadcrumbList",
+    "itemListElement":[
+      {"@type":"ListItem","position":1,"name":"Accueil","item":SITE+"/"},
+      {"@type":"ListItem","position":2,"name":"Résultats des courses","item":SITE+"/rubrique/courses"},
+      {"@type":"ListItem","position":3,"name":race.name||"Course","item":raceUrl}
+    ]
+  };
+  const structuredData = '<script type="application/ld+json">'+JSON.stringify(eventSchema).replace(/</g,"\\u003c")+'</script>'
+    +'<script type="application/ld+json">'+JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c")+'</script>';
+  const internalLinks = '<nav aria-label="Explorer ELO COURSE"><p><a href="/rubrique/courses">Tous les résultats des courses</a> · <a href="/rubrique/classement">Classement ELO des coureurs</a> · <a href="/courses-a-venir">Courses à venir</a></p></nav>';
+  return new Response(layout({title,description,canonical:raceUrl,body:body+internalLinks+structuredData}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
 }
 export default {
   async fetch(request, env) {
