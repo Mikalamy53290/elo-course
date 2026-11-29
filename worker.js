@@ -121,6 +121,10 @@ async function sitemap(data, consentedIds, sections) {
 }
 async function routeSEO(request, env) {
   const url = new URL(request.url), path = decodeURI(url.pathname);
+  // Ancienne rubrique retirée du site : conserver les données Supabase et rediriger les anciens liens.
+  if (path === "/rubrique/chronometreurs" || path === "/rubrique/chronometreur") {
+    return new Response(null,{status:301,headers:{"location":SITE+"/rubrique/courses","cache-control":"public, max-age=86400"}});
+  }
   // /rubrique sans identifiant ne correspond à aucune rubrique : retour à l’accueil.
   if (path === "/rubrique" || path === "/rubrique/") {
     return new Response(null,{status:301,headers:{"location":SITE+"/","cache-control":"public, max-age=3600"}});
