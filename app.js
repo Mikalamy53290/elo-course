@@ -1267,7 +1267,14 @@ function parseDelimitedResults(txt,provider){
   function clean(v){return String(v||'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/<img\b[^>]*>/gi,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/<[^>]*>/g,'').replace(/\*\*/g,'').replace(/`/g,'').replace(/\s+/g,' ').trim()}
   function idx(h,tests){for(var i=0;i<h.length;i++){var x=norm(h[i]).trim();if(tests.some(function(re){return re.test(x)}))return i}return -1}
   function rank(v){var x=clean(v),m=x.match(/(?:^|\D)(\d{1,5})\s*(?:er|e|è|ème)?(?:\s|$)/i);return m?Number(m[1]):0}
-  function time(v){var x=clean(v).replace(/\s/g,'');return /^\d{1,2}:\d{2}(?::\d{2})?$/.test(x)?secs(x):0}
+  function time(v){
+    var x=clean(v).replace(/\\s/g,'').replace(/[’‘]/g,"'");
+    var m=x.match(/^(\\d{1,2})h(\\d{1,2})[':](\\d{2})$/i);
+    if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
+    m=x.match(/^(\\d{1,2})h(\\d{1,2})$/i);
+    if(m)return Number(m[1])*3600+Number(m[2])*60;
+    return /^\\d{1,2}:\\d{2}(?::\\d{2})?$/.test(x)?secs(x):0;
+  }
   function cellsOf(line){if(line.indexOf('|')>=0){var c=line.split('|').map(clean);if(c[0]==='')c.shift();if(c[c.length-1]==='')c.pop();return c}if(line.indexOf('\t')>=0)return line.split('\t').map(clean);return null}
   function category(v){return !!parseCategorySex(clean(v),"").cat}
   for(var li=0;li<lines.length;li++){
