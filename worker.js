@@ -12,6 +12,7 @@ const validName = (v) => {
 };
 const profilePath = r => "/coureur/" + slug(r.name) + "--" + encodeURIComponent(String(r.id));
 const racePath = r => "/course/" + slug(r.name) + "--" + encodeURIComponent(String(r.id));
+const upcomingPath = c => "/agenda/" + slug(c.race_name) + "--" + encodeURIComponent(String(c.id));
 const fmtTime = value => {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return "";
@@ -89,8 +90,17 @@ async function getSections(env) {
     return found;
   } catch (_) { return []; }
 }
+async function getUpcomingCourses() {
+  const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
+  const endpoint = SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
+  const response = await fetch(endpoint,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+  if (!response.ok) throw new Error("Supabase upcoming courses HTTP " + response.status);
+  const rows = await response.json();
+  return Array.isArray(rows) ? rows : [];
+}
 async function sitemap(data, consentedIds, sections) {
   const runners = consentedRunners(data, consentedIds);
+  const upcoming = await getUpcomingCourses();
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
   const races = (data.races || []).filter(r => r && r.id != null && (
     (r.results || []).some(x => !x.pending) ||
@@ -104,6 +114,7 @@ async function sitemap(data, consentedIds, sections) {
     included.add(p);
     urls.push(`<url><loc>${SITE+p}</loc></url>`);
   }
+  for (const c of upcoming) urls.push(`<url><loc>${esc(SITE+upcomingPath(c))}</loc></url>`);
   for (const r of runners) urls.push(`<url><loc>${esc(SITE+profilePath(r))}</loc></url>`);
   for (const r of races) urls.push(`<url><loc>${esc(SITE+racePath(r))}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`;
@@ -185,15 +196,28 @@ async function routeSEO(request, env) {
   }
   if (path === "/courses-a-venir") {
     try {
-      const data = await getData(env);
-      const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
-      const upcoming = (data.races || []).filter(r => r && r.id != null && r.date && String(r.date).slice(0,10) >= today)
-        .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-      const items = upcoming.map(r => `<li><strong><a href="${esc(SITE+racePath(r))}">${esc(r.name||"Course à venir")}</a></strong> · ${esc(dateFR(r.date))} · ${esc(r.dist||"Distance à préciser")} · ${esc(r.department||r.departement||"Sarthe, Mayenne ou Maine-et-Loire")}</li>`).join("");
-      const body = `<h1>Courses à venir en Sarthe, Mayenne et Maine-et-Loire</h1><p>Retrouvez le calendrier des prochaines courses sur route et courses nature référencées par ELO COURSE dans les départements 72, 53 et 49. Les dates, distances et lieux sont ceux enregistrés dans le calendrier du site.</p><section class="panel"><h2>Prochaines épreuves</h2>${upcoming.length ? '<ol class="list">'+items+'</ol>' : '<p>Aucune course future n’est actuellement publiée dans le calendrier. Consultez à nouveau cette page pour les prochaines mises à jour.</p>'}</section><a class="cta" href="/?view=upcoming">Ouvrir le calendrier dans ELO COURSE</a><a href="/">Retour à l’accueil</a>`;
-      return new Response(layout({title:"Courses à venir – Calendrier des courses | ELO COURSE",description:"Calendrier des prochaines courses sur route et courses nature en Sarthe (72), Mayenne (53) et Maine-et-Loire (49). Dates, distances et résultats sur ELO COURSE.",canonical:SITE+"/courses-a-venir",body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+      const upcoming = await getUpcomingCourses();
+      const items = upcoming.map(c => "<li><strong><a href=\"" + esc(SITE+upcomingPath(c)) + "\">" + esc(c.race_name||"Course à venir") + "</a></strong> · " + esc(dateFR(c.race_date)) + " · " + esc(c.distance||"Distance à préciser") + " · " + esc(c.location||c.department||"Sarthe, Mayenne ou Maine-et-Loire") + "</li>").join("");
+      const body = "<h1>Courses à venir en Sarthe, Mayenne et Maine-et-Loire</h1><p>Retrouvez les épreuves annoncées en Sarthe (72), Mayenne (53) et Maine-et-Loire (49), avec leurs dates, distances et informations publiques.</p><section class=\"panel\"><h2>Prochaines épreuves</h2>" + (upcoming.length ? "<ol class=\"list\">"+items+"</ol>" : "<p>Aucune course future n’est actuellement publiée dans le calendrier.</p>") + "</section><a class=\"cta\" href=\"/?view=upcoming\">Ouvrir le calendrier dans ELO COURSE</a><a href=\"/\">Retour à l’accueil</a>";
+      return new Response(layout({title:"Courses à venir en Sarthe, Mayenne et Maine-et-Loire | ELO COURSE",description:"Calendrier des prochaines courses sur route et courses nature en Sarthe (72), Mayenne (53) et Maine-et-Loire (49).",canonical:SITE+"/courses-a-venir",body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
     } catch(e) {
       return new Response(layout({title:"Courses à venir | ELO COURSE",description:"Calendrier des prochaines courses en Sarthe, Mayenne et Maine-et-Loire.",canonical:SITE+"/courses-a-venir",body:"<h1>Courses à venir</h1><p>Le calendrier est momentanément indisponible. Réessayez dans quelques instants.</p>"}),{status:503,headers:{"content-type":"text/html; charset=utf-8","retry-after":"60"}});
+    }
+  }
+  if (path.startsWith("/agenda/")) {
+    try {
+      const id=parseId(path,"/agenda/");
+      const upcoming=await getUpcomingCourses();
+      const course=upcoming.find(c=>String(c.id)===id);
+      if(!course) return new Response("Cette annonce n’est plus publiée.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+      const title=(course.race_name||"Course à venir")+" – "+dateFR(course.race_date)+" | ELO COURSE";
+      const description=(course.race_name||"Course à venir")+" : "+dateFR(course.race_date)+", "+(course.distance||"distance à préciser")+", "+(course.location||course.department||"Sarthe, Mayenne ou Maine-et-Loire")+". Informations publiques sur ELO COURSE.";
+      const poster=course.poster_url&&/^https:\/\//i.test(course.poster_url)?"<p><img src=\""+esc(course.poster_url)+"\" alt=\"Affiche "+esc(course.race_name||"la course")+"\" style=\"max-width:100%;height:auto\"></p>":"";
+      const registration=course.registration_url&&/^https:\/\//i.test(course.registration_url)?"<p><a class=\"cta\" href=\""+esc(course.registration_url)+"\" rel=\"nofollow\">Consulter les informations officielles de la course</a></p>":"";
+      const body="<h1>"+esc(course.race_name||"Course à venir")+"</h1><p>"+esc(dateFR(course.race_date))+" · "+esc(course.distance||"Distance à préciser")+" · "+esc(course.department||"")+"</p><p>"+esc(course.location||"")+"</p>"+poster+"<p>"+esc(course.description||"Retrouvez les informations publiques de cette épreuve sur ELO COURSE.")+"</p>"+registration+"<p><a href=\"/courses-a-venir\">Retour au calendrier des courses à venir</a></p>";
+      return new Response(layout({title,description,canonical:SITE+upcomingPath(course),body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+    } catch(e) {
+      return new Response("Fiche de course momentanément indisponible.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","retry-after":"60"}});
     }
   }
   const sections = path.startsWith("/rubrique/") ? await getSections(env) : [];
