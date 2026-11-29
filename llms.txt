@@ -62,8 +62,8 @@ Non. Le site présente les courses dont les données ont pu être obtenues, vér
 - Règlement : https://elo-course.eu/rubrique/reglement-du-site
 - Courses à venir : https://elo-course.eu/courses-a-venir
 - Mode Ghost : https://elo-course.eu/rubrique/mode-ghost
-- Boutique ELOCOINS : https://elo-course.eu/boutique.html
-- Carnet d'entraînement : https://elo-course.eu/training.html
+- Boutique ELOCOINS : https://elo-course.eu/boutique
+- Carnet d'entraînement : https://elo-course.eu/training
 
 ## Source de référence
 
