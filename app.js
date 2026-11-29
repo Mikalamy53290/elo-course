@@ -422,7 +422,8 @@ function runnerProfile(id,isMine){
   var p=allState[id+"|X"];
   // Un seul tri construit les rangs général, sexe et catégorie ; le résultat est réutilisé entre profils.
   var rankIndex=profileRankIndex(allState),idx=(rankIndex.global[id]||0)-1,allRankedCount=rankIndex.total;
-  var mine=S.races.filter(function(c){return !isProfileResultExcluded(id,c.id)&&c.results.some(function(a){return a.id===id})});\n  var excludedMine=S.races.filter(function(c){return isProfileResultExcluded(id,c.id)&&c.results.some(function(a){return a.id===id})});
+  var mine=S.races.filter(function(c){return !isProfileResultExcluded(id,c.id)&&c.results.some(function(a){return a.id===id})});
+  var excludedMine=S.races.filter(function(c){return isProfileResultExcluded(id,c.id)&&c.results.some(function(a){return a.id===id})});
   var total=mine.length,liked=!!S.liked[id],eloMax=p&&p.n?Math.max.apply(null,p.hist):0,since=p&&p.n?p.elo-1500:0;
   function place(c){var a=null,ownIndex=-1;c.results.forEach(function(x,i){if(x.id===id){a=x;ownIndex=i;}});if(a&&Number(a.rk)>0)return Number(a.rk);if(!a)return 0;var target=Number(a.time),ahead=0;c.results.forEach(function(x,i){var t=Number(x.time);if(Number.isFinite(t)&&(t<target||(t===target&&i<ownIndex)))ahead++;});return ahead+1}
   var medals={gold:0,silver:0,bronze:0},disciplineMedals={route:{gold:0,silver:0,bronze:0},nature:{gold:0,silver:0,bronze:0}};mine.forEach(function(c){var n=place(c),d=raceDiscipline(c);if(n===1){medals.gold++;disciplineMedals[d].gold++;}else if(n===2){medals.silver++;disciplineMedals[d].silver++;}else if(n===3){medals.bronze++;disciplineMedals[d].bronze++;}});
