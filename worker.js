@@ -123,13 +123,8 @@ async function sitemap(data, consentedIds, sections) {
 }
 async function routeSEO(request, env) {
   const url = new URL(request.url), path = decodeURI(url.pathname);
-  // Normaliser les anciennes URL sans extension vers les vraies pages statiques.
-  if (path === "/boutique" || path === "/boutique/") {
-    return new Response(null,{status:301,headers:{"location":SITE+"/boutique.html","cache-control":"public, max-age=86400"}});
-  }
-  if (path === "/training" || path === "/training/") {
-    return new Response(null,{status:301,headers:{"location":SITE+"/training.html","cache-control":"public, max-age=86400"}});
-  }
+  // /boutique et /training sont les URL propres canoniques.
+  // Les assets Cloudflare servent automatiquement les fichiers .html correspondants.
   // Ancienne rubrique retirée du site : conserver les données Supabase et rediriger les anciens liens.
   if (path === "/rubrique/chronometreurs" || path === "/rubrique/chronometreur") {
     return new Response(null,{status:301,headers:{"location":SITE+"/rubrique/courses","cache-control":"public, max-age=86400"}});
