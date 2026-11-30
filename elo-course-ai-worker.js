@@ -1,5 +1,5 @@
-const SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co";
-const SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
+const SUPABASE_URL="https://eeibhnvqmemtjnudmjmz.supabase.co";
+const SUPABASE_KEY="sb_publishable_2ln7TaEgv5nBoUqAPGjPCg_brqkd-M4";
 const MAX_MESSAGE=700;
 const rateBuckets=new Map();
 let siteDataMemo=null,siteDataMemoAt=0,siteDataMemoPromise=null;
