@@ -414,7 +414,7 @@ function eloGhostRefs(id){
   var out=[];
   (S.races||[]).forEach(function(c){
     var a=(c.results||[]).filter(function(x){return x.id===id&&!x.pending&&Number(x.time)>0;})[0];
-    var d=String(c.dist||c.distance||""),m=d.match(/(\\d+(?:[.,]\\d+)?)\\s*km/i),km=m?parseFloat(m[1].replace(",",".")):(/semi/i.test(d)?21.0975:(/marathon/i.test(d)?42.195:0));
+    var d=String(c.dist||c.distance||""),m=d.match(/(\d+(?:[.,]\d+)?)\s*km/i),km=m?parseFloat(m[1].replace(",",".")):(/semi/i.test(d)?21.0975:(/marathon/i.test(d)?42.195:0));
     if(a&&km>0)out.push({race:c,time:Number(a.time),km:km});
   });
   return out.sort(function(a,b){return String(b.race.date||"").localeCompare(String(a.race.date||""));});
