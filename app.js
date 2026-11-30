@@ -1552,6 +1552,7 @@ async function addRace(){
   if(!dist){msg.race="Indique la distance exacte de la course (ex. 11 km).";return render2("races")}
   txt=txt.normalize("NFC");var ents=parseCholet(txt);if(!ents.length)ents=parseMamertines(txt);if(!ents.length)ents=parseDelimitedResults(txt,"excel");if(!ents.length)ents=parseRaceScore(txt);if(!ents.length)ents=parseBreizhChrono(txt);if(!ents.length)ents=parseKlikego(txt);if(!ents.length)ents=parseIpitos(txt);
   if(!ents.length)txt.split(/\n/).forEach(function(l){var m=l.match(/\d{1,2}:\d{2}:\d{2}|\d{1,3}:\d{2}/);if(m)ents.push({name:l,time:secs(m[0])})});
+  if(!ents.length){msg.race="Aucun coureur lu dans le texte collé. Vérifie le copier-coller des résultats ; aucun classement existant n’a été modifié.";return render2("races")}
   var res=[],pendingResults=[],seen={},seenPending={},anonymousSkipped=0,unmatched=0,autoCreated=0,createdRunnerIds=[],unmatchedNames=[],ambiguousNames=[];
   // Index en mémoire : une seule lecture des fiches, puis accès direct par nom normalisé.
   // Évite le double parcours résultats × coureurs qui rendait les imports de plusieurs milliers de lignes très lents.
