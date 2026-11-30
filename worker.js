@@ -1,7 +1,7 @@
 import { handleEloCourseAI } from "./elo-course-ai-worker.js";
 const SITE = "https://elo-course.eu";
-const SUPABASE_URL = "https://gkxsxaeexbxyswlsftsz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
+const SUPABASE_URL = "https://eeibhnvqmemtjnudmjmz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2ln7TaEgv5nBoUqAPGjPCg_brqkd-M4";
 
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug = (v) => String(v ?? "fiche").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 70) || "fiche";
