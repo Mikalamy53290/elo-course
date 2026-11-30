@@ -424,7 +424,8 @@ async function loadEloUpcomingDuels(force){
   if(eloEntryLoading)return;
   if(!force&&Date.now()-eloEntryLoadedAt<45000&&eloEntryLoadedFor===String(linkedRunner||''))return;
   eloEntryLoading=true;eloEntryError="";eloChallengeError="";
-  if(authUser&&linkedRunner){
+  var requestedRunner=String(linkedRunner||'');
+  if(authUser&&requestedRunner){
     try{var expiry=await sb.rpc('elo_expire_my_duel_challenges');if(expiry.error)console.warn('Expiration des défis non exécutée :',expiry.error.message);}
     catch(expiryError){console.warn('Expiration des défis non exécutée :',expiryError&&expiryError.message||expiryError);}
   }
@@ -438,13 +439,13 @@ async function loadEloUpcomingDuels(force){
     try{
       var challenges=await sb.from('runner_duel_challenges')
         .select('id,created_at,race_id,race_name,race_date,distance,challenger_runner_id,opponent_runner_id,status')
-        .or('challenger_runner_id.eq.'+linkedRunner+',opponent_runner_id.eq.'+linkedRunner)
+        .or('challenger_runner_id.eq.'+requestedRunner+',opponent_runner_id.eq.'+requestedRunner)
         .order('created_at',{ascending:false}).limit(100);
       if(challenges.error)throw challenges.error;
       eloChallengeRows=challenges.data||[];
     }catch(e){eloChallengeError=String(e&&e.message||e);}
   }
-  eloEntryLoadedAt=Date.now();eloEntryLoadedFor=String(linkedRunner||'');eloEntryLoading=false;
+  eloEntryLoadedAt=Date.now();eloEntryLoadedFor=requestedRunner;eloEntryLoading=false;
   if(S.view==='rank'||S.view==='me')render();
 }
 function eloEntryHas(courseId,runnerId){
