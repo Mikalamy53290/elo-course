@@ -483,7 +483,7 @@ function eloUpcomingDuelsHTML(id,isMine){
   var courses=eloUpcomingRaceList(),me=linkedRunner,own=!!(authUser&&me&&isMine&&me===id);
   var h='<div class="card" id="eloUpcomingDuels" style="margin-top:20px"><h3 class="profile-section-title">🏁 Participations et défis sur courses à venir</h3>';
   h+='<p class="pf-section-copy">Inscris-toi aux courses publiées dans l’agenda ELO COURSE, retrouve les participants et lance un défi. Les défis ne modifient jamais l’ELO officiel.</p>';
-  if(eloEntryError)h+='<p class="meta">Les participations ne sont pas encore activées dans la base. Le script elo_duels.sql doit être installé par l’administrateur.</p>';
+  if(eloEntryError)h+='<p class="meta">Les inscriptions et défis depuis les profils seront bientôt disponibles.</p>';
   else if(eloEntryLoading&&!eloEntryLoadedAt)h+='<p class="meta">Chargement des participations…</p>';
   if(own&&!eloEntryError){
     if(!courses.length)h+='<p class="meta">Aucune course future publiée dans l’agenda pour le moment.</p>';
@@ -496,7 +496,7 @@ function eloUpcomingDuelsHTML(id,isMine){
     h+='<h4>Mon bilan des défis</h4><div class="duel-record"><div><b class="up">'+score.w+'</b><span>victoires</span></div><div><b>'+score.n+'</b><span>nuls</span></div><div><b class="down">'+score.l+'</b><span>défaites</span></div><div><b>'+score.points+'</b><span>points</span></div></div>';
     var medals=[];if(score.w>=1)medals.push('⚔️ Premier duel gagné');if(score.w>=3)medals.push('🏅 3 victoires');if(score.total>=3&&score.l===0)medals.push('🛡️ Invaincu');if(score.sent>=3)medals.push('🎯 Challenger');
     if(medals.length)h+='<p>'+medals.map(function(m){return '<span class="pf-badge">'+esc(m)+'</span>';}).join(' ')+'</p>';
-    if(eloChallengeError)h+='<p class="meta">Historique des défis indisponible : '+esc(eloChallengeError)+'</p>';
+    if(eloChallengeError)h+='<p class="meta">Historique des défis indisponible pour le moment.+'</p>';
     else h+='<h4>Mes défis reçus et envoyés</h4>'+(eloChallengeRows.length?eloChallengeRows.map(function(d){
       var outgoing=d.challenger_runner_id===me,other=outgoing?d.opponent_runner_id:d.challenger_runner_id,runner=S.runners.filter(function(x){return x.id===other;})[0];
       var expiryDate=new Date(d.created_at||Date.now()).getTime()+7*86400000,tomorrow=new Date();tomorrow.setHours(0,0,0,0);tomorrow.setDate(tomorrow.getDate()+1);
