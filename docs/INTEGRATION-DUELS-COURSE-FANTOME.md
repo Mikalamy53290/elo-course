@@ -18,7 +18,7 @@ Branche de travail : `integration/duels-course-fantome`
 - Affichage des participants déclarés sur les profils.
 - Possibilité de lancer un défi lorsqu'un autre coureur et le compte connecté sont tous deux inscrits à la même course.
 - Acceptation, refus et annulation réutilisent les RPC déjà présentes sur le site.
-- Les résultats sont rapprochés par l'identifiant exact de la course importée (`race_id`), pas par une recherche approximative de nom/date.
+- Les défis sont liés à l'identifiant UUID de la course publiée. Le résultat importé n'est reconnu que si nom normalisé, date et distance correspondent et qu'une seule course importée correspond ; en cas d'ambiguïté, aucun vainqueur n'est annoncé.
 - Ajout d'un bilan individuel des victoires, nuls, défaites, points et premières médailles de défi.
 - Le code JavaScript a passé un contrôle syntaxique après les modifications.
 
