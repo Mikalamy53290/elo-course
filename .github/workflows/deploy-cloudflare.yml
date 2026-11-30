@@ -14,6 +14,8 @@ on:
       - 'carnet-seances.html'
       - 'boutique.html'
       - 'worker.js'
+      - 'elo-course-ai-worker.js'
+      - 'elo-course-ai.js'
       - 'wrangler.jsonc'
       - 'bandeau-annonces.js'
       - 'robots.txt'
