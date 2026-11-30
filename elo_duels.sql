@@ -42,7 +42,12 @@ create policy "entries_insert_coureur_lie" on public.elo_course_entries
   for insert to authenticated
   with check (
     user_id = auth.uid()
-    and runner_id = public.elo_my_runner_id()
+    and exists (
+      select 1 from public.runner_accounts ra
+      where ra.user_id = (select auth.uid())
+        and ra.status = 'approved'
+        and ra.runner_id = elo_course_entries.runner_id
+    )
   );
 
 drop policy if exists "entries_delete_auteur" on public.elo_course_entries;
