@@ -2,7 +2,8 @@ const SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co";
 const SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
 const MAX_MESSAGE=700;
 const rateBuckets=new Map();
-let siteDataMemo=null,siteDataMemoAt=0,siteDataMemoPromise=null;\nconst rankingMemo=new Map();
+let siteDataMemo=null,siteDataMemoAt=0,siteDataMemoPromise=null;
+const rankingMemo=new Map();
 
 const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff",...extra}});
 const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
