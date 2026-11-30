@@ -424,6 +424,10 @@ async function loadEloUpcomingDuels(force){
   if(eloEntryLoading)return;
   if(!force&&Date.now()-eloEntryLoadedAt<45000)return;
   eloEntryLoading=true;eloEntryError="";eloChallengeError="";
+  if(authUser&&linkedRunner){
+    try{var expiry=await sb.rpc('elo_expire_my_duel_challenges');if(expiry.error)console.warn('Expiration des défis non exécutée :',expiry.error.message);}
+    catch(expiryError){console.warn('Expiration des défis non exécutée :',expiryError&&expiryError.message||expiryError);}
+  }
   try{
     var entries=await sb.from('elo_course_entries').select('course_id,runner_id').limit(3000);
     if(entries.error)throw entries.error;
@@ -501,11 +505,14 @@ function eloUpcomingDuelsHTML(id,isMine){
     if(medals.length)h+='<p>'+medals.map(function(m){return '<span class="pf-badge">'+esc(m)+'</span>';}).join(' ')+'</p>';
     if(eloChallengeError)h+='<p class="meta">Historique des défis indisponible : '+esc(eloChallengeError)+'</p>';
     else h+='<h4>Mes défis reçus et envoyés</h4>'+(eloChallengeRows.length?eloChallengeRows.map(function(d){
-      var outgoing=d.challenger_runner_id===me,other=outgoing?d.opponent_runner_id:d.challenger_runner_id,runner=S.runners.filter(function(x){return x.id===other;})[0],status=d.status==='pending'?(outgoing?'En attente':'À confirmer'):d.status==='accepted'?'Accepté':d.status==='refused'?'Refusé':d.status==='cancelled'?'Annulé':'Terminé';
+      var outgoing=d.challenger_runner_id===me,other=outgoing?d.opponent_runner_id:d.challenger_runner_id,runner=S.runners.filter(function(x){return x.id===other;})[0];
+      var expiryDate=new Date(d.created_at||Date.now()).getTime()+7*86400000,tomorrow=new Date();tomorrow.setHours(0,0,0,0);tomorrow.setDate(tomorrow.getDate()+1);
+      var expired=d.status==='expired'||(d.status==='pending'&&(Date.now()>=expiryDate||String(d.race_date||'').slice(0,10)<=localDayKey(tomorrow)));
+      var status=expired?'Sans réponse':d.status==='pending'?(outgoing?'En attente':'À confirmer'):d.status==='accepted'?'Accepté':d.status==='refused'?'Refusé':d.status==='cancelled'?'Annulé':'Terminé';
       var result='',race=eloMatchImportedRace(d);
       if(d.status==='accepted'&&race){var a=(race.results||[]).filter(function(x){return x.id===d.challenger_runner_id&&!x.pending&&Number(x.time)>0;})[0],b=(race.results||[]).filter(function(x){return x.id===d.opponent_runner_id&&!x.pending&&Number(x.time)>0;})[0];if(a&&b){var ta=fightTimeSeconds(a.time),tb=fightTimeSeconds(b.time);result='<p><strong>Résultat :</strong> '+esc(ta<tb?duelRunnerNameSafe(d.challenger_runner_id):ta>tb?duelRunnerNameSafe(d.opponent_runner_id):'Égalité')+'</p>';}else result='<p class="meta">En attente des deux résultats officiels.</p>';}
       else if(d.status==='accepted')result='<p class="meta">Résultat non rapproché : le nom, la date et la distance doivent correspondre sans ambiguïté.</p>';
-      return '<div class="pf-duel-row"><div><strong>'+esc(d.race_name||'Course')+'</strong><div class="meta">'+esc(d.race_date||'')+' · '+(outgoing?'Défi lancé à ':'Défi reçu de ')+esc(runner?runner.name:'Coureur')+' · '+status+'</div>'+result+'</div><div>'+(d.status==='pending'&&!outgoing?'<button class="btn" data-act="eloEntryRespond" data-v="'+escapeAttr(d.id)+'" data-response="accepted">Accepter</button> <button class="ghost" data-act="eloEntryRespond" data-v="'+escapeAttr(d.id)+'" data-response="refused">Refuser</button>':'')+(d.status==='pending'&&outgoing?'<button class="ghost" data-act="eloEntryCancel" data-v="'+escapeAttr(d.id)+'">Annuler</button>':'')+'</div></div>';
+      return '<div class="pf-duel-row"><div><strong>'+esc(d.race_name||'Course')+'</strong><div class="meta">'+esc(d.race_date||'')+' · '+(outgoing?'Défi lancé à ':'Défi reçu de ')+esc(runner?runner.name:'Coureur')+' · '+status+'</div>'+result+'</div><div>'+(d.status==='pending'&&!expired&&!outgoing?'<button class="btn" data-act="eloEntryRespond" data-v="'+escapeAttr(d.id)+'" data-response="accepted">Accepter</button> <button class="ghost" data-act="eloEntryRespond" data-v="'+escapeAttr(d.id)+'" data-response="refused">Refuser</button>':'')+(d.status==='pending'&&!expired&&outgoing?'<button class="ghost" data-act="eloEntryCancel" data-v="'+escapeAttr(d.id)+'">Annuler</button>':'')+'</div></div>';
     }).join(''):'<p class="meta">Aucun défi pour le moment.</p>');
   }else if(!own){
     var targetEntries=courses.filter(function(c){return eloEntryHas(c.id,id);});
