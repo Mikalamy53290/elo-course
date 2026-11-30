@@ -1248,15 +1248,15 @@ function parseCholet(txt){
     s=s.replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16))})
        .replace(/&#([0-9]+);/g,function(_,n){return String.fromCodePoint(parseInt(n,10))})
        .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'");
-    return s.replace(/\\s+/g,' ').trim();
+    return s.replace(/\s+/g,' ').trim();
   }
-  function integer(v){return /^\\d{1,5}$/.test(String(v||'').trim())}
+  function integer(v){return /^\d{1,5}$/.test(String(v||'').trim())}
   function timeSeconds(v){
-    var m=String(v||'').match(/^(\\d{1,2})h(\\d{2})['’](\\d{2})$/i);
+    var m=String(v||'').match(/^(\d{1,2})h(\d{2})['’](\d{2})$/i);
     if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
-    m=String(v||'').match(/^(\\d{1,2}):(\\d{2}):(\\d{2})$/);
+    m=String(v||'').match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
     if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
-    m=String(v||'').match(/^(\\d{1,2}):(\\d{2})$/);
+    m=String(v||'').match(/^(\d{1,2}):(\d{2})$/);
     if(m)return Number(m[1])*60+Number(m[2]);
     return 0;
   }
@@ -1266,7 +1266,7 @@ function parseCholet(txt){
     var raw;
     if(line.indexOf('|')>=0){
       raw=line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|');
-      if(raw.every(function(v){return /^\\s*:?-{2,}:?\\s*$/.test(v)}))return;
+      if(raw.every(function(v){return /^\s*:?-{2,}:?\s*$/.test(v)}))return;
     }else if(line.indexOf('\t')>=0)raw=line.split('\t');
     else return;
     var cells=raw.map(cleanCell);
@@ -1280,7 +1280,7 @@ function parseCholet(txt){
     for(var j=4;j<Math.min(cells.length,8);j++){if(/^[MF]$/i.test(cells[j])){sexAt=j;break;}}
     if(sexAt<0)return;
     var sex=cells[sexAt].toUpperCase(),cat=cells[sexAt+1]||'';
-    if(!/^(?:(?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|M\\d{1,2}[MFH]?)$/i.test(cat))return;
+    if(!/^(?:(?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|M\d{1,2}[MFH]?)$/i.test(cat))return;
     var times=[],timeIndexes=[];
     for(var k=sexAt+2;k<cells.length;k++){
       var sec=timeSeconds(cells[k]);
@@ -1288,7 +1288,7 @@ function parseCholet(txt){
     }
     if(!times.length)return;
     var club=cells.slice(4,sexAt).filter(Boolean).join(' ').trim();
-    var canonicalCat=cat.toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\\d{1,2})[MFH]$/,'$1');
+    var canonicalCat=cat.toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\d{1,2})[MFH]$/,'$1');
     var timeAt=times[times.length-1].index;
     var key=rk+'|'+bib+'|'+name.toLocaleLowerCase('fr')+'|'+times[0].seconds;
     if(seen[key])return;
