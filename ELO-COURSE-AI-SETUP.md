@@ -20,9 +20,9 @@ Ne jamais placer cette clé dans \`index.html\`, \`app.js\`, un fichier public o
 
 ## 2. Régler le budget OpenAI
 
-Dans le projet API OpenAI, définir une limite de dépenses mensuelle et activer les alertes. Commencer bas (par exemple 5 USD/mois), observer l'usage, puis ajuster si nécessaire.
+Dans le projet API OpenAI, définir une limite de dépenses mensuelle et activer les alertes. Commencer bas (par exemple 5 USD/mois), activer les alertes et surveiller l'usage. Selon le type de budget proposé dans le tableau de bord, il peut s'agir d'un seuil d'alerte et non d'un coupe-circuit garanti : ne pas considérer ce réglage comme une protection absolue contre tout dépassement.
 
-Le code utilise \`gpt-6-luna\`, limite les réponses à 280 tokens et applique six questions par minute et par adresse IP (limitation locale à l'instance Worker). Cette limitation applicative ne remplace pas le plafond de dépenses du projet OpenAI.
+Le code utilise \`gpt-6-luna\`, limite les réponses à 280 tokens et applique six questions par minute et par adresse IP (limitation locale à l'instance Worker). Cette limitation applicative est locale aux instances Worker et n'est pas un quota global infaillible. Elle ne remplace pas les alertes et le suivi de dépenses du projet OpenAI. Les journaux de surveillance des abus OpenAI peuvent conserver certains contenus jusqu'à 30 jours ; le paramètre store:false désactive le stockage applicatif de la réponse, mais ne supprime pas ces journaux.
 
 ## 3. Périmètre de la première version
 
