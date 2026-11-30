@@ -411,13 +411,14 @@ function fightScorePanelHTML(id,opponentId,nameA,nameB,st,rankA,rankB){
 /* Course fantôme : comparaison locale avec un ancien chrono, sans écriture en base. */
 var eloGhost={running:false,done:null,timer:null,watch:null};
 
-/* ===== Participations aux courses et défis sur course ===== */
+
+/* ===== Participations aux courses à venir et défis ===== */
 var eloEntryRows=[],eloChallengeRows=[],eloEntryLoadedAt=0,eloEntryLoading=false,eloEntryError="",eloChallengeError="";
 function eloUpcomingRaceList(){
-  var today=new Date().toISOString().slice(0,10);
-  return (S.races||[]).filter(function(c){
-    return !c.demo&&['Klikego','Breizh Chrono','IPITOS'].indexOf(c.provider)>=0&&c.date&&String(c.date).slice(0,10)>=today;
-  }).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+  var today=localDayKey();
+  return (upcomingCourses||[]).filter(function(c){
+    return c.is_published!==false&&String(c.race_date||"").slice(0,10)>=today;
+  }).sort(function(a,b){return String(a.race_date||"").localeCompare(String(b.race_date||""));});
 }
 async function loadEloUpcomingDuels(force){
   if(eloEntryLoading)return;
@@ -445,14 +446,25 @@ async function loadEloUpcomingDuels(force){
 function eloEntryHas(courseId,runnerId){
   return eloEntryRows.some(function(e){return String(e.course_id)===String(courseId)&&String(e.runner_id)===String(runnerId);});
 }
+function eloMatchImportedRace(challenge){
+  var planned=(upcomingCourses||[]).filter(function(c){return String(c.id)===String(challenge.race_id);})[0];
+  var name=norm(String((planned&&planned.race_name)||challenge.race_name||'')).trim();
+  var date=String((planned&&planned.race_date)||challenge.race_date||'').slice(0,10);
+  var distance=norm(String((planned&&planned.distance)||challenge.distance||'')).trim();
+  if(!name||!date)return null;
+  var matches=(S.races||[]).filter(function(c){
+    if(norm(String(c.name||'')).trim()!==name||String(c.date||'').slice(0,10)!==date)return false;
+    return !distance||norm(String(c.dist||c.distance||'')).trim()===distance;
+  });
+  return matches.length===1?matches[0]:null;
+}
 function eloChallengeScore(runnerId){
   var w=0,l=0,n=0,sent=0;
   eloChallengeRows.forEach(function(d){
     if(d.challenger_runner_id===runnerId)sent++;
     if(d.status!=='accepted')return;
     if(d.challenger_runner_id!==runnerId&&d.opponent_runner_id!==runnerId)return;
-    var race=(S.races||[]).filter(function(c){return String(c.id)===String(d.race_id);})[0];
-    if(!race)return;
+    var race=eloMatchImportedRace(d);if(!race)return;
     var a=(race.results||[]).filter(function(x){return x.id===d.challenger_runner_id&&!x.pending&&Number(x.time)>0;})[0];
     var b=(race.results||[]).filter(function(x){return x.id===d.opponent_runner_id&&!x.pending&&Number(x.time)>0;})[0];
     if(!a||!b)return;
@@ -465,19 +477,23 @@ function eloUpcomingDuelsHTML(id,isMine){
   if(!eloEntryLoadedAt&&!eloEntryLoading)loadEloUpcomingDuels(false);
   var courses=eloUpcomingRaceList(),me=linkedRunner,own=!!(authUser&&me&&isMine&&me===id);
   var h='<div class="card" id="eloUpcomingDuels" style="margin-top:20px"><h3 class="profile-section-title">🏁 Participations et défis sur courses à venir</h3>';
-  h+='<p class="pf-section-copy">Inscris-toi aux courses programmées sur ELO COURSE, retrouve les autres participants et lance un défi. Les défis n’influencent jamais le classement ELO.</p>';
+  h+='<p class="pf-section-copy">Inscris-toi aux courses publiées dans l’agenda ELO COURSE, retrouve les participants et lance un défi. Les défis ne modifient jamais l’ELO officiel.</p>';
   if(eloEntryError)h+='<p class="meta">Les participations ne sont pas encore activées dans la base. Le script elo_duels.sql doit être installé par l’administrateur.</p>';
   else if(eloEntryLoading&&!eloEntryLoadedAt)h+='<p class="meta">Chargement des participations…</p>';
   if(own&&!eloEntryError){
-    if(!courses.length)h+='<p class="meta">Aucune course future importée par un chronométreur partenaire n’est disponible.</p>';
+    if(!courses.length)h+='<p class="meta">Aucune course future publiée dans l’agenda pour le moment.</p>';
     else{
-      h+='<label for="eloEntryCourse">Course à laquelle tu participes</label><select id="eloEntryCourse">'+courses.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.name)+' · '+esc(c.date)+' · '+esc(c.dist||'Distance non renseignée')+'</option>';}).join('')+'</select>';
+      h+='<label for="eloEntryCourse">Course à laquelle tu souhaites participer</label><select id="eloEntryCourse">'+courses.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.race_name)+' · '+esc(c.race_date)+' · '+esc(c.distance||'Distance non renseignée')+'</option>';}).join('')+'</select>';
       h+='<button class="btn" data-act="eloEntryToggle" data-v="selected">Je participe / retirer ma participation</button>';
       h+='<p class="meta">Choisis une course dans la liste, puis utilise le bouton pour ajouter ou retirer ta participation.</p>';
       var myEntries=courses.filter(function(c){return eloEntryHas(c.id,me);});
-      h+='<h4>Mes courses déclarées</h4>'+(myEntries.length?myEntries.map(function(c){var names=eloEntryRows.filter(function(e){return String(e.course_id)===String(c.id);}).map(function(e){return duelRunnerNameSafe(e.runner_id);});return '<div class="pf-duel-row"><div><strong>'+esc(c.name)+'</strong><div class="meta">'+esc(c.date)+' · Participants : '+esc(names.join(', ')||'Aucun')+'</div></div></div>';}).join(''):'<p class="meta">Tu n’as pas encore déclaré de participation.</p>');
+      h+='<h4>Mes courses déclarées</h4>'+(myEntries.length?myEntries.map(function(c){
+        var names=eloEntryRows.filter(function(e){return String(e.course_id)===String(c.id);}).map(function(e){return duelRunnerNameSafe(e.runner_id);});
+        var link=eloSafeRaceLink(c.registration_url);
+        return '<div class="pf-duel-row"><div><strong>'+esc(c.race_name)+'</strong><div class="meta">'+esc(c.race_date)+' · Participants : '+esc(names.join(', ')||'Aucun')+'</div>'+(link?'<a href="'+escapeAttr(link)+'" target="_blank" rel="noopener noreferrer">Inscriptions officielles</a>':'')+'</div></div>';
+      }).join(''):'<p class="meta">Tu n’as pas encore déclaré de participation.</p>');
       h+='<label for="eloEntryOpponent">Adversaire (coureur participant)</label><input id="eloEntryOpponent" list="eloEntryOpponentOptions" placeholder="Rechercher un coureur…"><datalist id="eloEntryOpponentOptions">'+S.runners.filter(function(x){return x.id!==me&&!isAnonymousRunnerName(x.name);}).map(function(x){return '<option value="'+escapeAttr(runnerSelectionLabel(x))+'"></option>';}).join('')+'</datalist>';
-      h+='<label for="eloEntryChallengeCourse">Course commune</label><select id="eloEntryChallengeCourse">'+myEntries.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.name)+' · '+esc(c.date)+'</option>';}).join('')+'</select><button class="btn" data-act="eloEntrySendChallenge">Envoyer un défi</button>';
+      h+='<label for="eloEntryChallengeCourse">Course commune</label><select id="eloEntryChallengeCourse">'+myEntries.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.race_name)+' · '+esc(c.race_date)+'</option>';}).join('')+'</select><button class="btn" data-act="eloEntrySendChallenge">Envoyer un défi</button>';
     }
     var score=eloChallengeScore(me);
     h+='<h4>Mon bilan des défis</h4><div class="duel-record"><div><b class="up">'+score.w+'</b><span>victoires</span></div><div><b>'+score.n+'</b><span>nuls</span></div><div><b class="down">'+score.l+'</b><span>défaites</span></div><div><b>'+score.points+'</b><span>points</span></div></div>';
@@ -486,24 +502,27 @@ function eloUpcomingDuelsHTML(id,isMine){
     if(eloChallengeError)h+='<p class="meta">Historique des défis indisponible : '+esc(eloChallengeError)+'</p>';
     else h+='<h4>Mes défis reçus et envoyés</h4>'+(eloChallengeRows.length?eloChallengeRows.map(function(d){
       var outgoing=d.challenger_runner_id===me,other=outgoing?d.opponent_runner_id:d.challenger_runner_id,runner=S.runners.filter(function(x){return x.id===other;})[0],status=d.status==='pending'?(outgoing?'En attente':'À confirmer'):d.status==='accepted'?'Accepté':d.status==='refused'?'Refusé':d.status==='cancelled'?'Annulé':'Terminé';
-      var result='',race=(S.races||[]).filter(function(c){return String(c.id)===String(d.race_id);})[0];
-      if(d.status==='accepted'&&race){var a=(race.results||[]).filter(function(x){return x.id===d.challenger_runner_id&&!x.pending&&Number(x.time)>0;})[0],b=(race.results||[]).filter(function(x){return x.id===d.opponent_runner_id&&!x.pending&&Number(x.time)>0;})[0];if(a&&b){var ta=fightTimeSeconds(a.time),tb=fightTimeSeconds(b.time);result='<p><strong>Résultat :</strong> '+esc(ta<tb?duelRunnerNameSafe(d.challenger_runner_id):ta>tb?duelRunnerNameSafe(d.opponent_runner_id):'Égalité')+'</p>';}}
+      var result='',race=eloMatchImportedRace(d);
+      if(d.status==='accepted'&&race){var a=(race.results||[]).filter(function(x){return x.id===d.challenger_runner_id&&!x.pending&&Number(x.time)>0;})[0],b=(race.results||[]).filter(function(x){return x.id===d.opponent_runner_id&&!x.pending&&Number(x.time)>0;})[0];if(a&&b){var ta=fightTimeSeconds(a.time),tb=fightTimeSeconds(b.time);result='<p><strong>Résultat :</strong> '+esc(ta<tb?duelRunnerNameSafe(d.challenger_runner_id):ta>tb?duelRunnerNameSafe(d.opponent_runner_id):'Égalité')+'</p>';}else result='<p class="meta">En attente des deux résultats officiels.</p>';}
+      else if(d.status==='accepted')result='<p class="meta">Résultat non rapproché : le nom, la date et la distance doivent correspondre sans ambiguïté.</p>';
       return '<div class="pf-duel-row"><div><strong>'+esc(d.race_name||'Course')+'</strong><div class="meta">'+esc(d.race_date||'')+' · '+(outgoing?'Défi lancé à ':'Défi reçu de ')+esc(runner?runner.name:'Coureur')+' · '+status+'</div>'+result+'</div><div>'+(d.status==='pending'&&!outgoing?'<button class="btn" data-act="eloEntryRespond" data-v="'+escapeAttr(d.id)+'" data-response="accepted">Accepter</button> <button class="ghost" data-act="eloEntryRespond" data-v="'+escapeAttr(d.id)+'" data-response="refused">Refuser</button>':'')+(d.status==='pending'&&outgoing?'<button class="ghost" data-act="eloEntryCancel" data-v="'+escapeAttr(d.id)+'">Annuler</button>':'')+'</div></div>';
     }).join(''):'<p class="meta">Aucun défi pour le moment.</p>');
   }else if(!own){
     var targetEntries=courses.filter(function(c){return eloEntryHas(c.id,id);});
     h+='<h4>Courses déclarées par '+esc(duelRunnerNameSafe(id))+'</h4>';
-    h+=targetEntries.length?targetEntries.map(function(c){var participants=eloEntryRows.filter(function(e){return String(e.course_id)===String(c.id);}).map(function(e){return S.runners.filter(function(x){return String(x.id)===String(e.runner_id);})[0];}).filter(Boolean);
-      return '<div class="pf-duel-row"><div><strong>'+esc(c.name)+'</strong><div class="meta">'+esc(c.date)+' · '+participants.length+' participant(s)</div><div class="meta">'+participants.map(function(x){return esc(x.name);}).join(', ')+'</div></div></div>';
+    h+=targetEntries.length?targetEntries.map(function(c){
+      var participants=eloEntryRows.filter(function(e){return String(e.course_id)===String(c.id);}).map(function(e){return duelRunnerNameSafe(e.runner_id);}),link=eloSafeRaceLink(c.registration_url);
+      return '<div class="pf-duel-row"><div><strong>'+esc(c.race_name)+'</strong><div class="meta">'+esc(c.race_date)+' · '+participants.length+' participant(s) : '+esc(participants.join(', '))+'</div>'+(link?'<a href="'+escapeAttr(link)+'" target="_blank" rel="noopener noreferrer">Inscriptions officielles</a>':'')+'</div></div>';
     }).join(''):'<p class="meta">Ce coureur n’a pas encore déclaré de participation à une course future.</p>';
     if(authUser&&me&&targetEntries.some(function(c){return eloEntryHas(c.id,me);})){
       var shared=targetEntries.filter(function(c){return eloEntryHas(c.id,me);});
-      h+='<label for="eloEntryChallengeCourse">Course commune pour le défi</label><select id="eloEntryChallengeCourse">'+shared.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.name)+' · '+esc(c.date)+'</option>';}).join('')+'</select><button class="btn" data-act="eloEntrySendChallenge" data-v="'+escapeAttr(id)+'">Défier ce coureur</button>';
+      h+='<label for="eloEntryChallengeCourse">Course commune pour le défi</label><select id="eloEntryChallengeCourse">'+shared.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.race_name)+' · '+esc(c.race_date)+'</option>';}).join('')+'</select><button class="btn" data-act="eloEntrySendChallenge" data-v="'+escapeAttr(id)+'">Défier ce coureur</button>';
     }else if(authUser&&me)h+='<p class="meta">Pour le défier, vous devez tous les deux déclarer votre participation à la même course.</p>';
     else h+='<p class="meta">Connecte-toi avec ton compte coureur pour participer et lancer un défi.</p>';
   }
   return h+'</div>';
 }
+function eloSafeRaceLink(url){var value=String(url||'').trim();return /^https?:\/\//i.test(value)?value:'';}
 function duelRunnerNameSafe(rid){var r=S.runners.filter(function(x){return String(x.id)===String(rid);})[0];return r?r.name:'Coureur';}
 async function eloEntryToggle(courseId){
   if(courseId==='selected')courseId=(document.getElementById('eloEntryCourse')||{}).value;
@@ -522,7 +541,7 @@ async function eloEntrySendChallenge(targetId){
   if(!course||!eloEntryHas(course.id,linkedRunner)||!eloEntryHas(course.id,targetId))throw new Error('Vous devez tous les deux être inscrits à cette course.');
   var existing=await sb.from('runner_duel_challenges').select('id').eq('challenger_runner_id',linkedRunner).eq('opponent_runner_id',targetId).eq('race_id',String(course.id)).in('status',['pending','accepted']).limit(1);
   if(existing.error)throw existing.error;if(existing.data&&existing.data.length)throw new Error('Un défi existe déjà pour cette course.');
-  var ins=await sb.from('runner_duel_challenges').insert({challenger_runner_id:linkedRunner,opponent_runner_id:targetId,race_id:String(course.id),race_name:course.name,race_date:course.date,distance:course.dist,status:'pending'});
+  var ins=await sb.from('runner_duel_challenges').insert({challenger_runner_id:linkedRunner,opponent_runner_id:targetId,race_id:String(course.id),race_name:course.race_name,race_date:course.race_date,distance:course.distance,status:'pending'});
   if(ins.error)throw ins.error;
   await loadEloUpcomingDuels(true);
 }
