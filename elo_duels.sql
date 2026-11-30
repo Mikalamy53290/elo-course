@@ -5,6 +5,23 @@
 -- Ce script crée uniquement elo_course_entries ; il ne crée pas une seconde
 -- table de défis et ne modifie aucune table métier existante.
 
+create or replace function public.elo_my_runner_id()
+returns text
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $
+  select runner_id::text
+  from public.runner_accounts
+  where user_id = auth.uid()
+    and status = 'approved'
+  limit 1
+$;
+
+revoke all on function public.elo_my_runner_id() from public;
+grant execute on function public.elo_my_runner_id() to anon, authenticated;
+
 create table if not exists public.elo_course_entries (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -25,13 +42,7 @@ create policy "entries_insert_coureur_lie" on public.elo_course_entries
   for insert to authenticated
   with check (
     user_id = auth.uid()
-    and runner_id = (
-      select runner_id::text
-      from public.runner_accounts
-      where user_id = auth.uid()
-        and status = 'approved'
-      limit 1
-    )
+    and runner_id = public.elo_my_runner_id()
   );
 
 drop policy if exists "entries_delete_auteur" on public.elo_course_entries;
