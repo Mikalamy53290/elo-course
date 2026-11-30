@@ -21,11 +21,9 @@ jobs:
         run: |
           mkdir -p dist/elo-course-test
           git archive --format=tar HEAD | tar -xf - -C dist/elo-course-test
-          cd dist
-          zip -qr elo-course-test-package.zip elo-course-test
       - name: Upload test package
         uses: actions/upload-artifact@v4
         with:
           name: elo-course-test-package
-          path: dist/elo-course-test-package.zip
+          path: dist/elo-course-test/
           retention-days: 7
