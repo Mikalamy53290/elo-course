@@ -2,7 +2,8 @@ const SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co";
 const SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
 const MAX_MESSAGE=700;
 const rateBuckets=new Map();
-let siteDataMemo=null,siteDataMemoAt=0,siteDataMemoPromise=null;\nconst rankingMemo=new Map();
+let siteDataMemo=null,siteDataMemoAt=0,siteDataMemoPromise=null;
+const rankingMemo=new Map();
 
 const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff",...extra}});
 const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -60,7 +61,8 @@ function computeRankings(data,discipline="all",department=""){
   }
   for(let i=0;i<n;i++){players[i].elo+=delta[i];players[i].n++;}
  }
- const computed=Array.from(state,([id,v])=>({id,...v,runner:byId.get(id)})).filter(x=>x.runner).sort((a,b)=>b.elo-a.elo);\n rankingMemo.set(cacheKey,computed);if(rankingMemo.size>12)rankingMemo.delete(rankingMemo.keys().next().value);\n return computed;
+ const computed=Array.from(state,([id,v])=>({id,...v,runner:byId.get(id)})).filter(x=>x.runner).sort((a,b)=>b.elo-a.elo);\n rankingMemo.set(cacheKey,computed);if(rankingMemo.size>12)rankingMemo.delete(rankingMemo.keys().next().value);
+ return computed;
 }
 const STOP=new Set("quel quelle quels quelles est sont le la les un une des du de d dans en a au aux et ou pour par sur avec moi mon ma mes son sa ses classement elo coureur coureuse course courses resultat resultats profil donne donnez trouve chercher cherche".split(" "));
 function meaningfulTokens(s){return norm(s).split(" ").filter(t=>t.length>1&&!STOP.has(t));}
