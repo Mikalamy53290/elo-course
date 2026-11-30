@@ -32,13 +32,12 @@ Le fichier `elo_duels.sql` ne crée qu'une seule nouvelle table : `elo_course_en
 - La suppression est limitée à l'auteur de la participation.
 - Les défis continuent d'utiliser `runner_duel_challenges`. Aucune table concurrente `elo_duels` n'est créée.
 
-Important : ce SQL n'a pas été exécuté sur le projet Supabase réel. L'interface affichera que les participations ne sont pas activées tant que la table n'aura pas été créée. Aucune table ni donnée Supabase n'a été modifiée.
+Important : ce SQL n'a pas été exécuté sur Supabase. Il suppose que `runner_duel_challenges` et ses deux RPC existent déjà, comme dans le projet de production actuel. Le projet `ELO-COURSE-TEST` ne possède pas encore cette table ni ces RPC ; il ne peut donc pas servir à un test complet sans préparation supplémentaire. Aucune table ni donnée Supabase n'a été modifiée.
 
 ## Points restant à traiter avant livraison
 
-1. Ajouter un classement général des duels, si les règles RLS de la table existante permettent de récupérer les résultats publics sans exposer de données privées.
-2. Compléter les médailles du ZIP (dont « Roi du duel ») sur la base d'un classement fiable.
-3. Définir et tester l'expiration des invitations sans réponse. L'ancien système de défis ne doit pas être modifié à l'aveugle : ses contraintes et RPC doivent être relues avant d'ajouter un statut ou une fonction SQL.
+1. Ajouter un classement général des duels et la médaille « Roi du duel ». Les règles RLS actuelles autorisent uniquement les participants à lire leurs défis ; il faudra concevoir une exposition publique minimale, sans ouvrir la table complète.
+2. Tester l'expiration des invitations sans réponse avec deux comptes. Le SQL ajoute le statut `expired` et une fonction `SECURITY INVOKER` limitée aux défis du coureur connecté ; cette migration n'a pas encore été exécutée.
 4. Tester la déclaration de participation et les actions de défi avec deux comptes réels après installation du SQL.
 5. Le GPS n'a pas encore été testé sur un téléphone réel.
 6. Effectuer un test visuel et fonctionnel complet dans un navigateur mobile et ordinateur.
