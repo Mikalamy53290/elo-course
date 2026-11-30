@@ -15,7 +15,7 @@
 <li><strong>Fonctions communautaires :</strong> commentaires, réponses, signalements, interactions, défis et notifications liés aux profils et courses.</li>
 <li><strong>Espace organisateur :</strong> adresse de compte, nom de l’association ou de l’organisateur, nom du responsable, e-mail de contact, nom/date/lieu/distance/discipline de la course, description, liens, affiche et preuve technique de l’acceptation des conditions organisateur (date et version).</li>
 <li><strong>Données techniques :</strong> informations nécessaires à l’authentification, à la sécurité, au fonctionnement et à la mesure d’audience, susceptibles d’inclure des données de connexion et des identifiants techniques traités par les prestataires.</li>
-<li><strong>Assistant ELO COURSE AI (facultatif) :</strong> texte des questions saisies et éléments de conversation récents nécessaires à la réponse. Pour répondre aux questions sur les coureurs et les courses, le site peut également transmettre au modèle des extraits de résultats sportifs et de profils déjà accessibles dans les rubriques publiques. N’inscrivez aucune donnée personnelle sensible dans le chat.</li>
+<li><strong>Assistant ELO COURSE AI (facultatif) :</strong> texte de la question envoyée et données sportives nécessaires à la recherche (profils, courses et résultats déjà présents dans ELO COURSE). Les réponses sont produites par un traitement informatique hébergé avec le site ; aucun modèle d’IA externe ou service d’IA payant n’est appelé. N’inscrivez aucune donnée personnelle sensible dans le chat.</li>
 </ul>
 <h2>3. Finalités et bases juridiques</h2>
 <ul>
@@ -24,7 +24,7 @@
 <li>Gérer les annonces de courses et leur publication immédiate : exécution des conditions organisateur acceptées.</li>
 <li>Gérer la sécurité, prévenir les abus, traiter les signalements et corriger les erreurs : intérêt légitime à protéger le service et ses utilisateurs.</li>
 <li>Mesurer l’audience et améliorer le site : base juridique et réglages de l’outil d’audience à confirmer avant publication définitive.</li>
-<li>Répondre aux questions que le visiteur choisit de poser à l’assistant ELO COURSE AI et fournir des informations sur les données sportives publiques : utilisation volontaire de la fonctionnalité et intérêt légitime à fournir une aide contextuelle au fonctionnement du site.</li>
+<li>Répondre aux questions que le visiteur choisit de poser à l’assistant ELO COURSE AI en recherchant des informations dans les données sportives du site : utilisation volontaire de la fonctionnalité et intérêt légitime à fournir une aide contextuelle au fonctionnement du site.</li>
 </ul>
 <h2>4. Caractère public et données privées</h2>
 <p>Les classements et les profils publics peuvent rendre visibles les noms, résultats sportifs et informations de profil que l’utilisateur a choisi de publier. La date de naissance complète, les adresses e-mail de compte et les coordonnées du représentant légal ne sont pas destinées à être affichées sur les profils publics. Les données de compte et de sécurité sont accessibles uniquement aux personnes et prestataires qui en ont besoin pour le fonctionnement du service, selon leurs habilitations.</p>
@@ -36,9 +36,8 @@
 <ul>
 <li><strong>Éditeur / administration ELO COURSE :</strong> accès aux données nécessaires à l’administration, à la correction des résultats, à la modération et à l’assistance.</li>
 <li><strong>Cloudflare :</strong> plateforme utilisée pour la diffusion et l’exécution du site (Cloudflare Workers), ainsi que des fonctions techniques de réseau et de sécurité.</li>
-<li><strong>Supabase :</strong> service d’authentification et base de données de l’application. Le projet est configuré dans la région West EU (Paris).</li>
+<li><strong>Supabase :</strong> service d’authentification et base de données de l’application. Le projet est configuré dans la région West EU (Paris). L’assistant consulte les données sportives publiques de cette base pour préparer ses réponses.</li>
 <li><strong>Umami :</strong> outil de mesure d’audience. La région de Francfort (Allemagne) a été constatée dans le paramétrage du compte au moment de la rédaction ; elle doit être revalidée avant publication.</li>
-<li><strong>OpenAI :</strong> prestataire de modèle d’intelligence artificielle utilisé par ELO COURSE AI. Lorsque le visiteur envoie une question, le texte de cette question, les quelques messages précédents nécessaires au dialogue et les extraits sportifs utiles sont transmis à l’API OpenAI afin de générer une réponse. Le site ne conserve pas d’historique de chat sur son serveur et désactive le stockage applicatif des réponses avec le paramètre <code>store:false</code>. Selon la documentation d’OpenAI, les données API ne sont pas utilisées pour entraîner les modèles par défaut ; les journaux de surveillance des abus peuvent toutefois conserver certains contenus jusqu’à 30 jours, sauf exception légale ou de sécurité. Les traitements et transferts éventuels hors Espace économique européen doivent être vérifiés dans les conditions contractuelles et les réglages du projet OpenAI.</li>
 <li><strong>Public :</strong> les informations expressément affichées sur les pages publiques, notamment les résultats et les éléments de profil rendus publics.</li>
 </ul>
 <p>Les prestataires peuvent intervenir en qualité de sous-traitants et recourir à leurs propres sous-traitants. Les infrastructures et entités contractantes peuvent impliquer des traitements ou transferts hors de l’Espace économique européen ; les garanties applicables doivent être vérifiées dans les contrats et documents de chaque prestataire.</p>
