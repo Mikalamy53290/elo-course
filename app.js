@@ -472,11 +472,10 @@ function eloUpcomingDuelsHTML(id,isMine){
     if(!courses.length)h+='<p class="meta">Aucune course future importée par un chronométreur partenaire n’est disponible.</p>';
     else{
       h+='<label for="eloEntryCourse">Course à laquelle tu participes</label><select id="eloEntryCourse">'+courses.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.name)+' · '+esc(c.date)+' · '+esc(c.dist||'Distance non renseignée')+'</option>';}).join('')+'</select>';
-      var first=courses[0],registered=eloEntryHas(first.id,me);
-      h+='<button class="'+(registered?'ghost':'btn')+'" data-act="eloEntryToggle" data-v="'+escapeAttr(String(first.id))+'">'+(registered?'Retirer ma participation':'Je participe')+'</button>';
-      h+='<p class="meta">La liste des participants est visible sur les profils coureurs.</p>';
+      h+='<button class="btn" data-act="eloEntryToggle" data-v="selected">Je participe / retirer ma participation</button>';
+      h+='<p class="meta">Choisis une course dans la liste, puis utilise le bouton pour ajouter ou retirer ta participation.</p>';
       var myEntries=courses.filter(function(c){return eloEntryHas(c.id,me);});
-      h+='<h4>Mes courses déclarées</h4>'+(myEntries.length?myEntries.map(function(c){return '<div class="pf-duel-row"><strong>'+esc(c.name)+'</strong><span>'+esc(c.date)+'</span></div>';}).join(''):'<p class="meta">Tu n’as pas encore déclaré de participation.</p>');
+      h+='<h4>Mes courses déclarées</h4>'+(myEntries.length?myEntries.map(function(c){var names=eloEntryRows.filter(function(e){return String(e.course_id)===String(c.id);}).map(function(e){return duelRunnerNameSafe(e.runner_id);});return '<div class="pf-duel-row"><div><strong>'+esc(c.name)+'</strong><div class="meta">'+esc(c.date)+' · Participants : '+esc(names.join(', ')||'Aucun')+'</div></div></div>';}).join(''):'<p class="meta">Tu n’as pas encore déclaré de participation.</p>');
       h+='<label for="eloEntryOpponent">Adversaire (coureur participant)</label><input id="eloEntryOpponent" list="eloEntryOpponentOptions" placeholder="Rechercher un coureur…"><datalist id="eloEntryOpponentOptions">'+S.runners.filter(function(x){return x.id!==me&&!isAnonymousRunnerName(x.name);}).map(function(x){return '<option value="'+escapeAttr(runnerSelectionLabel(x))+'"></option>';}).join('')+'</datalist>';
       h+='<label for="eloEntryChallengeCourse">Course commune</label><select id="eloEntryChallengeCourse">'+myEntries.map(function(c){return '<option value="'+escapeAttr(String(c.id))+'">'+esc(c.name)+' · '+esc(c.date)+'</option>';}).join('')+'</select><button class="btn" data-act="eloEntrySendChallenge">Envoyer un défi</button>';
     }
@@ -507,6 +506,8 @@ function eloUpcomingDuelsHTML(id,isMine){
 }
 function duelRunnerNameSafe(rid){var r=S.runners.filter(function(x){return String(x.id)===String(rid);})[0];return r?r.name:'Coureur';}
 async function eloEntryToggle(courseId){
+  if(courseId==='selected')courseId=(document.getElementById('eloEntryCourse')||{}).value;
+  if(!courseId)throw new Error('Choisis une course avant de déclarer ta participation.');
   if(!authUser||!linkedRunner){alert('Connecte-toi avec ton compte coureur approuvé.');return;}
   var exists=eloEntryHas(courseId,linkedRunner),q=exists
     ?await sb.from('elo_course_entries').delete().eq('course_id',String(courseId)).eq('runner_id',String(linkedRunner))
