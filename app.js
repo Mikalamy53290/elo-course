@@ -1238,49 +1238,65 @@ function parseRaceScoreLines(txt){
 }
 function parseRaceScore(txt){var o=parseRaceScoreOld(txt);return o.length?o:parseRaceScoreLines(txt)}
 function parseCholet(txt){
-  // Résultats copiés directement depuis le tableau du chronométreur (une cellule par tabulation/ligne).
-  // Colonnes : rang, dossard, nationalité, nom, club facultatif, sexe, catégorie,
-  // temps officiel, temps réel, vitesse, rang répété, rang de catégorie.
-  var cells=String(txt||'').replace(/\r/g,'\n').split(/[\t\n]+/).map(function(v){return String(v||'').trim()}).filter(Boolean);
-  var out=[],seen={};
-  function integer(v){return /^\d{1,5}$/.test(String(v||''))}
+  // Accepte le copier-coller TSV (y compris les cellules vides) et les tableaux Markdown.
+  // Une ligne = un coureur : ne jamais supprimer les cellules vides, notamment le club.
+  var source=String(txt||'').replace(/\r/g,'\n').normalize('NFC');
+  function cleanCell(value){
+    var s=String(value==null?'':value).trim();
+    s=s.replace(/\[\*\*(.*?)\*\*\]\([^)]*\)/g,'$1').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1');
+    s=s.replace(/\*\*/g,'').replace(/__([^_]+)__/g,'$1').replace(/<[^>]*>/g,'');
+    s=s.replace(/&#x([0-9a-f]+);/gi,function(_,n){return String.fromCodePoint(parseInt(n,16))})
+       .replace(/&#([0-9]+);/g,function(_,n){return String.fromCodePoint(parseInt(n,10))})
+       .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'");
+    return s.replace(/\\s+/g,' ').trim();
+  }
+  function integer(v){return /^\\d{1,5}$/.test(String(v||'').trim())}
   function timeSeconds(v){
-    var m=String(v||'').match(/^(\d{1,2})h(\d{2})['’](\d{2})$/i);
+    var m=String(v||'').match(/^(\\d{1,2})h(\\d{2})['’](\\d{2})$/i);
     if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
-    m=String(v||'').match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+    m=String(v||'').match(/^(\\d{1,2}):(\\d{2}):(\\d{2})$/);
     if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
-    m=String(v||'').match(/^(\d{1,2}):(\d{2})$/);
+    m=String(v||'').match(/^(\\d{1,2}):(\\d{2})$/);
     if(m)return Number(m[1])*60+Number(m[2]);
     return 0;
   }
-  var i=0;
-  while(i<cells.length-6){
-    if(!integer(cells[i])||!integer(cells[i+1])||!/^[A-Z]{3}$/i.test(cells[i+2])){i++;continue;}
-    var rk=Number(cells[i]),bib=cells[i+1],nationality=cells[i+2],name=cells[i+3];
-    if(!name||integer(name)||/^(?:FRA|M|F)$/i.test(name)){i++;continue;}
-    var sexAt=i+4;
-    while(sexAt<cells.length&&sexAt<i+8&&!/^[MF]$/i.test(cells[sexAt]))sexAt++;
-    if(sexAt>=cells.length||sexAt>=i+8){i++;continue;}
+  var out=[],seen={};
+  source.split(/\n+/).forEach(function(line){
+    if(!line.trim())return;
+    var raw;
+    if(line.indexOf('|')>=0){
+      raw=line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|');
+      if(raw.every(function(v){return /^\\s*:?-{2,}:?\\s*$/.test(v)}))return;
+    }else if(line.indexOf('\t')>=0)raw=line.split('\t');
+    else return;
+    var cells=raw.map(cleanCell);
+    // Retire les colonnes vides de bordure Markdown, mais conserve les vides internes.
+    while(cells.length&&!cells[0])cells.shift();
+    while(cells.length&&!cells[cells.length-1])cells.pop();
+    if(cells.length<8||!integer(cells[0])||!integer(cells[1])||!/^[A-Z]{3}$/i.test(cells[2]||''))return;
+    var rk=Number(cells[0]),bib=cells[1],nationality=cells[2].toUpperCase(),name=cells[3]||'';
+    if(!name||integer(name))return;
+    var sexAt=-1;
+    for(var j=4;j<Math.min(cells.length,8);j++){if(/^[MF]$/i.test(cells[j])){sexAt=j;break;}}
+    if(sexAt<0)return;
     var sex=cells[sexAt].toUpperCase(),cat=cells[sexAt+1]||'';
-    if(!/^(?:SE|ES|JU|CA|MI|BE|PO|M\d{1,2})[MFH]?$/i.test(cat)){i++;continue;}
-    var t1=0,t2=0,t1raw='',t2raw='',timeAt=sexAt+2;
-    for(;timeAt<Math.min(cells.length,sexAt+7);timeAt++){
-      var sec=timeSeconds(cells[timeAt]);
-      if(sec){if(!t1){t1=sec;t1raw=cells[timeAt]}else{t2=sec;t2raw=cells[timeAt];break}}
+    if(!/^(?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|^M\\d{1,2}[MFH]?$/i.test(cat))return;
+    var times=[],timeIndexes=[];
+    for(var k=sexAt+2;k<cells.length;k++){
+      var sec=timeSeconds(cells[k]);
+      if(sec){times.push({seconds:sec,raw:cells[k],index:k});timeIndexes.push(k);if(times.length===2)break;}
     }
-    if(!t1){i++;continue;}
-    var club=cells.slice(i+4,sexAt).join(' ').trim();
-    var canonicalCat=cat.toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\d{1,2})[MFH]$/,'$1');
-    var key=rk+'|'+bib+'|'+name.toLocaleLowerCase('fr')+'|'+t1;
-    if(!seen[key]){
-      seen[key]=1;
-      out.push({rk:rk,bib:String(bib),nationality:nationality,name:name,club:club,sex:sex==='F'?'F':'H',cat:canonicalCat,time:t1,officialTime:t1raw,netTime:t2,netTimeRaw:t2raw,speed:cells[timeAt+1]||'',categoryRank:cells[timeAt+3]||'',sourceFormat:'Cholet'});
-    }
-    i=timeAt+1;
-  }
+    if(!times.length)return;
+    var club=cells.slice(4,sexAt).filter(Boolean).join(' ').trim();
+    var canonicalCat=cat.toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\\d{1,2})[MFH]$/,'$1');
+    var timeAt=times[times.length-1].index;
+    var key=rk+'|'+bib+'|'+name.toLocaleLowerCase('fr')+'|'+times[0].seconds;
+    if(seen[key])return;
+    seen[key]=1;
+    out.push({rk:rk,bib:String(bib),nationality:nationality,name:name,club:club,sex:sex==='F'?'F':'H',cat:canonicalCat,time:times[0].seconds,officialTime:times[0].raw,netTime:times.length>1?times[1].seconds:0,netTimeRaw:times.length>1?times[1].raw:'',speed:cells[timeAt+1]||'',categoryRank:cells[timeAt+3]||'',sourceFormat:'Cholet'});
+  });
   return out;
 }
-
 
 function parseMamertines(txt){
   // Classements en texte brut de type "Rang Doss Nom Prénom Sexe Catégorie Club Temps".
