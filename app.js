@@ -408,6 +408,75 @@ function fightScorePanelHTML(id,opponentId,nameA,nameB,st,rankA,rankB){
   return '<div class="fight-arena"><div class="fight-top"><div class="fight-fighter">'+fightAvatarHTML(id,nameA,false)+'<div class="fight-fighter-info"><div class="fight-fighter-name">'+esc(nameA)+'</div><div class="fight-fighter-meta">ELO '+eloA+' · Rang '+rankA+'</div></div></div><div class="fight-vs">VS</div><div class="fight-fighter blue">'+fightAvatarHTML(opponentId,nameB,true)+'<div class="fight-fighter-info"><div class="fight-fighter-name">'+esc(nameB)+'</div><div class="fight-fighter-meta">ELO '+eloB+' · Rang '+rankB+'</div></div></div></div><div class="fight-score-title">JAUGES DU COMBAT</div><div class="fight-stats">'+rows+'</div><div class="fight-total"><div class="fight-total-side '+(scoreA>scoreB?'winner':scoreA<scoreB?'loser':'')+'"><span>'+esc(nameA)+'</span><strong>'+scoreAText+' / 100</strong></div><div class="fight-total-label">TOTAL FINAL</div><div class="fight-total-side '+(scoreB>scoreA?'winner':scoreB<scoreA?'loser':'')+'"><span>'+esc(nameB)+'</span><strong>'+scoreBText+' / 100</strong></div></div><div class="fight-result">'+(winner==='ÉGALITÉ'?'FAVORIS À ÉGALITÉ':'FAVORI STATISTIQUE : '+esc(winner))+'</div><p class="fight-note">Score indicatif avant course : ELO 30 %, Force 25 %, Vitesse 20 %, Régularité 15 %, Expérience 10 %. Les données manquantes sont exclues puis les pondérations restantes ajustées. Les deux scores totalisent toujours 100 points. Le vainqueur réel d’un duel officiel dépendra du résultat publié de la course.</p></div>';
 }
 
+/* Course fantôme : comparaison locale avec un ancien chrono, sans écriture en base. */
+var eloGhost={running:false,done:null,timer:null,watch:null};
+function eloGhostRefs(id){
+  var out=[];
+  (S.races||[]).forEach(function(c){
+    var a=(c.results||[]).filter(function(x){return x.id===id&&!x.pending&&Number(x.time)>0;})[0];
+    var d=String(c.dist||c.distance||""),m=d.match(/(\\d+(?:[.,]\\d+)?)\\s*km/i),km=m?parseFloat(m[1].replace(",",".")):(/semi/i.test(d)?21.0975:(/marathon/i.test(d)?42.195:0));
+    if(a&&km>0)out.push({race:c,time:Number(a.time),km:km});
+  });
+  return out.sort(function(a,b){return String(b.race.date||"").localeCompare(String(a.race.date||""));});
+}
+function eloGhostFmt(sec){sec=Math.max(0,Math.round(sec||0));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+function eloGhostGap(g,elapsed){var target=g.km*Math.min(1,elapsed/g.time),gap=g.distance-target,sec=Math.abs(gap)*g.time/g.km;return {target:target,gap:gap,text:Math.abs(gap)<0.005?"À égalité avec ton ancien chrono":(gap>0?"Tu as "+eloGhostFmt(sec)+" d’avance":"Ton ancien chrono a "+eloGhostFmt(sec)+" d’avance")};}
+function eloGhostTick(){
+  var g=eloGhost;if(!g.running)return;
+  var elapsed=(Date.now()-g.startedAt)/1000,calc=eloGhostGap(g,elapsed);
+  function put(id,value){var e=document.getElementById(id);if(e)e.textContent=value;}
+  put("eloGhostTime",eloGhostFmt(elapsed));put("eloGhostMe",g.distance.toFixed(2)+" km");put("eloGhostTarget",calc.target.toFixed(2)+" km");put("eloGhostGap",calc.text);
+  var a=document.getElementById("eloGhostMeBar"),b=document.getElementById("eloGhostTargetBar");
+  if(a)a.style.width=Math.max(0,Math.min(100,g.distance/g.km*100))+"%";
+  if(b)b.style.width=Math.max(0,Math.min(100,calc.target/g.km*100))+"%";
+}
+function eloGhostStart(id){
+  var select=document.getElementById("eloGhostRef"),distanceInput=document.getElementById("eloGhostDistance"),refs=eloGhostRefs(id);
+  var ref=refs[select?Number(select.value):0];if(!ref)return;
+  var km=distanceInput?parseFloat(String(distanceInput.value).replace(",",".")):ref.km;
+  if(!(km>0)){alert("Indique une distance valide.");return;}
+  if(eloGhost.timer)clearInterval(eloGhost.timer);
+  eloGhost={running:true,done:null,startedAt:Date.now(),time:ref.time,km:km,distance:0,watch:null,last:null,gps:false,refName:String(ref.race.name||"Course")+" · "+eloGhostFmt(ref.time),timer:null};
+  eloGhost.timer=setInterval(eloGhostTick,500);render();setTimeout(eloGhostTick,40);
+}
+function eloGhostStop(){
+  var g=eloGhost;if(!g.running)return;
+  var elapsed=(Date.now()-g.startedAt)/1000,calc=eloGhostGap(g,elapsed);
+  g.running=false;if(g.timer)clearInterval(g.timer);g.timer=null;
+  if(g.watch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(g.watch);
+  g.watch=null;g.done={distance:g.distance,elapsed:elapsed,text:calc.text,reference:g.refName};render();
+}
+function eloGhostGps(){
+  var g=eloGhost;if(!g.running||!navigator.geolocation){alert("Le GPS n’est pas disponible sur cet appareil.");return;}
+  if(g.watch!==null){navigator.geolocation.clearWatch(g.watch);g.watch=null;g.gps=false;render();return;}
+  g.gps=true;g.last=null;
+  g.watch=navigator.geolocation.watchPosition(function(pos){
+    if(!g.running)return;var c=pos.coords;if(c.accuracy>40)return;
+    if(g.last){
+      var rad=Math.PI/180,lat1=g.last.lat*rad,lat2=c.latitude*rad,dlat=(c.latitude-g.last.lat)*rad,dlon=(c.longitude-g.last.lon)*rad;
+      var q=Math.sin(dlat/2)*Math.sin(dlat/2)+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dlon/2)*Math.sin(dlon/2),km=6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));
+      if(km>0.002&&km<0.2)g.distance+=km;
+    }
+    g.last={lat:c.latitude,lon:c.longitude};eloGhostTick();
+  },function(){g.gps=false;if(g.watch!==null)navigator.geolocation.clearWatch(g.watch);g.watch=null;alert("GPS indisponible. Tu peux continuer avec les boutons kilométriques.");render();},{enableHighAccuracy:true,maximumAge:2000,timeout:15000});
+  render();
+}
+function eloGhostHTML(id){
+  var refs=eloGhostRefs(id),g=eloGhost,h='<div class="card" style="margin-top:20px;padding:16px;border:1px solid rgba(255,255,255,.14)"><h3 class="profile-section-title">👻 Course fantôme</h3>';
+  h+='<p class="pf-section-copy">Repars d’un de tes anciens chronos et compare ta progression en direct. Cette séance reste sur ton appareil : aucun résultat ni parcours GPS n’est enregistré.</p>';
+  if(g.running){
+    h+='<p class="meta">Référence : '+esc(g.refName)+'</p><div style="font-size:30px;font-weight:800;text-align:center;padding:10px" id="eloGhostTime">00:00</div><div class="card" style="padding:12px;text-align:center" id="eloGhostGap"><strong>'+esc(eloGhostGap(g,(Date.now()-g.startedAt)/1000).text)+'</strong></div>';
+    h+='<div style="display:grid;gap:12px;margin:14px 0"><div><div style="display:flex;justify-content:space-between"><span>Toi</span><b id="eloGhostMe">'+g.distance.toFixed(2)+' km</b></div><div style="height:10px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden"><i id="eloGhostMeBar" style="display:block;height:100%;width:0;background:#28b879"></i></div></div><div><div style="display:flex;justify-content:space-between"><span>Ton fantôme</span><b id="eloGhostTarget">0.00 km</b></div><div style="height:10px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden"><i id="eloGhostTargetBar" style="display:block;height:100%;width:0;background:#e8a33b"></i></div></div></div>';
+    h+='<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="ghost" data-act="eloGhostMinus">−1 km</button><button class="btn" data-act="eloGhostPlus">+1 km</button><button class="ghost" data-act="eloGhostGps">'+(g.gps?"GPS activé · couper":"Utiliser le GPS")+'</button><button class="ghost" data-act="eloGhostStop">Terminer</button></div><p class="meta">Le GPS nécessite l’autorisation de localisation et une page sécurisée (HTTPS).</p>';
+  }else{
+    if(g.done)h+='<div class="card" style="padding:12px;margin-bottom:12px"><strong>Séance terminée</strong><p>'+g.done.distance.toFixed(2)+' km en '+eloGhostFmt(g.done.elapsed)+'</p><p>'+esc(g.done.text)+'</p><span class="meta">Référence : '+esc(g.done.reference)+'</span></div>';
+    if(!refs.length)h+='<p class="empty">Aucun ancien chrono avec une distance reconnue n’est disponible pour ce profil.</p>';
+    else{
+      h+='<label for="eloGhostRef">Course de référence</label><select id="eloGhostRef">'+refs.map(function(x,i){return '<option value="'+i+'">'+esc(x.race.name||"Course")+' · '+esc(x.race.dist||x.race.distance||"")+' · '+eloGhostFmt(x.time)+'</option>';}).join("")+'</select><label for="eloGhostDistance">Distance de ta séance (km)</label><input id="eloGhostDistance" type="number" min="0.5" step="0.1" value="'+refs[0].km+'"><button class="btn" data-act="eloGhostStart" data-v="'+esc(id)+'" style="margin-top:10px">Démarrer ma course fantôme</button>';
+    }
+  }
+  return h+"</div>";
+}
 function runnerProfile(id,isMine){
   // Si le profil consulté est celui du compte connecté, conserver les commandes de modification même depuis le classement public.
   isMine=!!(isMine||(linkedRunner&&linkedRunner===id)||(S.me&&S.me===id));
@@ -490,7 +559,7 @@ function runnerProfile(id,isMine){
    else{duelPanel+='<p class="empty">Connecte-toi avec ton compte coureur pour lancer ou gérer tes défis.</p>';}
    duelPanel+='<div id="raceDuelChallenges"><p class="meta">Chargement des invitations…</p></div></div>';
    duelPanel+='</section>';
-var infosPanel='<section class="pf-tab-panel '+(tab==='infos'?'active':'')+'" data-profile-panel="infos"><div id="profiledetails">'+profileDetailsHTML(id,isMine)+'</div>'+nextRaceHTML(id,isMine)+avatarEditorHTML(id,isMine)+'<div id="socialpanel" class="card"><p class="meta">Chargement des échanges…</p></div></section>';
+if(isMine)duelPanel+=eloGhostHTML(id);\n  var infosPanel='<section class="pf-tab-panel '+(tab==='infos'?'active':'')+'" data-profile-panel="infos"><div id="profiledetails">'+profileDetailsHTML(id,isMine)+'</div>'+nextRaceHTML(id,isMine)+avatarEditorHTML(id,isMine)+'<div id="socialpanel" class="card"><p class="meta">Chargement des échanges…</p></div></section>';
   return '<div class="pf">'+top+hero+acts+tabNav+overviewPanel+recordsPanel+coursesPanel+duelPanel+infosPanel+adminDelete+'</div>';
 }
 function escapeAttr(s){return esc(s).replace(/'/g,'&#39;')}
@@ -1928,7 +1997,7 @@ document.addEventListener("click",function(e){
   else if(a==="publicprofile"){accountPopoverOpen=false;S.publicProfile=v;S.view="rank";savePrefs();render();window.scrollTo(0,0)}
   else if(a==="backrank"){S.publicProfile=null;S.view="rank";render();window.scrollTo(0,0)}
   else if(a==="duelRunner"){var profileId=v,searchBox=b.closest(".pf-compare-search"),field=searchBox?searchBox.querySelector("input"):null;if(!field){var candidates=document.querySelectorAll("#duelRunnerSearch");field=candidates.length?candidates[candidates.length-1]:null;}var typed=String(field&&field.value||"").trim(),normalized=norm(typed).replace(/\s+/g," ").trim(),matches=S.runners.filter(function(x){if(isAnonymousRunnerName(x.name))return false;var label=runnerSelectionLabel(x);return x.id!==profileId&&(norm(label).replace(/\s+/g," ").trim()===normalized||norm(runnerDisplayName(x)).replace(/\s+/g," ").trim()===normalized);});if(!typed){alert("Saisis le nom du coureur à comparer.");if(field)field.focus();return;}if(!matches.length){alert("Aucun coureur trouvé avec ce nom : "+typed+". Vérifie l’orthographe ou sélectionne une proposition.");if(field)field.focus();return;}if(matches.length>1){alert("Plusieurs coureurs portent ce nom. Affine la recherche.");if(field)field.focus();return;}S.profileDuelOpponentByRunner=S.profileDuelOpponentByRunner||{};S.profileDuelOpponentByRunner[profileId]=matches[0].id;S.profileTab="duel";render();}
-  else if(a==="profiletab"){if(["overview","records","races","duel","infos"].indexOf(v)>=0){S.profileTab=v;render();}}
+  else if(a==="eloGhostStart"){eloGhostStart(v);}\n  else if(a==="eloGhostPlus"){if(eloGhost.running){eloGhost.distance=Math.min(eloGhost.km,eloGhost.distance+1);eloGhostTick();}}\n  else if(a==="eloGhostMinus"){if(eloGhost.running){eloGhost.distance=Math.max(0,eloGhost.distance-1);eloGhostTick();}}\n  else if(a==="eloGhostGps"){eloGhostGps();}\n  else if(a==="eloGhostStop"){eloGhostStop();}\n  else if(a==="profiletab"){if(["overview","records","races","duel","infos"].indexOf(v)>=0){S.profileTab=v;render();}}
   else if(a==="shareProfile"){var runnerToShare=S.runners.filter(function(x){return x.id===v})[0];if(runnerToShare){var profileUrl=window.location.href.split("#")[0]+"#profil="+encodeURIComponent(v),shareText="Découvre le profil de "+runnerToShare.name+" sur ELO COURSE.";if(navigator.share){navigator.share({title:"Profil ELO COURSE — "+runnerToShare.name,text:shareText,url:profileUrl}).catch(function(err){if(err&&err.name!=="AbortError")alert("Le partage n’a pas pu être ouvert. Tu peux copier ce lien : "+profileUrl);});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(profileUrl).then(function(){alert("Lien du profil copié. Tu peux le partager !");}).catch(function(){prompt("Copie le lien du profil :",profileUrl);});}else{prompt("Copie le lien du profil :",profileUrl);}}}
   else if(a==="togglelike"){
     (async function(){
