@@ -496,7 +496,7 @@ function eloUpcomingDuelsHTML(id,isMine){
     h+='<h4>Mon bilan des défis</h4><div class="duel-record"><div><b class="up">'+score.w+'</b><span>victoires</span></div><div><b>'+score.n+'</b><span>nuls</span></div><div><b class="down">'+score.l+'</b><span>défaites</span></div><div><b>'+score.points+'</b><span>points</span></div></div>';
     var medals=[];if(score.w>=1)medals.push('⚔️ Premier duel gagné');if(score.w>=3)medals.push('🏅 3 victoires');if(score.total>=3&&score.l===0)medals.push('🛡️ Invaincu');if(score.sent>=3)medals.push('🎯 Challenger');
     if(medals.length)h+='<p>'+medals.map(function(m){return '<span class="pf-badge">'+esc(m)+'</span>';}).join(' ')+'</p>';
-    if(eloChallengeError)h+='<p class="meta">Historique des défis indisponible pour le moment.+'</p>';
+    if(eloChallengeError)h+='<p class="meta">Historique des défis indisponible pour le moment.</p>';
     else h+='<h4>Mes défis reçus et envoyés</h4>'+(eloChallengeRows.length?eloChallengeRows.map(function(d){
       var outgoing=d.challenger_runner_id===me,other=outgoing?d.opponent_runner_id:d.challenger_runner_id,runner=S.runners.filter(function(x){return x.id===other;})[0];
       var expiryDate=new Date(d.created_at||Date.now()).getTime()+7*86400000,tomorrow=new Date();tomorrow.setHours(0,0,0,0);tomorrow.setDate(tomorrow.getDate()+1);
