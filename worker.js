@@ -1,3 +1,4 @@
+import { handleEloCourseAI } from "./elo-course-ai-worker.js";
 const SITE = "https://elo-course.eu";
 const SUPABASE_URL = "https://gkxsxaeexbxyswlsftsz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
@@ -324,21 +325,32 @@ async function routeSEO(request, env) {
   const internalLinks = '<nav aria-label="Explorer ELO COURSE"><p><a href="/rubrique/courses">Tous les résultats des courses</a> · <a href="/rubrique/classement">Classement ELO des coureurs</a> · <a href="/courses-a-venir">Courses à venir</a></p></nav>';
   return new Response(layout({title,description,canonical:raceUrl,body:body+internalLinks+structuredData}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
 }
+async function addEloCourseAIWidget(response) {
+  if (!response || !String(response.headers.get("content-type") || "").includes("text/html")) return response;
+  const html=await response.text();
+  if (html.includes("/elo-course-ai.js")) return new Response(html,{status:response.status,statusText:response.statusText,headers:response.headers});
+  const script='<script defer src="/elo-course-ai.js"></script>';
+  const updated=html.includes("</body>")?html.replace("</body>",script+"</body>"):html+script;
+  const headers=new Headers(response.headers);headers.delete("content-length");
+  return new Response(updated,{status:response.status,statusText:response.statusText,headers});
+}
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
-    if (request.method!=="GET" && request.method!=="HEAD") return env.ASSETS.fetch(request);
+    if(url.pathname==="/api/elo-course-ai"&&request.method==="POST")return handleEloCourseAI(request,env);
+    if(request.method!=="GET"&&request.method!=="HEAD")return env.ASSETS.fetch(request);
     const response=await routeSEO(request,env);
-    if (response) return request.method==="HEAD" ? new Response(null,{status:response.status,statusText:response.statusText,headers:response.headers}) : response;
-    const assetResponse=await env.ASSETS.fetch(request);
-    // Les liens de partage et de parrainage utilisent des paramètres sur l’accueil.
-    // Les pages canoniques propres (/course/..., /coureur/...) restent indexables.
-    if (url.pathname==="/" && url.search) {
-      const headers=new Headers(assetResponse.headers);
-      headers.set("x-robots-tag","noindex, follow");
-      return new Response(assetResponse.body,{status:assetResponse.status,statusText:assetResponse.statusText,headers});
+    if(response){
+      if(request.method==="HEAD")return new Response(null,{status:response.status,statusText:response.statusText,headers:response.headers});
+      return addEloCourseAIWidget(response);
     }
-    return assetResponse;
+    const assetResponse=await env.ASSETS.fetch(request);
+    if(url.pathname==="/"&&url.search){
+      const headers=new Headers(assetResponse.headers);headers.set("x-robots-tag","noindex, follow");
+      const adjusted=new Response(assetResponse.body,{status:assetResponse.status,statusText:assetResponse.statusText,headers});
+      return request.method==="HEAD"?new Response(null,{status:adjusted.status,headers:adjusted.headers}):addEloCourseAIWidget(adjusted);
+    }
+    return request.method==="HEAD"?new Response(null,{status:assetResponse.status,statusText:assetResponse.statusText,headers:assetResponse.headers}):addEloCourseAIWidget(assetResponse);
   }
 };
 
