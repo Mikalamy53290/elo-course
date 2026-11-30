@@ -507,7 +507,8 @@ function eloUpcomingDuelsHTML(id,isMine){
     else h+='<h4>Mes défis reçus et envoyés</h4>'+(eloChallengeRows.length?eloChallengeRows.map(function(d){
       var outgoing=d.challenger_runner_id===me,other=outgoing?d.opponent_runner_id:d.challenger_runner_id,runner=S.runners.filter(function(x){return x.id===other;})[0];
       var expiryDate=new Date(d.created_at||Date.now()).getTime()+7*86400000,tomorrow=new Date();tomorrow.setHours(0,0,0,0);tomorrow.setDate(tomorrow.getDate()+1);
-      var expired=d.status==='expired'||(d.status==='pending'&&(Date.now()>=expiryDate||String(d.race_date||'').slice(0,10)<=localDayKey(tomorrow)));
+      var tomorrowKey=tomorrow.getFullYear()+'-'+String(tomorrow.getMonth()+1).padStart(2,'0')+'-'+String(tomorrow.getDate()).padStart(2,'0');
+      var expired=d.status==='expired'||(d.status==='pending'&&(Date.now()>=expiryDate||String(d.race_date||'').slice(0,10)<=tomorrowKey));
       var status=expired?'Sans réponse':d.status==='pending'?(outgoing?'En attente':'À confirmer'):d.status==='accepted'?'Accepté':d.status==='refused'?'Refusé':d.status==='cancelled'?'Annulé':'Terminé';
       var result='',race=eloMatchImportedRace(d);
       if(d.status==='accepted'&&race){var a=(race.results||[]).filter(function(x){return x.id===d.challenger_runner_id&&!x.pending&&Number(x.time)>0;})[0],b=(race.results||[]).filter(function(x){return x.id===d.opponent_runner_id&&!x.pending&&Number(x.time)>0;})[0];if(a&&b){var ta=fightTimeSeconds(a.time),tb=fightTimeSeconds(b.time);result='<p><strong>Résultat :</strong> '+esc(ta<tb?duelRunnerNameSafe(d.challenger_runner_id):ta>tb?duelRunnerNameSafe(d.opponent_runner_id):'Égalité')+'</p>';}else result='<p class="meta">En attente des deux résultats officiels.</p>';}
