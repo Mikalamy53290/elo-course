@@ -1295,6 +1295,29 @@ function parseCholet(txt){
     seen[key]=1;
     out.push({rk:rk,bib:String(bib),nationality:nationality,name:name,club:club,sex:sex==='F'?'F':'H',cat:canonicalCat,time:times[0].seconds,officialTime:times[0].raw,netTime:times.length>1?times[1].seconds:0,netTimeRaw:times.length>1?times[1].raw:'',speed:cells[timeAt+1]||'',categoryRank:cells[timeAt+3]||'',sourceFormat:'Cholet'});
   });
+  // Repli pour le copier-coller Cholet restitué en texte brut, par blocs terminés par FRA.
+  if(!out.length){
+    var plain=source.split(/\\n+/).map(function(v){return cleanCell(v)}).filter(Boolean);
+    var groups=[],current=[];
+    plain.forEach(function(v){if(/^FRA$/i.test(v)){if(current.length)groups.push(current);current=[];}else current.push(v);});
+    if(current.length)groups.push(current);
+    groups.forEach(function(g){
+      var sexAt=-1;for(var a=0;a<g.length;a++)if(/^[MF]$/i.test(g[a])){sexAt=a;break;}
+      if(sexAt<2)return;
+      var name=g[0]||'',club=g.slice(1,sexAt).join(' ').trim(),catAt=-1,cat='';
+      for(var b=sexAt+1;b<g.length;b++){var cm=g[b].match(/\\b((?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|M\\d{1,2}[MFH]?)\\b/i);if(cm){catAt=b;cat=cm[1].toUpperCase();break;}}
+      if(catAt<0||!name)return;
+      var allTimes=[];for(var c=catAt;c<g.length;c++){var tm=g[c].match(/\\d{1,2}h\\d{2}['’]\\d{2}/ig)||[];tm.forEach(function(v){var sec=timeSeconds(v);if(sec)allTimes.push({raw:v,seconds:sec});});}
+      if(!allTimes.length)return;
+      var numeric=[];for(var d=catAt;d<g.length;d++){var matches=g[d].match(/\\b\\d{1,5}\\b/g)||[];matches.forEach(function(v){numeric.push(Number(v));});}
+      if(numeric.length<2)return;
+      var rk=numeric[numeric.length-2],bib=numeric[numeric.length-1];if(!rk||!bib)return;
+      var canonicalCat=cat.replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\\d{1,2})[MFH]$/,'$1');
+      var key=rk+'|'+bib+'|'+name.toLocaleLowerCase('fr')+'|'+allTimes[0].seconds;if(seen[key])return;seen[key]=1;
+      var speedMatch=g.slice(catAt).join(' ').match(/\\b\\d{1,2}\\.\\d\\b/);
+      out.push({rk:rk,bib:String(bib),nationality:'FRA',name:name,club:club,sex:g[sexAt].toUpperCase()==='F'?'F':'H',cat:canonicalCat,time:allTimes[0].seconds,officialTime:allTimes[0].raw,netTime:allTimes.length>1?allTimes[1].seconds:0,netTimeRaw:allTimes.length>1?allTimes[1].raw:'',speed:speedMatch?speedMatch[0]:'',categoryRank:'',sourceFormat:'Cholet-texte'});
+    });
+  }
   return out;
 }
 
