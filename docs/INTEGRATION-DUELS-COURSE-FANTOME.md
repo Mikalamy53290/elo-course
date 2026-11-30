@@ -4,43 +4,48 @@ Branche de travail : `integration/duels-course-fantome`
 
 ## Éléments déjà présents dans le dépôt principal
 
-- La fiche coureur contient déjà une comparaison entre deux coureurs.
-- Elle affiche cinq indicateurs, les meilleurs chronos sur distances communes, les courses courues ensemble et un score indicatif.
-- Un ancien mécanisme de défis existe déjà, avec la table Supabase `runner_duel_challenges` et la déclaration de prochaine course.
-- Le ZIP propose un second modèle de défis (`elo_duels` et `elo_course_entries`). Il ne faut pas activer les deux modèles en parallèle sans migration réfléchie.
+- La fiche coureur contient déjà une comparaison entre deux coureurs, avec les indicateurs, chronos communs, face-à-face et score indicatif.
+- Un mécanisme de défis existe déjà dans la table Supabase `runner_duel_challenges`, avec les RPC `elo_respond_duel_challenge` et `elo_cancel_duel_challenge`.
+- Les courses futures officielles proviennent des courses importées par Klikego, Breizh Chrono et IPITOS.
+- Pour éviter une seconde architecture de défis et une migration risquée, l'intégration conserve la table et les RPC de défis existantes.
 
-## Première intégration sur cette branche
+## Intégration réalisée sur cette branche
 
 - Ajout de « Course fantôme » dans l'onglet Duel du profil personnel.
 - Sélection d'un ancien résultat avec distance reconnue, chronomètre, comparaison de distance, boutons +1 km / -1 km et suivi GPS optionnel.
-- La séance reste locale et n'écrit aucune donnée dans Supabase.
-- Les commandes de démarrage, d'ajout/retrait de kilomètres, de GPS et d'arrêt sont raccordées au gestionnaire d'actions du site.
-- Le code JavaScript a passé un contrôle syntaxique après modification.
-- Aucun déploiement Cloudflare et aucune modification de `main`.
+- La séance fantôme reste locale et n'écrit aucune donnée dans Supabase.
+- Ajout d'une déclaration « Je participe » aux courses futures importées.
+- Affichage des participants déclarés sur les profils.
+- Possibilité de lancer un défi lorsqu'un autre coureur et le compte connecté sont tous deux inscrits à la même course.
+- Acceptation, refus et annulation réutilisent les RPC déjà présentes sur le site.
+- Les résultats sont rapprochés par l'identifiant exact de la course importée (`race_id`), pas par une recherche approximative de nom/date.
+- Ajout d'un bilan individuel des victoires, nuls, défaites, points et premières médailles de défi.
+- Le code JavaScript a passé un contrôle syntaxique après les modifications.
 
-## Corrections de sécurité apportées au SQL du ZIP
+## SQL fourni
 
-Le fichier `elo_duels.sql` ajouté sur cette branche est une version de travail corrigée :
+Le fichier `elo_duels.sql` ne crée qu'une seule nouvelle table : `elo_course_entries`, pour les participations.
 
-1. Les droits de lecture des participations sont limités à `id, created_at, course_id, runner_id`. La colonne `user_id` n'est pas accordée aux visiteurs.
-2. Les droits sur les colonnes des duels sont explicitement limités ; `challenger_user_id` n'est pas lisible publiquement.
-3. Le statut `expired` est matérialisé par la fonction `elo_expire_duels()`, afin qu'un défi arrivé à échéance ne bloque pas indéfiniment l'index unique.
-4. L'expiration intervient après sept jours ou à partir de la veille de la date de course.
+- La lecture publique est limitée aux colonnes nécessaires : `id, created_at, course_id, runner_id`.
+- La colonne `user_id` n'est pas accordée aux visiteurs.
+- L'insertion exige un compte coureur approuvé et lié.
+- La suppression est limitée à l'auteur de la participation.
+- Les défis continuent d'utiliser `runner_duel_challenges`. Aucune table concurrente `elo_duels` n'est créée.
 
-Important : ce SQL est une proposition de migration pour le nouveau modèle du ZIP. Il n'est pas encore raccordé à l'interface actuelle, qui utilise encore `runner_duel_challenges`. Ne pas l'exécuter dans Supabase à ce stade.
+Important : ce SQL n'a pas été exécuté sur le projet Supabase réel. L'interface affichera que les participations ne sont pas activées tant que la table n'aura pas été créée. Aucune table ni donnée Supabase n'a été modifiée.
 
 ## Points restant à traiter avant livraison
 
-1. Décider comment migrer l'ancien mécanisme `runner_duel_challenges` vers `elo_duels` sans perdre les défis déjà existants, ou conserver un seul modèle.
-2. Raccorder la déclaration « Je participe » aux courses programmées, la liste des participants et les actions envoyer/accepter/refuser/annuler au modèle retenu.
-3. Remplacer l'association automatique d'un résultat par nom approximatif et date ±1 jour par une association non ambiguë (identifiant stable ou validation explicite). Un résultat ne doit jamais être attribué au mauvais événement.
-4. Ne pas afficher un défi comme terminé sans les deux résultats validés de la bonne course.
-5. Le SQL n'a pas été exécuté sur le projet Supabase réel ; aucune table ni donnée Supabase n'a été modifiée.
-6. Le GPS n'a pas encore été testé sur un téléphone réel.
+1. Ajouter un classement général des duels, si les règles RLS de la table existante permettent de récupérer les résultats publics sans exposer de données privées.
+2. Compléter les médailles du ZIP (dont « Roi du duel ») sur la base d'un classement fiable.
+3. Définir et tester l'expiration des invitations sans réponse. L'ancien système de défis ne doit pas être modifié à l'aveugle : ses contraintes et RPC doivent être relues avant d'ajouter un statut ou une fonction SQL.
+4. Tester la déclaration de participation et les actions de défi avec deux comptes réels après installation du SQL.
+5. Le GPS n'a pas encore été testé sur un téléphone réel.
+6. Effectuer un test visuel et fonctionnel complet dans un navigateur mobile et ordinateur.
 
 ## Règles de livraison
 
 - Ne pas remplacer le `index.html` du site actuel par celui du ZIP : le ZIP est une version monolithique ancienne, alors que le dépôt actuel sépare `index.html` et `app.js`.
-- Le fichier de test final devra inclure au minimum `index.html` et `app.js` correspondants, et les ressources nécessaires.
+- Le fichier de test final devra inclure au minimum `index.html` et `app.js) correspondants, ainsi que les ressources nécessaires.
 - Ne pas toucher au calcul ELO V2, aux classements, aux ELOCOINS ni aux données existantes.
 - Ne pas fusionner cette branche dans `main` ni déployer avant validation fonctionnelle.
