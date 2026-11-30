@@ -158,7 +158,7 @@ begin
    where status = 'pending'
      and (
        created_at <= now() - interval '7 days'
-       or race_date <= current_date
+       or race_date <= current_date + 1
      );
   get diagnostics affected = row_count;
   return affected;
