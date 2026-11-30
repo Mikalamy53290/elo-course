@@ -2,23 +2,28 @@ const SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co";
 const SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
 const MODEL="gpt-6-luna", MAX_MESSAGE=700, MAX_OUTPUT_TOKENS=280;
 const rateBuckets=new Map();
+let siteDataMemo=null,siteDataMemoAt=0,siteDataMemoPromise=null;
 const json=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff",...extra}});
 const norm=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const validName=v=>{const n=String(v??"").trim();return !!n&&!/(^|\s)(xxx+|anonyme|anonymous|inconnu|inconnue|masked)(\s|$)/i.test(norm(n));};
 const safeText=v=>String(v??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").slice(0,MAX_MESSAGE);
 const timeText=v=>{const n=Number(v);if(!Number.isFinite(n)||n<=0)return "";const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=Math.round(n%60);return (h?h+":"+String(m).padStart(2,"0"):String(m))+":"+String(s).padStart(2,"0");};
 const deptName=v=>({"49":"Maine-et-Loire","53":"Mayenne","72":"Sarthe"}[String(v)]||String(v||""));
-const disciplineOf=r=>{const a=[r?.discipline,r?.category,r?.type,r?.race_type,r?.kind].filter(Boolean).map(norm);if(a.some(v=>v.includes("nature")||v==="trail"||v.includes("trail")))return "nature";if(a.some(v=>v.includes("route")||v.includes("road")))return "route";return ["Trail court","Trail moyen","Trail long"].includes(r?.dist||r?.distance)?"nature":"route";};
+const disciplineOf=r=>{const a=[r?.discipline,r?.category,r?.type,r?.race_type,r?.kind].filter(Boolean).map(norm);if(a.some(v=>/nature/.test(v)||v==="trail"))return "nature";if(a.some(v=>v.includes("route")||v.includes("road")))return "route";return ["Trail court","Trail moyen","Trail long"].includes(r?.dist||r?.distance)?"nature":"route";};
 const seconds=v=>{if(typeof v==="number"&&Number.isFinite(v))return v;const s=String(v||"").trim();if(/^\d+(?:\.\d+)?$/.test(s))return Number(s);if(s.includes(":")){const p=s.split(":").map(Number);if(p.every(Number.isFinite))return p.reduce((n,x)=>n*60+x,0);}return 0;};
 async function loadSiteData(){
- const key=new Request(SUPABASE_URL+"/rest/v1/site_data?select=data&id=eq.1");
- try{const cached=await caches.default.match(key);if(cached){const rows=await cached.json();if(rows?.[0]?.data)return rows[0].data;}}catch(_){}
- const response=await fetch(key.url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"}});
- if(!response.ok)throw new Error("Supabase indisponible");
- const rows=await response.json(),data=rows?.[0]?.data;
- if(!data||!Array.isArray(data.runners)||!Array.isArray(data.races))throw new Error("Données invalides");
- try{await caches.default.put(key,new Response(JSON.stringify(rows),{headers:{"content-type":"application/json","cache-control":"public, max-age=45"}}));}catch(_){}
- return data;
+ const now=Date.now();
+ if(siteDataMemo&&now-siteDataMemoAt<45000)return siteDataMemo;
+ if(siteDataMemoPromise)return siteDataMemoPromise;
+ siteDataMemoPromise=(async()=>{
+  const url=SUPABASE_URL+"/rest/v1/site_data?select=data&id=eq.1";
+  const response=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"}});
+  if(!response.ok)throw new Error("Supabase indisponible");
+  const rows=await response.json(),data=rows?.[0]?.data;
+  if(!data||!Array.isArray(data.runners)||!Array.isArray(data.races))throw new Error("Données invalides");
+  siteDataMemo=data;siteDataMemoAt=Date.now();return data;
+ })();
+ try{return await siteDataMemoPromise;}finally{siteDataMemoPromise=null;}
 }
 function computeRankings(data,scope){
  const byId=new Map();for(const r of data.runners||[])if(r?.id!=null&&validName(r.name))byId.set(String(r.id),r);
