@@ -1336,8 +1336,8 @@ var upcomingAgendaDay=localDayKey();
 setInterval(function(){var currentDay=localDayKey();if(currentDay!==upcomingAgendaDay){upcomingAgendaDay=currentDay;if(S.view==='upcoming')render();}},60000);
 
 async function loadUpcomingCourses(){
-  try{var q=await sb.from('elo_upcoming_courses').select('*').eq('is_published',true).order('race_date',{ascending:true});if(q.error)throw q.error;upcomingCourses=q.data||[];if(S.view==='upcoming')render();}
-  catch(e){console.warn('Courses à venir non chargées :',e.message);if(S.view==='upcoming'){upcomingCourses=[];render();}}
+  try{var q=await sb.from('elo_upcoming_courses').select('*').eq('is_published',true).order('race_date',{ascending:true});if(q.error)throw q.error;upcomingCourses=q.data||[];if(S.view==='upcoming'||S.view==='rank'||S.view==='me')render();}
+  catch(e){console.warn('Courses à venir non chargées :',e.message);if(S.view==='upcoming'||S.view==='rank'||S.view==='me'){upcomingCourses=[];render();}}
 }
 
 function testPreviewHTML(){
