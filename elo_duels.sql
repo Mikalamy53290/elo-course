@@ -5,23 +5,6 @@
 -- Ce script crée uniquement elo_course_entries ; il ne crée pas une seconde
 -- table de défis et ne modifie aucune table métier existante.
 
-create or replace function public.elo_my_runner_id()
-returns text
-language sql
-stable
-security definer
-set search_path = public, pg_temp
-as $
-  select runner_id::text
-  from public.runner_accounts
-  where user_id = auth.uid()
-    and status = 'approved'
-  limit 1
-$;
-
-revoke all on function public.elo_my_runner_id() from public;
-grant execute on function public.elo_my_runner_id() to anon, authenticated;
-
 create table if not exists public.elo_course_entries (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
@@ -41,9 +24,10 @@ drop policy if exists "entries_insert_coureur_lie" on public.elo_course_entries;
 create policy "entries_insert_coureur_lie" on public.elo_course_entries
   for insert to authenticated
   with check (
-    user_id = auth.uid()
+    user_id = (select auth.uid())
     and exists (
-      select 1 from public.runner_accounts ra
+      select 1
+      from public.runner_accounts ra
       where ra.user_id = (select auth.uid())
         and ra.status = 'approved'
         and ra.runner_id = elo_course_entries.runner_id
@@ -53,7 +37,7 @@ create policy "entries_insert_coureur_lie" on public.elo_course_entries
 drop policy if exists "entries_delete_auteur" on public.elo_course_entries;
 create policy "entries_delete_auteur" on public.elo_course_entries
   for delete to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 -- Révoquer les droits par défaut, puis exposer seulement les colonnes utiles.
 -- En particulier, user_id reste inaccessible aux visiteurs.
