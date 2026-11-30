@@ -1,6 +1,6 @@
 (function(){
-var TEST_BUILD=false; // Synchronisation Supabase activee.
-var SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co",SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
+var TEST_BUILD=true; // Build de test : aucune ecriture admin sur les donnees de production.
+var SUPABASE_URL="https://eeibhnvqmemtjnudmjmz.supabase.co",SUPABASE_KEY="sb_publishable_2ln7TaEgv5nBoUqAPGjPCg_brqkd-M4";
 var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),remoteReady=false,saveTimer=null,saveInFlight=false,siteDataExtra={},siteDataRevision=null;
 // Cache ELO : les calculs coûteux sont réutilisés tant que les résultats ne changent pas.
 var eloCache={},eloFingerprint=null,eloVersion=0,eloWorker=null,eloWorkerUrl=null,eloWorkerFailed=false,eloPending={},profileRankCacheState=null,profileRankCacheRunners=null,profileRankCacheValue=null,boardCacheState=null,boardCacheRunners=null,boardCacheValue={},fightMetricCacheState=null,fightMetricCache={},authUser=null,linkedRunner=null,pendingRunner=null,elocoinsBalance=0,referralCode='',referralUsageCount=0,avatarMap={},runnerDetails={},socialBusy=false;
