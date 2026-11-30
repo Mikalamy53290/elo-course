@@ -559,7 +559,8 @@ function runnerProfile(id,isMine){
    else{duelPanel+='<p class="empty">Connecte-toi avec ton compte coureur pour lancer ou gérer tes défis.</p>';}
    duelPanel+='<div id="raceDuelChallenges"><p class="meta">Chargement des invitations…</p></div></div>';
    duelPanel+='</section>';
-if(isMine)duelPanel+=eloGhostHTML(id);\n  var infosPanel='<section class="pf-tab-panel '+(tab==='infos'?'active':'')+'" data-profile-panel="infos"><div id="profiledetails">'+profileDetailsHTML(id,isMine)+'</div>'+nextRaceHTML(id,isMine)+avatarEditorHTML(id,isMine)+'<div id="socialpanel" class="card"><p class="meta">Chargement des échanges…</p></div></section>';
+if(isMine)duelPanel+=eloGhostHTML(id);
+  var infosPanel='<section class="pf-tab-panel '+(tab==='infos'?'active':'')+'" data-profile-panel="infos"><div id="profiledetails">'+profileDetailsHTML(id,isMine)+'</div>'+nextRaceHTML(id,isMine)+avatarEditorHTML(id,isMine)+'<div id="socialpanel" class="card"><p class="meta">Chargement des échanges…</p></div></section>';
   return '<div class="pf">'+top+hero+acts+tabNav+overviewPanel+recordsPanel+coursesPanel+duelPanel+infosPanel+adminDelete+'</div>';
 }
 function escapeAttr(s){return esc(s).replace(/'/g,'&#39;')}
@@ -1997,7 +1998,12 @@ document.addEventListener("click",function(e){
   else if(a==="publicprofile"){accountPopoverOpen=false;S.publicProfile=v;S.view="rank";savePrefs();render();window.scrollTo(0,0)}
   else if(a==="backrank"){S.publicProfile=null;S.view="rank";render();window.scrollTo(0,0)}
   else if(a==="duelRunner"){var profileId=v,searchBox=b.closest(".pf-compare-search"),field=searchBox?searchBox.querySelector("input"):null;if(!field){var candidates=document.querySelectorAll("#duelRunnerSearch");field=candidates.length?candidates[candidates.length-1]:null;}var typed=String(field&&field.value||"").trim(),normalized=norm(typed).replace(/\s+/g," ").trim(),matches=S.runners.filter(function(x){if(isAnonymousRunnerName(x.name))return false;var label=runnerSelectionLabel(x);return x.id!==profileId&&(norm(label).replace(/\s+/g," ").trim()===normalized||norm(runnerDisplayName(x)).replace(/\s+/g," ").trim()===normalized);});if(!typed){alert("Saisis le nom du coureur à comparer.");if(field)field.focus();return;}if(!matches.length){alert("Aucun coureur trouvé avec ce nom : "+typed+". Vérifie l’orthographe ou sélectionne une proposition.");if(field)field.focus();return;}if(matches.length>1){alert("Plusieurs coureurs portent ce nom. Affine la recherche.");if(field)field.focus();return;}S.profileDuelOpponentByRunner=S.profileDuelOpponentByRunner||{};S.profileDuelOpponentByRunner[profileId]=matches[0].id;S.profileTab="duel";render();}
-  else if(a==="eloGhostStart"){eloGhostStart(v);}\n  else if(a==="eloGhostPlus"){if(eloGhost.running){eloGhost.distance=Math.min(eloGhost.km,eloGhost.distance+1);eloGhostTick();}}\n  else if(a==="eloGhostMinus"){if(eloGhost.running){eloGhost.distance=Math.max(0,eloGhost.distance-1);eloGhostTick();}}\n  else if(a==="eloGhostGps"){eloGhostGps();}\n  else if(a==="eloGhostStop"){eloGhostStop();}\n  else if(a==="profiletab"){if(["overview","records","races","duel","infos"].indexOf(v)>=0){S.profileTab=v;render();}}
+  else if(a==="eloGhostStart"){eloGhostStart(v);}
+  else if(a==="eloGhostPlus"){if(eloGhost.running){eloGhost.distance=Math.min(eloGhost.km,eloGhost.distance+1);eloGhostTick();}}
+  else if(a==="eloGhostMinus"){if(eloGhost.running){eloGhost.distance=Math.max(0,eloGhost.distance-1);eloGhostTick();}}
+  else if(a==="eloGhostGps"){eloGhostGps();}
+  else if(a==="eloGhostStop"){eloGhostStop();}
+  else if(a==="profiletab"){if(["overview","records","races","duel","infos"].indexOf(v)>=0){S.profileTab=v;render();}}
   else if(a==="shareProfile"){var runnerToShare=S.runners.filter(function(x){return x.id===v})[0];if(runnerToShare){var profileUrl=window.location.href.split("#")[0]+"#profil="+encodeURIComponent(v),shareText="Découvre le profil de "+runnerToShare.name+" sur ELO COURSE.";if(navigator.share){navigator.share({title:"Profil ELO COURSE — "+runnerToShare.name,text:shareText,url:profileUrl}).catch(function(err){if(err&&err.name!=="AbortError")alert("Le partage n’a pas pu être ouvert. Tu peux copier ce lien : "+profileUrl);});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(profileUrl).then(function(){alert("Lien du profil copié. Tu peux le partager !");}).catch(function(){prompt("Copie le lien du profil :",profileUrl);});}else{prompt("Copie le lien du profil :",profileUrl);}}}
   else if(a==="togglelike"){
     (async function(){
