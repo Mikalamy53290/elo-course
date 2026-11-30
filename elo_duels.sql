@@ -62,6 +62,10 @@ create policy "participants_expire_own_pending_challenges"
   for update to authenticated
   using (
     status = 'pending'
+    and (
+      created_at <= now() - interval '7 days'
+      or race_date <= current_date + 1
+    )
     and exists (
       select 1 from public.runner_accounts ra
       where ra.user_id = (select auth.uid())
@@ -74,6 +78,10 @@ create policy "participants_expire_own_pending_challenges"
   )
   with check (
     status = 'expired'
+    and (
+      created_at <= now() - interval '7 days'
+      or race_date <= current_date + 1
+    )
     and exists (
       select 1 from public.runner_accounts ra
       where ra.user_id = (select auth.uid())
