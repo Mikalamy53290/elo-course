@@ -1237,6 +1237,51 @@ function parseRaceScoreLines(txt){
   return out;
 }
 function parseRaceScore(txt){var o=parseRaceScoreOld(txt);return o.length?o:parseRaceScoreLines(txt)}
+function parseCholet(txt){
+  // Résultats copiés directement depuis le tableau du chronométreur (une cellule par tabulation/ligne).
+  // Colonnes : rang, dossard, nationalité, nom, club facultatif, sexe, catégorie,
+  // temps officiel, temps réel, vitesse, rang répété, rang de catégorie.
+  var cells=String(txt||'').replace(/\r/g,'\n').split(/[\t\n]+/).map(function(v){return String(v||'').trim()}).filter(Boolean);
+  var out=[],seen={};
+  function integer(v){return /^\d{1,5}$/.test(String(v||''))}
+  function timeSeconds(v){
+    var m=String(v||'').match(/^(\d{1,2})h(\d{2})['’](\d{2})$/i);
+    if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
+    m=String(v||'').match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
+    if(m)return Number(m[1])*3600+Number(m[2])*60+Number(m[3]);
+    m=String(v||'').match(/^(\d{1,2}):(\d{2})$/);
+    if(m)return Number(m[1])*60+Number(m[2]);
+    return 0;
+  }
+  var i=0;
+  while(i<cells.length-6){
+    if(!integer(cells[i])||!integer(cells[i+1])||!/^[A-Z]{3}$/i.test(cells[i+2])){i++;continue;}
+    var rk=Number(cells[i]),bib=cells[i+1],nationality=cells[i+2],name=cells[i+3];
+    if(!name||integer(name)||/^(?:FRA|M|F)$/i.test(name)){i++;continue;}
+    var sexAt=i+4;
+    while(sexAt<cells.length&&sexAt<i+8&&!/^[MF]$/i.test(cells[sexAt]))sexAt++;
+    if(sexAt>=cells.length||sexAt>=i+8){i++;continue;}
+    var sex=cells[sexAt].toUpperCase(),cat=cells[sexAt+1]||'';
+    if(!/^(?:SE|ES|JU|CA|MI|BE|PO|M\d{1,2})[MFH]?$/i.test(cat)){i++;continue;}
+    var t1=0,t2=0,t1raw='',t2raw='',timeAt=sexAt+2;
+    for(;timeAt<Math.min(cells.length,sexAt+7);timeAt++){
+      var sec=timeSeconds(cells[timeAt]);
+      if(sec){if(!t1){t1=sec;t1raw=cells[timeAt]}else{t2=sec;t2raw=cells[timeAt];break}}
+    }
+    if(!t1){i++;continue;}
+    var club=cells.slice(i+4,sexAt).join(' ').trim();
+    var canonicalCat=cat.toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\d{1,2})[MFH]$/,'$1');
+    var key=rk+'|'+bib+'|'+name.toLocaleLowerCase('fr')+'|'+t1;
+    if(!seen[key]){
+      seen[key]=1;
+      out.push({rk:rk,bib:String(bib),nationality:nationality,name:name,club:club,sex:sex==='F'?'F':'H',cat:canonicalCat,time:t1,officialTime:t1raw,netTime:t2,netTimeRaw:t2raw,speed:cells[timeAt+1]||'',categoryRank:cells[timeAt+3]||'',sourceFormat:'Cholet'});
+    }
+    i=timeAt+1;
+  }
+  return out;
+}
+
+
 function parseMamertines(txt){
   // Classements en texte brut de type "Rang Doss Nom Prénom Sexe Catégorie Club Temps".
   // Le club est facultatif et peut contenir plusieurs mots ; le temps est toujours en fin de ligne.
@@ -1505,7 +1550,7 @@ async function addRace(){
   var name=$("#cn").value.trim(),txt=$("#ctxt").value,dist=(($("#cdistother").value.trim())||($("#cdist").value==="Autre"?"":$("#cdist").value)).trim().replace(/\s+/g," "),date=$("#cdate").value;
   if(!name){msg.race="Donne un nom à la course.";return render2("races")}
   if(!dist){msg.race="Indique la distance exacte de la course (ex. 11 km).";return render2("races")}
-  txt=txt.normalize("NFC");var ents=parseMamertines(txt);if(!ents.length)ents=parseDelimitedResults(txt,"excel");if(!ents.length)ents=parseRaceScore(txt);if(!ents.length)ents=parseBreizhChrono(txt);if(!ents.length)ents=parseKlikego(txt);if(!ents.length)ents=parseIpitos(txt);
+  txt=txt.normalize("NFC");var ents=parseCholet(txt);if(!ents.length)ents=parseMamertines(txt);if(!ents.length)ents=parseDelimitedResults(txt,"excel");if(!ents.length)ents=parseRaceScore(txt);if(!ents.length)ents=parseBreizhChrono(txt);if(!ents.length)ents=parseKlikego(txt);if(!ents.length)ents=parseIpitos(txt);
   if(!ents.length)txt.split(/\n/).forEach(function(l){var m=l.match(/\d{1,2}:\d{2}:\d{2}|\d{1,3}:\d{2}/);if(m)ents.push({name:l,time:secs(m[0])})});
   var res=[],pendingResults=[],seen={},seenPending={},anonymousSkipped=0,unmatched=0,autoCreated=0,createdRunnerIds=[],unmatchedNames=[],ambiguousNames=[];
   // Index en mémoire : une seule lecture des fiches, puis accès direct par nom normalisé.
@@ -1532,11 +1577,11 @@ async function addRace(){
       unmatched++;var label=en.name+(matches.length>1?' (doublon : '+matches.length+' fiches)':(sourceCity?' (ville à vérifier : '+en.city+')':' (identité insuffisante)'));
       if(matches.length>1)ambiguousNames.push(label);else unmatchedNames.push(label);
       var pk=norm(en.name)+'|'+Number(en.time)+'|'+Number(en.rk||0);
-      if(!seenPending[pk]){seenPending[pk]=1;pendingResults.push({pending:true,pendingKey:'pending_'+uid(),pendingName:String(en.name||'').trim(),pendingBib:String(en.bib||''),pendingCity:String(en.city||'').trim(),pendingSex:normalizeSex(en.sex)||'',pendingCat:normalizeCategory(en.cat)||'',time:Number(en.time),rk:en.rk||0,reason:matches.length>1?'doublon':'ville_a_verifier'});}
+      if(!seenPending[pk]){seenPending[pk]=1;pendingResults.push({pending:true,pendingKey:'pending_'+uid(),pendingName:String(en.name||'').trim(),pendingBib:String(en.bib||''),pendingCity:String(en.city||'').trim(),pendingSex:normalizeSex(en.sex)||'',pendingCat:normalizeCategory(en.cat)||'',time:Number(en.time),rk:en.rk||0,nationality:en.nationality||'',club:en.club||'',officialTime:en.officialTime||'',netTime:Number(en.netTime||0),netTimeRaw:en.netTimeRaw||'',speed:en.speed||'',categoryRank:en.categoryRank||'',sourceFormat:en.sourceFormat||'',reason:matches.length>1?'doublon':'ville_a_verifier'});}
       return;
     }
     if(seen[r.id])return;
-    seen[r.id]=1;res.push({id:r.id,time:en.time,rk:en.rk||0,bib:String(en.bib||'')});
+    seen[r.id]=1;res.push({id:r.id,time:en.time,rk:en.rk||0,bib:String(en.bib||''),nationality:en.nationality||'',club:en.club||'',sex:normalizeSex(en.sex)||'',cat:normalizeCategory(en.cat)||'',officialTime:en.officialTime||'',netTime:Number(en.netTime||0),netTimeRaw:en.netTimeRaw||'',speed:en.speed||'',categoryRank:en.categoryRank||'',sourceFormat:en.sourceFormat||''});
   });
   var ex=S.races.filter(function(c){return !c.demo&&norm(c.name)===norm(name)&&c.dist===dist})[0];if(ex)name=ex.name;
   if(!ex&&res.length<2){
@@ -1549,7 +1594,7 @@ async function addRace(){
     // Convertit les anciennes lignes en attente lorsqu'une fiche vient d'être créée sans ambiguïté.
     ex.results.forEach(function(old){if(!old.pending||!old.pendingName)return;var found=S.runners.filter(function(rr){return !rr.demo&&sameRunnerName(rr.name,old.pendingName)});var oc=normCity(old.pendingCity||''),fc=found.length===1?normCity(found[0].city||''):'';if(found.length===1&&(!oc||(fc&&oc===fc))){old.id=found[0].id;delete old.pending;delete old.pendingKey;delete old.pendingName;delete old.pendingCity;delete old.reason;}});
     var have={},havePending={};ex.results.forEach(function(a){if(a.id)have[a.id]=1;if(a.pending&&a.pendingName)havePending[norm(a.pendingName)+'|'+Number(a.time)+'|'+Number(a.rk||0)]=1});
-    res.forEach(function(a){if(!have[a.id]){ex.results.push(a);have[a.id]=1}});
+    res.forEach(function(a){var old=ex.results.filter(function(x){return x.id===a.id})[0];if(!old){ex.results.push(a);have[a.id]=1;}else{['time','rk','bib','nationality','club','sex','cat','officialTime','netTime','netTimeRaw','speed','categoryRank','sourceFormat'].forEach(function(k){if(a[k]!==undefined&&a[k]!==''&&a[k]!==0)old[k]=a[k];});}});
     pendingResults.forEach(function(a){var pk=norm(a.pendingName)+'|'+Number(a.time)+'|'+Number(a.rk||0);if(!havePending[pk]){ex.results.push(a);havePending[pk]=1}});
     ex.results.sort(function(a,b){return a.time-b.time});
   }else{res=res.concat(pendingResults);res.sort(function(a,b){return a.time-b.time});S.races.push({id:uid(),name:name,dist:dist,date:date,city:(document.getElementById("crace-city").value||"").trim(),provider:document.getElementById("cprovider").value||"",results_url:(/^https:\/\//i.test(document.getElementById("cresulturl").value.trim())?document.getElementById("cresulturl").value.trim():""),department:document.getElementById("crace-dept").value||"",type:document.getElementById("crace-type").value||"route",results:res});S.races.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0})}
