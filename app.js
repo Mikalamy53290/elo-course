@@ -1280,7 +1280,7 @@ function parseCholet(txt){
     for(var j=4;j<Math.min(cells.length,8);j++){if(/^[MF]$/i.test(cells[j])){sexAt=j;break;}}
     if(sexAt<0)return;
     var sex=cells[sexAt].toUpperCase(),cat=cells[sexAt+1]||'';
-    if(!/^(?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|^M\\d{1,2}[MFH]?$/i.test(cat))return;
+    if(!/^(?:(?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|M\\d{1,2}[MFH]?)$/i.test(cat))return;
     var times=[],timeIndexes=[];
     for(var k=sexAt+2;k<cells.length;k++){
       var sec=timeSeconds(cells[k]);
