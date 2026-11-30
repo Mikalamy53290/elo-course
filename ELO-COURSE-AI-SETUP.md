@@ -1,41 +1,23 @@
-# ELO COURSE AI — mise en service
+# ELO COURSE AI — fonctionnement gratuit
 
-L'assistant est intégré au Worker Cloudflare et à l'interface publique. La clé OpenAI n'est jamais stockée dans GitHub ni envoyée au navigateur.
+L'assistant est intégré au Worker Cloudflare et à l'interface publique. Il fonctionne sans modèle génératif externe, sans clé API et sans abonnement payant.
 
-## 1. Ajouter la clé OpenAI comme secret Cloudflare
+## Fonctionnement
+- Le visiteur pose une question depuis le bouton **Demander à ELO COURSE AI**.
+- Le Worker interroge les données sportives publiques de `site_data` dans Supabase.
+- Le moteur recherche les coureurs, courses et résultats, et peut recalculer un classement indicatif à partir des résultats disponibles.
+- Les réponses sont préparées par des règles de recherche et de calcul déterministes ; ce n'est pas un grand modèle conversationnel. Il peut donc ne pas comprendre certaines formulations complexes.
+- Aucun historique de conversation n'est conservé côté serveur et aucune question n'est envoyée à OpenAI ou à un autre fournisseur d'IA.
+- Le moteur ne modifie aucun compte, résultat ou score officiel.
 
-Dans Cloudflare :
-1. Ouvrir **Workers & Pages**.
-2. Sélectionner le Worker \`elo-course-sarthe-mayenne-maineetloire\`.
-3. Ouvrir **Settings → Variables and Secrets**.
-4. Ajouter un secret nommé exactement \`OPENAI_API_KEY\`.
-5. Coller la clé API créée dans le projet OpenAI, puis enregistrer.
+## Coûts et limites
+- Aucun coût OpenAI ou coût par question.
+- Le fonctionnement utilise les ressources déjà prévues pour le site (Cloudflare Worker et lecture de Supabase), dans les limites des offres et quotas de ces services.
+- Limitation applicative : 20 requêtes par minute et par adresse IP, locale aux instances Worker. Elle protège contre les abus simples et ne constitue pas un quota global infaillible.
+- Les actualités sportives en direct et leur publication automatique ne sont pas incluses.
 
-Alternative depuis un terminal connecté à Cloudflare :
-\`\`\`bash
-npx wrangler secret put OPENAI_API_KEY
-\`\`\`
-
-Ne jamais placer cette clé dans \`index.html\`, \`app.js\`, un fichier public ou GitHub.
-
-## 2. Régler le budget OpenAI
-
-Dans le projet API OpenAI, définir une limite de dépenses mensuelle et activer les alertes. Commencer bas (par exemple 5 USD/mois), activer les alertes et surveiller l'usage. Selon le type de budget proposé dans le tableau de bord, il peut s'agir d'un seuil d'alerte et non d'un coupe-circuit garanti : ne pas considérer ce réglage comme une protection absolue contre tout dépassement.
-
-Le code utilise \`gpt-6-luna\`, limite les réponses à 280 tokens et applique six questions par minute et par adresse IP (limitation locale à l'instance Worker). Cette limitation applicative est locale aux instances Worker et n'est pas un quota global infaillible. Elle ne remplace pas les alertes et le suivi de dépenses du projet OpenAI. Les journaux de surveillance des abus OpenAI peuvent conserver certains contenus jusqu'à 30 jours ; le paramètre store:false désactive le stockage applicatif de la réponse, mais ne supprime pas ces journaux.
-
-## 3. Périmètre de la première version
-
-- Assistant public en français, accessible sur les pages du site.
-- Réponses sur les profils, les courses et résultats présents dans \`site_data\`.
-- Calcul du classement à la demande à partir des résultats disponibles, avec les coefficients du moteur actuel.
-- Aucun droit d'écriture sur Supabase.
-- Aucun historique conservé par le site ; \`store: false\` côté API.
-- Les actualités sportives en direct et leur publication automatique ne sont pas incluses dans cette première version.
-
-## 4. Vérifications après déploiement
-
-- Ouvrir \`https://elo-course.eu\` sur mobile et ordinateur.
+## Vérifications après déploiement
+- Ouvrir https://elo-course.eu sur mobile et ordinateur.
 - Vérifier le bouton **Demander à ELO COURSE AI**.
-- Tester une question générale, une recherche de coureur et une question de classement.
-- Vérifier le plafond et les alertes de dépenses dans le tableau de bord OpenAI.
+- Tester une recherche de coureur, une recherche de course, les dernières courses et un classement départemental.
+- Vérifier qu'une question ne nécessite aucune clé ou variable secrète.
