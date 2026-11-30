@@ -413,7 +413,7 @@ var eloGhost={running:false,done:null,timer:null,watch:null};
 
 
 /* ===== Participations aux courses à venir et défis ===== */
-var eloEntryRows=[],eloChallengeRows=[],eloEntryLoadedAt=0,eloEntryLoading=false,eloEntryError="",eloChallengeError="";
+var eloEntryRows=[],eloChallengeRows=[],eloEntryLoadedAt=0,eloEntryLoadedFor="",eloEntryLoading=false,eloEntryError="",eloChallengeError="";
 function eloUpcomingRaceList(){
   var today=localDayKey();
   return (upcomingCourses||[]).filter(function(c){
@@ -422,7 +422,7 @@ function eloUpcomingRaceList(){
 }
 async function loadEloUpcomingDuels(force){
   if(eloEntryLoading)return;
-  if(!force&&Date.now()-eloEntryLoadedAt<45000)return;
+  if(!force&&Date.now()-eloEntryLoadedAt<45000&&eloEntryLoadedFor===String(linkedRunner||''))return;
   eloEntryLoading=true;eloEntryError="";eloChallengeError="";
   if(authUser&&linkedRunner){
     try{var expiry=await sb.rpc('elo_expire_my_duel_challenges');if(expiry.error)console.warn('Expiration des défis non exécutée :',expiry.error.message);}
@@ -444,7 +444,7 @@ async function loadEloUpcomingDuels(force){
       eloChallengeRows=challenges.data||[];
     }catch(e){eloChallengeError=String(e&&e.message||e);}
   }
-  eloEntryLoadedAt=Date.now();eloEntryLoading=false;
+  eloEntryLoadedAt=Date.now();eloEntryLoadedFor=String(linkedRunner||'');eloEntryLoading=false;
   if(S.view==='rank'||S.view==='me')render();
 }
 function eloEntryHas(courseId,runnerId){
