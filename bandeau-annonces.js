@@ -1,11 +1,11 @@
 /* ELO COURSE — Bandeau d'annonces administrable */
 (function(){
   "use strict";
-  var URL="https://gkxsxaeexbxyswlsftsz.supabase.co";
-  var KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
+  var URL="https://eeibhnvqmemtjnudmjmz.supabase.co";
+  var KEY="sb_publishable_2ln7TaEgv5nBoUqAPGjPCg_brqkd-M4";
   var ADMIN="26789cc4-2ac3-4129-95c8-2234b1dc748d";
   if(!window.supabase || !window.supabase.createClient) return;
-  var db=window.supabase.createClient(URL,KEY,{auth:{storageKey:"sb-gkxsxaeexbxyswlsftsz-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  var db=window.supabase.createClient(URL,KEY,{auth:{storageKey:"sb-eeibhnvqmemtjnudmjmz-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   var bar, panel, input, status;
   var lastMessage=null, lastActive=null;
   var style=document.createElement("style");
