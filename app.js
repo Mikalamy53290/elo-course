@@ -1284,10 +1284,16 @@ function parseCholet(txt){
     var club=clubAt>=0?athlete.slice(clubAt).trim():'';
     if(!name)return;
     var cat=cells[4].toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\d{1,2})[MFH]$/,'$1');
+    // La cellule vide après TEMPS RÉEL est présente dans le tableau natif,
+    // mais peut disparaître selon le format de copier-coller.
+    var hasBlankColumn=cells[7]==='';
+    var speedIndex=hasBlankColumn?8:7;
+    var sexRankIndex=hasBlankColumn?9:8;
+    var categoryRankIndex=hasBlankColumn?10:9;
     var key=cells[0]+'|'+cells[1]+'|'+name.toLocaleLowerCase('fr')+'|'+officialSeconds;
     if(timePulseSeen[key])return;
     timePulseSeen[key]=1;
-    timePulseOut.push({rk:Number(cells[0]),bib:String(cells[1]),nationality:nationality||'FRA',name:name,club:club,sex:cells[3].toUpperCase()==='F'?'F':'H',cat:cat,time:officialSeconds,officialTime:cells[5],netTime:netSeconds,netTimeRaw:cells[6]||'',speed:cells[7]||'',categoryRank:cells[9]||'',sourceFormat:'TimePulse'});
+    timePulseOut.push({rk:Number(cells[0]),bib:String(cells[1]),nationality:nationality||'FRA',name:name,club:club,sex:cells[3].toUpperCase()==='F'?'F':'H',cat:cat,time:officialSeconds,officialTime:cells[5],netTime:netSeconds,netTimeRaw:cells[6]||'',speed:cells[speedIndex]||'',rankSex:cells[sexRankIndex]||'',categoryRank:cells[categoryRankIndex]||'',sourceFormat:'TimePulse'});
   });
   if(timePulseOut.length)return timePulseOut;
   var out=[],seen={};
