@@ -1260,6 +1260,36 @@ function parseCholet(txt){
     if(m)return Number(m[1])*60+Number(m[2]);
     return 0;
   }
+  // TimePulse : tableau CLT / DOS / ATHLETE / SEXE / CAT / TEMPS / TEMPS RÉEL / MOY / CLT SEXE / CLT CAT.
+  // La nationalité est parfois accolée au nom dans le texte extrait (ex. FRAHADOUT Mousaab).
+  var timePulseOut=[],timePulseSeen={};
+  source.split(/\n+/).forEach(function(line){
+    if(!line.trim())return;
+    var raw=line.indexOf('|')>=0?line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|'):line.indexOf('\t')>=0?line.split('\t'):null;
+    if(!raw)return;
+    var cells=raw.map(cleanCell);
+    while(cells.length&&!cells[0])cells.shift();
+    while(cells.length&&!cells[cells.length-1])cells.pop();
+    if(cells.length<10||!integer(cells[0])||!integer(cells[1]))return;
+    if(!/^[MF]$/i.test(cells[3]||'')||!/^(?:(?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|M\d{1,2}[MFH]?)$/i.test(cells[4]||''))return;
+    var officialSeconds=timeSeconds(cells[5]),netSeconds=timeSeconds(cells[6]);
+    if(!officialSeconds)return;
+    var athlete=String(cells[2]||'').replace(/^Image:\s*/i,'').trim();
+    var nationality='';
+    var natMatch=/^([A-Z]{3})(?=[A-ZÀ-ÖØ-Þ])/i.exec(athlete);
+    if(natMatch){nationality=natMatch[1].toUpperCase();athlete=athlete.slice(3).trim();}
+    var clubPattern=/\s+(?=(?:S\/L\s|ENTENTE\s|ATHLETISME\s|ATHLETIC\s|SCO\s|SEVRE\s|CPB\s|NANTES\s+EC\b|LA\s+ROCHE\s|RUN\s+AND\s|US\s|AC\s|ASPTT\s|BEAUPRÉAU\s|BEAUPREAU\s|CHOLET\s|UPAC\s|FIBRE\s|ASEC\s|STADE\s|MONTREUIL\s|VAL\s+D\s|TA\s+RENNES\b|A\.B\.V\.|ATHLETISME\s+SAINT\s|TRIATHLON\b|RETZ\s|BOCAGE\s))/i;
+    var clubAt=athlete.search(clubPattern);
+    var name=clubAt>=0?athlete.slice(0,clubAt).trim():athlete;
+    var club=clubAt>=0?athlete.slice(clubAt).trim():'';
+    if(!name)return;
+    var cat=cells[4].toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\d{1,2})[MFH]$/,'$1');
+    var key=cells[0]+'|'+cells[1]+'|'+name.toLocaleLowerCase('fr')+'|'+officialSeconds;
+    if(timePulseSeen[key])return;
+    timePulseSeen[key]=1;
+    timePulseOut.push({rk:Number(cells[0]),bib:String(cells[1]),nationality:nationality||'FRA',name:name,club:club,sex:cells[3].toUpperCase()==='F'?'F':'H',cat:cat,time:officialSeconds,officialTime:cells[5],netTime:netSeconds,netTimeRaw:cells[6]||'',speed:cells[7]||'',categoryRank:cells[9]||'',sourceFormat:'TimePulse'});
+  });
+  if(timePulseOut.length)return timePulseOut;
   var out=[],seen={};
   source.split(/\n+/).forEach(function(line){
     if(!line.trim())return;
