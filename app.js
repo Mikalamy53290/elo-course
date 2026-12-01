@@ -1296,6 +1296,29 @@ function parseCholet(txt){
     timePulseOut.push({rk:Number(cells[0]),bib:String(cells[1]),nationality:nationality||'FRA',name:name,club:club,sex:cells[3].toUpperCase()==='F'?'F':'H',cat:cat,time:officialSeconds,officialTime:cells[5],netTime:netSeconds,netTimeRaw:cells[6]||'',speed:cells[speedIndex]||'',rankSex:cells[sexRankIndex]||'',categoryRank:cells[categoryRankIndex]||'',sourceFormat:'TimePulse'});
   });
   if(timePulseOut.length)return timePulseOut;
+  // TimePulse Archives : format à 9 colonnes (CLT, DOS, ATHLÈTE, CLUB, SEXE, CAT., TEMPS, TEMPS RÉEL, MOY.).
+  var archiveOut=[],archiveSeen={};
+  source.split(/\n+/).forEach(function(line){
+    if(!line.trim())return;
+    var raw=line.indexOf('|')>=0?line.trim().replace(/^\|/,'').replace(/\|$/,'').split('|'):line.indexOf('\t')>=0?line.split('\t'):null;
+    if(!raw)return;
+    var cells=raw.map(cleanCell);
+    while(cells.length&&!cells[0])cells.shift();
+    while(cells.length&&!cells[cells.length-1])cells.pop();
+    if(cells.length!==9||!integer(cells[0])||!integer(cells[1]))return;
+    if(!/^[MF]$/i.test(cells[4]||'')||!/^(?:(?:SE|ES|JU|CA|MI|BE|PO)[MFH]?|M\d{1,2}[MFH]?)$/i.test(cells[5]||''))return;
+    var officialSeconds=timeSeconds(cells[6]),netSeconds=timeSeconds(cells[7]);
+    if(!officialSeconds)return;
+    var name=String(cells[2]||'').trim(),club=String(cells[3]||'').trim();
+    if(!name)return;
+    if(club==='—'||club==='-')club='';
+    var cat=cells[5].toUpperCase().replace(/^(SE|ES|JU|CA|MI|BE|PO)[MFH]$/,'$1').replace(/^(M\d{1,2})[MFH]$/,'$1');
+    var key=cells[0]+'|'+cells[1]+'|'+name.toLocaleLowerCase('fr')+'|'+officialSeconds;
+    if(archiveSeen[key])return;
+    archiveSeen[key]=1;
+    archiveOut.push({rk:Number(cells[0]),bib:String(cells[1]),nationality:'FRA',name:name,club:club,sex:cells[4].toUpperCase()==='F'?'F':'H',cat:cat,time:officialSeconds,officialTime:cells[6],netTime:netSeconds,netTimeRaw:cells[7]||'',speed:cells[8]||'',rankSex:'',categoryRank:'',sourceFormat:'TimePulseArchive'});
+  });
+  if(archiveOut.length)return archiveOut;
   var out=[],seen={};
   source.split(/\n+/).forEach(function(line){
     if(!line.trim())return;
