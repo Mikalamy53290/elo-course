@@ -109,7 +109,7 @@ async function sitemap(data, consentedIds, sections) {
     (r.results || []).some(x => !x.pending) ||
     (r.date && String(r.date).slice(0,10) >= today)
   ));
-  const fixed = ["/","/courses-a-venir","/boutique","/training","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site"];
+  const fixed = ["/","/courses-a-venir","/boutique","/training","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/cgu.html","/confidentialite.html","/mentions-legales.html"];
   const urls = [];
   const included = new Set();
   const addPath = path => {
