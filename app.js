@@ -1278,7 +1278,7 @@ function parseCholet(txt){
     var nationality='';
     var natMatch=/^([A-Z]{3})(?=[A-ZÀ-ÖØ-Þ])/i.exec(athlete);
     if(natMatch){nationality=natMatch[1].toUpperCase();athlete=athlete.slice(3).trim();}
-    var clubPattern=/\s+(?=(?:S\/L\s|ENTENTE\s|ATHLETISME\s|ATHLETIC\s|SCO\s|SEVRE\s|CPB\s|NANTES\s+EC\b|LA\s+ROCHE\s|RUN\s+AND\s|US\s|AC\s|ASPTT\s|BEAUPRÉAU\s|BEAUPREAU\s|CHOLET\s|UPAC\s|FIBRE\s|ASEC\s|STADE\s|MONTREUIL\s|VAL\s+D\s|TA\s+RENNES\b|A\.B\.V\.|ATHLETISME\s+SAINT\s|TRIATHLON\b|RETZ\s|BOCAGE\s))/i;
+    var clubPattern=/\s+(?=(?:S\/L\s|ENTENTE\s|ATHLETISME\s|ATHLETIC\s|SCO\s|SEVRE\s|CPB\s|NANTES\s+EC\b|LA\s+ROCHE\s|RUN\s+AND\s|US\s|AC\s|ASPTT\s|ASPPT\s|BEAUPRÉAU\s|BEAUPREAU\s|CHOLET\s|UPAC\s|FIBRE\s|ASEC\s|STADE\s|MONTREUIL\s|VAL\s+D\s|TA\s+RENNES\b|A\.B\.V\.|ATHLETISME\s+SAINT\s|TRIATHLON\b|RETZ\s|BOCAGE\s))/i;
     var clubAt=athlete.search(clubPattern);
     var name=clubAt>=0?athlete.slice(0,clubAt).trim():athlete;
     var club=clubAt>=0?athlete.slice(clubAt).trim():'';
