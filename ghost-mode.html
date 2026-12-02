@@ -806,6 +806,7 @@
       </div>
 
       <div id="duel-results" class="panel">
+        <div id="duel-status" class="formula-note" role="status" aria-live="polite" hidden></div>
         <div class="panel-header">
           <h2 id="duel-race-title">Résultats de la simulation</h2>
           <span class="pill-tag green" id="duel-race-meta">Route • 10 km</span>
@@ -1184,6 +1185,12 @@ ion>
          ONGLET 1 : GHOST DUEL (DONNÉES LOCALES 72, 53, 49 & MOTEUR ELO V2)
          ------------------------------------------------------------------------ */
       let RACES_DATA = [];
+      function setDuelStatus(message) {
+        const status = document.getElementById("duel-status");
+        if (!status) return;
+        status.textContent = message || "";
+        status.hidden = !message;
+      }
       let ghostRealDataReceived = false;
       let currentRunnerExperience = null;
       let currentRunnerK = 24;
@@ -1216,9 +1223,9 @@ ion>
           document.getElementById("duel-time").value = race.defaultTime || document.getElementById("duel-time").value;
           runGhostDuel(); return;
         }
-        document.getElementById("duel-results").textContent = "Chargement des 10 coureurs devant toi et des 10 derrière toi…";
+        setDuelStatus("Chargement des 10 coureurs devant toi et des 10 derrière toi…");
         if (window.__eloGhostRaceTimer) clearTimeout(window.__eloGhostRaceTimer);
-        window.__eloGhostRaceTimer = setTimeout(() => { const box=document.getElementById("duel-results"); if(box && box.textContent.indexOf("Chargement des 10 coureurs")===0) box.textContent="Le chargement du classement réel n’a pas répondu. Réessaie en sélectionnant à nouveau la course."; }, 12000);
+        window.__eloGhostRaceTimer = setTimeout(() => { const status=document.getElementById("duel-status"); if(status && status.textContent.indexOf("Chargement des 10 coureurs")===0) setDuelStatus("Le chargement du classement réel n’a pas répondu. Réessaie en sélectionnant à nouveau la course."); }, 12000);
         window.parent.postMessage({type:"elo-ghost-request-race",raceId:String(race.id)},"*");
       }
 
@@ -1228,8 +1235,7 @@ ion>
           RACES_DATA = incoming.filter(r => r && r.id && Number(r.distance)>0 && Number(r.participantCount)>=2).map(r => ({...r,id:String(r.id)}));
           ghostRealDataReceived = true;
           if (!event.data.currentRunnerId) {
-            const box = document.getElementById("duel-results");
-            if (box) box.textContent = "Connecte-toi à ton compte coureur pour afficher tes courses et les 10 coureurs autour de ta position.";
+            setDuelStatus("Connecte-toi à ton compte coureur pour afficher tes courses et les 10 coureurs autour de ta position.");
           }
           currentRunnerExperience = event.data.currentRunnerN !== null && event.data.currentRunnerN !== undefined && Number.isFinite(Number(event.data.currentRunnerN)) ? Number(event.data.currentRunnerN) : null;
           currentRunnerK = Number(event.data.currentRunnerK) === 40 ? 40 : 24;
@@ -1245,8 +1251,7 @@ ion>
         }
         if (event.data.type === "elo-ghost-race-data" && window.__eloGhostRaceTimer) { clearTimeout(window.__eloGhostRaceTimer); window.__eloGhostRaceTimer=null; }
         if (event.data.type === "elo-ghost-race-data" && event.data.error) {
-          const box = document.getElementById("duel-results");
-          if (box) box.textContent = "Impossible de charger ce classement : " + event.data.error;
+          setDuelStatus("Impossible de charger ce classement : " + event.data.error);
           return;
         }
         if (event.data.type === "elo-ghost-race-data" && event.data.race) {
@@ -1255,7 +1260,7 @@ ion>
           if (index < 0) return;
           RACES_DATA[index] = {...RACES_DATA[index], ...incomingRace, id:String(incomingRace.id)};if (String(duelRaceSelect.value) === String(incomingRace.id)) {
             document.getElementById("duel-time").value = incomingRace.defaultTime || "00:40:00";
-            try { runGhostDuel(); } catch(error) { const box=document.getElementById("duel-results"); if(box) box.textContent="Erreur pendant le calcul du duel : "+String(error && error.message || error); }
+            try { runGhostDuel(); } catch(error) { setDuelStatus("Erreur pendant le calcul du duel : "+String(error && error.message || error)); }
           }
         }
       });
@@ -1268,9 +1273,9 @@ ion>
 
       function runGhostDuel() {
         const race = RACES_DATA.find((r) => r.id === duelRaceSelect.value);
-        if (!race || !Array.isArray(race.runners) || race.runners.length < 1) { document.getElementById("duel-results").textContent = "Le classement réel est indisponible. Vérifie ta connexion et sélectionne à nouveau la course."; return; }
+        if (!race || !Array.isArray(race.runners) || race.runners.length < 1) { setDuelStatus("Le classement réel est indisponible. Vérifie ta connexion et sélectionne à nouveau la course."); return; }
         const eloInput = document.getElementById("duel-elo");
-        if (!eloInput || !eloInput.value || !Number.isFinite(Number(eloInput.value))) { document.getElementById("duel-results").textContent = "Connecte-toi à ton compte coureur pour utiliser ton ELO officiel."; return; }
+        if (!eloInput || !eloInput.value || !Number.isFinite(Number(eloInput.value))) { setDuelStatus("Connecte-toi à ton compte coureur pour utiliser ton ELO officiel."); return; }
         const playerElo = Math.round(Number(eloInput.value));
         const kFactor = Number(document.getElementById("duel-k").value) || currentRunnerK || 24;
         const playerTime = parseTimeToSeconds(document.getElementById("duel-time").value);
@@ -1316,6 +1321,7 @@ ion>
           contrib: sumWeightedDiff
         };
 
+        setDuelStatus("");
         const combined = [...comparisons, ghostEntry].sort((a, b) => a.time - b.time);
         const ghostIndex = combined.findIndex((item) => item.isGhost);
         const beatenCount = combined.length - 1 - ghostIndex;
