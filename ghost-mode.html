@@ -747,7 +747,7 @@
 
     <!-- BARRE DES 4 RUBRIQUES (CHARGEMENT LÉGER PAR ONGLET) -->
     <nav class="tabs-nav" role="tablist" aria-label="Rubriques du Mode Ghost">
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="duel" hidden>
+      <button id="tab-duel-button" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="duel" aria-controls="tab-duel">
         <span class="tab-title">⚔️ Ghost Duel</span>
         <span class="tab-desc">Défi rétroactif ELO V2</span>
       </button>
@@ -768,7 +768,7 @@
     <!-- ========================================================================
          ONGLET 1 : GHOST DUEL (SIMULATION RÉTROACTIVE ELO V2)
          ======================================================================== -->
-    <section id="tab-duel" class="tab-panel" role="tabpanel" hidden>
+    <section id="tab-duel" class="tab-panel" role="tabpanel" aria-labelledby="tab-duel-button">
       <div class="panel">
         <div class="panel-header">
           <h2>1. Ghost Duel — Simulation rétroactive ELO V2</h2>
