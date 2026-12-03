@@ -124,12 +124,44 @@ function cleanHistory(value){
  return value.slice(-8).filter(x=>x&&["user","assistant"].includes(x.role)&&typeof x.content==="string")
   .map(x=>({role:x.role,content:safeText(x.content).slice(0,700)})).filter(x=>x.content.trim());
 }
-function contextForQuestion(data,message){
+function contextForQuestion(data,message,history=[]){
+ const runners=(data.runners||[]).filter(r=>r?.id!=null&&validName(r.name));
+ const races=(data.races||[]).slice().sort((a,b)=>raceDate(b).localeCompare(raceDate(a)));
+ const counts="Base consultée : "+runners.length+" profils coureurs, "+races.length+" courses.";
+ const q=norm(message);
+ let runner=findRunners(data,message)[0]||null;
+ // Pour une relance courte (« et son classement ? »), retrouver le coureur nommé dans l'échange précédent.
+ if(!runner&&/^(et |son |ses |il |elle |combien |quel |quelle |pourquoi |et pour )/.test(q)){
+  for(const item of history.slice().reverse()){
+   if(!item?.content)continue;
+   const h=norm(item.content);
+   runner=runners.find(r=>h.includes(norm(r.name)))||null;
+   if(runner)break;
+  }
+ }
+ const facts=[];
+ if(runner){
+  facts.push("COUREUR IDENTIFIÉ : "+fmtRunner(runner)+" (identifiant interne "+runner.id+").");
+  const results=getRunnerResults(data,runner.id);
+  facts.push("RÉSULTATS ASSOCIÉS : "+(results.length?results.slice(0,8).map(x=>[x.course,x.date,x.distance,x.department,x.place?x.place+"e":"place non renseignée",x.time].filter(Boolean).join(" | ")).join("\n"):"aucun résultat associé trouvé."));
+  if(/classement|rang|place|position|elo|niveau|meilleur|points/.test(q)){
+   const scope=parseScope(q),rows=computeRankings(data,scope.discipline,scope.department),idx=rows.findIndex(x=>String(x.id)===String(runner.id));
+   facts.push("CLASSEMENT CALCULÉ : "+(idx>=0?(idx+1)+"e, "+rows[idx].elo.toFixed(1)+" points ELO, "+rows[idx].n+" courses ("+scopeLabel(scope)+").":"rang non calculable avec les données disponibles."));
+  }
+ }
+ const tokens=meaningfulTokens(message);
+ const raceMatches=races.filter(r=>{const n=norm(raceName(r));return tokens.some(t=>t.length>2&&n.includes(t));}).slice(0,6);
+ if(raceMatches.length){
+  facts.push("COURSES CORRESPONDANT À LA QUESTION : "+raceMatches.map(r=>raceName(r)+" | "+raceDate(r)+" | "+raceDept(r)+" | "+raceDistance(r)+" | "+resultsOf(r).filter(x=>x&&!x.pending).length+" résultats").join("\n"));
+ }else if(/derniere|recent|actualite|agenda|course a venir/.test(q)){
+  facts.push("COURSES RÉCEMMENT ENREGISTRÉES : "+races.slice(0,8).map(r=>raceName(r)+" | "+raceDate(r)+" | "+raceDept(r)+" | "+raceDistance(r)).join("\n"));
+ }
+ if(/classement|top ?[0-9]*|meilleur|premier|premiere|leader|en tete/.test(q)&&!runner){
+  const scope=parseScope(q),rows=computeRankings(data,scope.discipline,scope.department);
+  facts.push("TOP 10 ELO CALCULÉ ("+scopeLabel(scope)+") : "+rows.slice(0,10).map((x,i)=>(i+1)+". "+x.runner.name+" — "+x.elo.toFixed(1)+" ELO — "+x.n+" courses").join("\n"));
+ }
  const answer=buildAnswer(data,message);
- const fallback="Je n'ai pas identifié précisément votre demande dans les données disponibles.";
- const known=answer!==fallback;
- const counts="Données publiques consultées : "+(data.runners||[]).length+" profils coureurs et "+(data.races||[]).length+" courses enregistrées.";
- return {answer,known,counts};
+ return {answer,known:facts.length>0,counts,facts:facts.join("\n\n")||"Aucune donnée précise correspondant à la question n'a été retrouvée."};
 }
 export async function handleEloCourseAI(request,env={}){
  const origin=request.headers.get("origin");
@@ -145,12 +177,11 @@ export async function handleEloCourseAI(request,env={}){
  try{
   const data=await loadSiteData();
   const history=cleanHistory(body?.history);
-  const recentUserContext=history.filter(x=>x.role==="user").slice(-3).map(x=>x.content).join(" ");
-  const context=contextForQuestion(data,(recentUserContext+" "+message).trim());
+  const context=contextForQuestion(data,message,history);
   if(env?.AI?.run){
-   const system="Tu es ELO COURSE AI, l'assistant chaleureux et naturel du site français ELO COURSE. Réponds toujours en français, comprends les salutations, les formulations familières, les fautes de frappe et les questions de suivi. Tu peux discuter naturellement et expliquer la course à pied, les classements ELO et le fonctionnement du site. Pour toute information propre à ELO COURSE (nom d'un coureur, classement, points, résultat, date ou course), utilise exclusivement le CONTEXTE FACTUEL ci-dessous. N'invente jamais un rang, un score, un résultat, une date ou une course. Si le contexte ne contient pas la réponse, dis-le clairement et demande une précision utile. Ne prétends jamais avoir modifié le site ou les données. Les classements fournis sont indicatifs et en lecture seule. Sois concis, convivial et utile.\n\nCONTEXTE FACTUEL :\n"+context.counts+"\nQuestion analysée par le moteur de données : "+(context.known?context.answer:"Aucune donnée précise trouvée pour cette formulation. Ne pas présenter cette absence comme une réponse factuelle.");
+   const system="Tu es ELO COURSE AI, un véritable assistant de conversation francophone, sympathique, vif et compétent. Réponds dans un français naturel, jamais robotique. Tu comprends les fautes de frappe, les mots manquants, le langage oral, les abréviations et les demandes très courtes. Réponds aux salutations simplement et chaleureusement. Ne récite pas la liste de tes fonctions à chaque réponse. Garde le fil de la discussion et comprends les pronoms et relances en t'appuyant sur l'historique. Réponds d'abord à la question exacte, puis ajoute seulement ce qui est utile. Tu peux discuter librement de course à pied, d'entraînement général, de sport et expliquer le système ELO. Pour les faits propres à ELO COURSE (coureurs, classements, points, résultats, courses, dates et chiffres), utilise uniquement les DONNÉES FACTUELLES fournies ci-dessous et l'historique pour comprendre de qui parle l'utilisateur. N'invente jamais une donnée manquante. Si tu ne trouves pas l'information, dis-le franchement et pose une seule question précise si cela peut débloquer la recherche. Ne prétends jamais avoir consulté une source externe, modifié le site ou enregistré quelque chose si ce n'est pas le cas. Ne révèle pas les identifiants internes. Les classements calculés sont indicatifs et en lecture seule. Ne parle jamais de trail : utilise « courses sur route » ou « courses nature ». Évite les réponses génériques et les répétitions.\n\n"+context.counts+"\nDONNÉES FACTUELLES DISPONIBLES :\n"+context.facts;
    const messages=[{role:"system",content:system},...history,{role:"user",content:message}].slice(-10);
-   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages,max_tokens:450,temperature:0.35});
+   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages,max_tokens:700,temperature:0.55});
    const answer=String(result?.response||result?.choices?.[0]?.message?.content||result?.output_text||"").trim();
    if(answer)return json({answer,mode:"ia"});
   }
