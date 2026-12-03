@@ -174,6 +174,11 @@ export async function handleEloCourseAI(request,env={}){
  const message=safeText(body?.message).trim();
  if(!message)return json({error:"Écrivez votre question pour commencer."},400);
  if(message.length>MAX_MESSAGE)return json({error:"700 caractères maximum par question."},400);
+ // Les salutations sont traitées avant toute recherche : un « bonjour » ne doit jamais être interprété comme un nom de coureur.
+ const greeting=norm(message);
+ if(/^(bonjour|salut|bonsoir|hello|coucou|yo|hey)( bonjour)?$/.test(greeting)){
+  return json({answer:"Bonjour ! Ravi de vous retrouver 😊 Comment allez-vous ? Vous voulez parler course à pied, consulter un coureur ou regarder les classements ELO ?",mode:"accueil"});
+ }
  try{
   const data=await loadSiteData();
   const history=cleanHistory(body?.history);
