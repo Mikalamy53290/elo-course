@@ -144,9 +144,10 @@ export async function handleEloCourseAI(request,env={}){
  if(message.length>MAX_MESSAGE)return json({error:"700 caractères maximum par question."},400);
  try{
   const data=await loadSiteData();
-  const context=contextForQuestion(data,message);
+  const history=cleanHistory(body?.history);
+  const recentUserContext=history.filter(x=>x.role==="user").slice(-3).map(x=>x.content).join(" ");
+  const context=contextForQuestion(data,(recentUserContext+" "+message).trim());
   if(env?.AI?.run){
-   const history=cleanHistory(body?.history);
    const system="Tu es ELO COURSE AI, l'assistant chaleureux et naturel du site français ELO COURSE. Réponds toujours en français, comprends les salutations, les formulations familières, les fautes de frappe et les questions de suivi. Tu peux discuter naturellement et expliquer la course à pied, les classements ELO et le fonctionnement du site. Pour toute information propre à ELO COURSE (nom d'un coureur, classement, points, résultat, date ou course), utilise exclusivement le CONTEXTE FACTUEL ci-dessous. N'invente jamais un rang, un score, un résultat, une date ou une course. Si le contexte ne contient pas la réponse, dis-le clairement et demande une précision utile. Ne prétends jamais avoir modifié le site ou les données. Les classements fournis sont indicatifs et en lecture seule. Sois concis, convivial et utile.\n\nCONTEXTE FACTUEL :\n"+context.counts+"\nQuestion analysée par le moteur de données : "+(context.known?context.answer:"Aucune donnée précise trouvée pour cette formulation. Ne pas présenter cette absence comme une réponse factuelle.");
    const messages=[{role:"system",content:system},...history,{role:"user",content:message}].slice(-10);
    const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages,max_tokens:450,temperature:0.35});
