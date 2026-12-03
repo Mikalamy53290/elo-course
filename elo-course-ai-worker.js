@@ -165,7 +165,7 @@ function contextForQuestion(data,message,history=[]){
 }
 export async function handleEloCourseAI(request,env={}){
  const origin=request.headers.get("origin");
- if(origin){try{if(new URL(origin).origin!==new URL(request.url).origin)return json({error:"Origine non autorisée."},403);}catch(_){return json({error:"Origine non autorisée."},403);}}
+ if(origin){try{if(!["https://elo-course.eu","https://www.elo-course.eu"].includes(new URL(origin).origin))return json({error:"Origine non autorisée."},403);}catch(_){return json({error:"Origine non autorisée."},403);}}
  const ip=request.headers.get("cf-connecting-ip")||"unknown",now=Date.now(),bucket=rateBuckets.get(ip);
  if(bucket&&now-bucket.start<60000&&bucket.count>=20)return json({error:"Limite temporaire atteinte. Réessayez dans une minute."},429,{"retry-after":"60"});
  if(!bucket||now-bucket.start>=60000)rateBuckets.set(ip,{start:now,count:1});else bucket.count++;
