@@ -119,17 +119,43 @@ function buildAnswer(data,message){
  if(raceMatches.length)return "J'ai trouvé ces courses :\n"+raceMatches.map(r=>"- "+raceName(r)+" — "+raceDate(r)+" — "+raceDept(r)+" — "+resultsOf(r).filter(x=>x&&!x.pending).length+" résultats").join("\n");
  return "Je n'ai pas identifié précisément votre demande dans les données disponibles. Je peux rechercher un coureur, ses derniers résultats, une course ou un classement ELO. Essayez d'indiquer le nom du coureur ou le département (Sarthe, Mayenne ou Maine-et-Loire).";
 }
-export async function handleEloCourseAI(request){
+function cleanHistory(value){
+ if(!Array.isArray(value))return [];
+ return value.slice(-8).filter(x=>x&&["user","assistant"].includes(x.role)&&typeof x.content==="string")
+  .map(x=>({role:x.role,content:safeText(x.content).slice(0,700)})).filter(x=>x.content.trim());
+}
+function contextForQuestion(data,message){
+ const answer=buildAnswer(data,message);
+ const fallback="Je n'ai pas identifié précisément votre demande dans les données disponibles.";
+ const known=answer!==fallback;
+ const counts="Données publiques consultées : "+(data.runners||[]).length+" profils coureurs et "+(data.races||[]).length+" courses enregistrées.";
+ return {answer,known,counts};
+}
+export async function handleEloCourseAI(request,env={}){
  const origin=request.headers.get("origin");
  if(origin){try{if(new URL(origin).origin!==new URL(request.url).origin)return json({error:"Origine non autorisée."},403);}catch(_){return json({error:"Origine non autorisée."},403);}}
  const ip=request.headers.get("cf-connecting-ip")||"unknown",now=Date.now(),bucket=rateBuckets.get(ip);
  if(bucket&&now-bucket.start<60000&&bucket.count>=20)return json({error:"Limite temporaire atteinte. Réessayez dans une minute."},429,{"retry-after":"60"});
  if(!bucket||now-bucket.start>=60000)rateBuckets.set(ip,{start:now,count:1});else bucket.count++;
  if(rateBuckets.size>4000)for(const [k,v] of rateBuckets)if(now-v.start>120000)rateBuckets.delete(k);
- let body;try{if(Number(request.headers.get("content-length")||0)>7000)return json({error:"Requête trop volumineuse."},413);body=await request.json();}catch(_){return json({error:"Requête illisible."},400);}
+ let body;try{if(Number(request.headers.get("content-length")||0)>10000)return json({error:"Requête trop volumineuse."},413);body=await request.json();}catch(_){return json({error:"Requête illisible."},400);}
  const message=safeText(body?.message).trim();
  if(!message)return json({error:"Écrivez votre question pour commencer."},400);
  if(message.length>MAX_MESSAGE)return json({error:"700 caractères maximum par question."},400);
- try{const data=await loadSiteData();return json({answer:buildAnswer(data,message),mode:"gratuit"});}
- catch(_){return json({error:"Les données sportives ELO COURSE sont momentanément indisponibles. Réessayez dans quelques instants."},503);}
+ try{
+  const data=await loadSiteData();
+  const context=contextForQuestion(data,message);
+  if(env?.AI?.run){
+   const history=cleanHistory(body?.history);
+   const system="Tu es ELO COURSE AI, l'assistant chaleureux et naturel du site français ELO COURSE. Réponds toujours en français, comprends les salutations, les formulations familières, les fautes de frappe et les questions de suivi. Tu peux discuter naturellement et expliquer la course à pied, les classements ELO et le fonctionnement du site. Pour toute information propre à ELO COURSE (nom d'un coureur, classement, points, résultat, date ou course), utilise exclusivement le CONTEXTE FACTUEL ci-dessous. N'invente jamais un rang, un score, un résultat, une date ou une course. Si le contexte ne contient pas la réponse, dis-le clairement et demande une précision utile. Ne prétends jamais avoir modifié le site ou les données. Les classements fournis sont indicatifs et en lecture seule. Sois concis, convivial et utile.\n\nCONTEXTE FACTUEL :\n"+context.counts+"\nQuestion analysée par le moteur de données : "+(context.known?context.answer:"Aucune donnée précise trouvée pour cette formulation. Ne pas présenter cette absence comme une réponse factuelle.");
+   const messages=[{role:"system",content:system},...history,{role:"user",content:message}].slice(-10);
+   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages,max_tokens:450,temperature:0.35});
+   const answer=String(result?.response||result?.choices?.[0]?.message?.content||result?.output_text||"").trim();
+   if(answer)return json({answer,mode:"ia"});
+  }
+  return json({answer:context.answer,mode:"secours"});
+ }catch(error){
+  try{const data=await loadSiteData();return json({answer:buildAnswer(data,message),mode:"secours"});}
+  catch(_){return json({error:"Les données sportives ELO COURSE sont momentanément indisponibles. Réessayez dans quelques instants."},503);}
+ }
 }
