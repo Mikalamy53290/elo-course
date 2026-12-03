@@ -337,7 +337,28 @@ async function addEloCourseAIWidget(response) {
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
-    if(url.pathname==="/api/elo-course-ai"&&request.method==="POST")return handleEloCourseAI(request,env);
+    if(url.pathname==="/api/elo-course-ai"){
+      const origin=request.headers.get("origin")||"";
+      const allowedOrigins=new Set(["https://elo-course.eu","https://www.elo-course.eu"]);
+      if(request.method==="OPTIONS"){
+        if(!allowedOrigins.has(origin))return new Response(null,{status:403});
+        return new Response(null,{status:204,headers:{
+          "access-control-allow-origin":origin,
+          "access-control-allow-methods":"POST, OPTIONS",
+          "access-control-allow-headers":"content-type",
+          "access-control-max-age":"86400",
+          "vary":"Origin"
+        }});
+      }
+      if(request.method==="POST"){
+        const response=await handleEloCourseAI(request,env);
+        if(!allowedOrigins.has(origin))return response;
+        const headers=new Headers(response.headers);
+        headers.set("access-control-allow-origin",origin);
+        headers.set("vary","Origin");
+        return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+      }
+    }
     if(request.method!=="GET"&&request.method!=="HEAD")return env.ASSETS.fetch(request);
     const response=await routeSEO(request,env);
     if(response){
