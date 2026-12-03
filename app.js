@@ -211,21 +211,23 @@ function requestEloCompute(scope,profileRunnerId){
   }
 }
 function computeProfile(runnerId,scope){
+  var excluded=profileResultExclusions.filter(function(x){return String(x.runner_id)===String(runnerId);}).map(function(x){return String(x.race_id);});
+  if(!excluded.length)return compute(undefined,scope);
   var key="profile:"+String(runnerId)+":"+String(scope||"all");
   if(eloCache[key])return eloCache[key];
   if(requestEloCompute(scope,runnerId))return {};
-  return compute(undefined,scope);
+  return compute(undefined,scope,null,excluded);
 }
-function compute(pred,scope){
-  var cacheable=!pred,cacheKey=""+(scope||"all");
+function compute(pred,scope,unused,excludedRaceIds){
+  var cacheable=!pred&&!excludedRaceIds,cacheKey=""+(scope||"all");
   if(cacheable&&eloCache[cacheKey])return eloCache[cacheKey];
   if(cacheable&&requestEloCompute(cacheKey))return {};
-  pred=pred||function(){return true};function kd(c){return scope?"X":c.dist}
+  pred=pred||function(){return true};var excludedMap={};(excludedRaceIds||[]).forEach(function(raceId){excludedMap[String(raceId)]=true;});function kd(c){return scope?"X":c.dist}
   var validRunnerIds={};S.runners.forEach(function(r){if(r&&r.id&&!isAnonymousRunnerName(r.name))validRunnerIds[r.id]=true;});
   var st={};
   function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
-  S.races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
+  S.races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)&&!excludedMap[String(c.id||"")]}).forEach(function(c){
     var r=c.results.filter(function(a){return !a.pending&&!!a.id&&validRunnerIds[a.id]&&pred(a.id)}),m=r.length;if(m<2)return;
     var players=new Array(m),times=new Array(m),dl=new Array(m);
     for(var i=0;i<m;i++){players[i]=g(r[i].id,kd(c));times[i]=timeSec(r[i].time);dl[i]=0;}
