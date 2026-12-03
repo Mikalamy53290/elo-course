@@ -1,6 +1,10 @@
 {
   "name": "elo-course-sarthe-mayenne-maineetloire",
   "main": "worker.js",
+  "routes": [
+    { "pattern": "elo-course.eu/*", "zone_name": "elo-course.eu" },
+    { "pattern": "*.elo-course.eu/*", "zone_name": "elo-course.eu" }
+  ],
   "compatibility_date": "2026-11-14",
   "assets": {
     "directory": "./",
