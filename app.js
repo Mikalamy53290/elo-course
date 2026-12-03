@@ -323,7 +323,9 @@ function typeChips(){
 function qOK(name){if(!S.q)return true;var n=norm(name),ws=norm(S.q).trim().split(" ");return ws.every(function(w){return n.indexOf(w)>=0})}
 function rowHTML(x,rk){
   var cat=normalizeCategory(x.r.cat),sex=normalizeSex(x.r.sex),meta=(sex?(sex==="F"?"Femme":"Homme"):"Sexe non renseigné")+(cat?" · "+cat:" · catégorie d'âge non renseignée");
-  return '<button class="row'+(x.r.id===S.me?' me':'')+'" style="width:100%;text-align:left;cursor:pointer" data-act="publicprofile" data-v="'+esc(x.r.id)+'" aria-label="Voir le profil de '+esc(x.r.name)+'"><span class="num rk'+(rk>0&&rk<4?' medal m'+rk:'')+'">'+(rk||"–")+'</span><div><div class="nm">'+esc(x.r.name)+(x.r.id===S.me?' (toi)':'')+'</div><div class="meta">'+esc(meta)+' · '+(rk?x.p.n+' course'+(x.p.n>1?'s':''):'En cours de classement, '+x.p.n+' course'+(x.p.n>1?'s':'')+' sur '+MINR)+' · '+((S.likes[x.r.id]||0))+' ❤️</div></div><div><div class="num elo">'+formatElo(x.p.elo)+'</div>'+delta(x.p)+'</div></button>';
+  var personalState=(linkedRunner===x.r.id||S.me===x.r.id)?computeProfile(x.r.id,"all"):null;
+  var displayP=personalState&&personalState[x.r.id+"|X"]?personalState[x.r.id+"|X"]:x.p;
+  return '<button class="row'+(x.r.id===S.me?' me':'')+'" style="width:100%;text-align:left;cursor:pointer" data-act="publicprofile" data-v="'+esc(x.r.id)+'" aria-label="Voir le profil de '+esc(x.r.name)+'"><span class="num rk'+(rk>0&&rk<4?' medal m'+rk:'')+'">'+(rk||"–")+'</span><div><div class="nm">'+esc(x.r.name)+(x.r.id===S.me?' (toi)':'')+'</div><div class="meta">'+esc(meta)+' · '+(rk?displayP.n+' course'+(displayP.n>1?'s':''):'En cours de classement, '+displayP.n+' course'+(displayP.n>1?'s':'')+' sur '+MINR)+' · '+((S.likes[x.r.id]||0))+' ❤️</div></div><div><div class="num elo">'+formatElo(displayP.elo)+'</div>'+delta(displayP)+'</div></button>';
 }
 function eloChart(hist,dates){
   var W=900,H=300,L=86,R=24,T=20,B=50,n=hist.length;
@@ -1087,12 +1089,13 @@ function topInfoHTML(st){
     if(runner){
       var b=board(st,"X"),item=b.ranked.concat(b.prov).filter(function(x){return x.r.id===runner.id})[0];
       var rank=b.ranked.findIndex(function(x){return x.r.id===runner.id})+1;
+      var personalHeaderState=computeProfile(runner.id,"all"),personalHeader=personalHeaderState[runner.id+"|X"]||(item&&item.p);
       var sexInfo=sexRankInfo(st,runner.id),catInfo=categoryRankInfo(st,runner.id);
       var headerPhoto=avatarMap[runner.id]||'';html+='<div class="top-account-summary"><div class="top-account-identity">'+(headerPhoto&&/^https:\/\//i.test(headerPhoto)?'<img class="top-account-avatar" src="'+esc(headerPhoto)+'" alt="Photo de '+esc(runner.name)+'">':'<span class="top-account-avatar top-account-avatar-fallback">'+esc(runnerInitials(runner.name))+'</span>')+'<div class="top-account-identity-text"><span class="top-account-kicker">COMPTE CONNECTÉ</span><strong>'+esc(runner.name)+'</strong></div></div>';
       if(item)html+='<span class="top-account-elo"><span class="top-account-rank-label">CLASSEMENT GÉNÉRAL</span><strong class="top-account-rank-value">'+(rank>0?rank.toLocaleString('fr-FR')+'e / '+b.ranked.length.toLocaleString('fr-FR'):'PROVISOIRE')+'</strong></span>';
       if(sexInfo)html+='<span class="top-account-category top-account-sex">'+(sexInfo.sex==='F'?'Femmes':'Hommes')+' : <strong>'+(sexInfo.rank?sexInfo.rank+'e':'non classé')+'</strong> / '+sexInfo.total+'</span>';
-      if(catInfo)html+='<div class="top-account-category-row"><span class="top-account-category top-account-age">'+esc(catInfo.category)+' · '+(catInfo.sex==='F'?'Femmes':'Hommes')+' : <strong>'+(catInfo.rank?catInfo.rank+'e':'non classé')+'</strong> / '+catInfo.total+'</span>'+(item?'<span class="top-account-elo-points"><strong>'+formatElo(item.p.elo)+'</strong> pts ELO</span>':'')+'</div>';
-      else if(item)html+='<span class="top-account-elo-points"><strong>'+formatElo(item.p.elo)+'</strong> pts ELO</span>';
+      if(catInfo)html+='<div class="top-account-category-row"><span class="top-account-category top-account-age">'+esc(catInfo.category)+' · '+(catInfo.sex==='F'?'Femmes':'Hommes')+' : <strong>'+(catInfo.rank?catInfo.rank+'e':'non classé')+'</strong> / '+catInfo.total+'</span>'+(personalHeader?'<span class="top-account-elo-points"><strong>'+formatElo(personalHeader.elo)+'</strong> pts ELO</span>':'')+'</div>';
+      else if(personalHeader)html+='<span class="top-account-elo-points"><strong>'+formatElo(personalHeader.elo)+'</strong> pts ELO</span>';
       html+='</div><button class="top-account-profile" data-act="view" data-v="me">Mon profil</button>';
     }else{
       html+='<div class="top-account-summary"><span class="top-account-kicker">COMPTE CONNECTÉ</span><strong>'+esc(authUser.email||'Compte ELO COURSE')+'</strong><span>'+(pendingRunner?'Demande de rattachement coureur en attente de validation.':'Accès organisateur disponible.')+'</span></div>';
