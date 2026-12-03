@@ -62,7 +62,7 @@ function computeRankings(data,discipline="all",department=""){
   for(let i=0;i<n;i++){players[i].elo+=delta[i];players[i].n++;}
  }
  const computed=Array.from(state,([id,v])=>({id,...v,runner:byId.get(id)})).filter(x=>x.runner).sort((a,b)=>b.elo-a.elo);
- rankingMemo.set(cacheKey,computed);if(rankingMemo.size>12)rankingMemo.delete(rankingMemo.keys().next().value);
+ 
  return computed;
 }
 const STOP=new Set("quel quelle quels quelles est sont le la les un une des du de d dans en a au aux et ou pour par sur avec moi mon ma mes son sa ses classement elo coureur coureuse course courses resultat resultats profil donne donnez trouve chercher cherche".split(" "));
