@@ -150,16 +150,16 @@ function workerRacePayload(scope){
   var validRunnerIds={};
   S.runners.forEach(function(r){if(r&&r.id&&!isAnonymousRunnerName(r.name))validRunnerIds[r.id]=true;});
   return S.races.filter(function(c){return inScope(c,scope);}).map(function(c){
-    return {date:c.date||"",type:c.type||c.discipline||c.category||c.race_type||c.kind||"",discipline:c.discipline||"",category:c.category||"",department:c.department||c.departement||c.dept||"",dist:c.dist||c.distance||"",results:(Array.isArray(c.results)?c.results:[]).filter(function(a){return a&&validRunnerIds[a.id];}).map(function(a){return {id:a.id||null,time:a.time,pending:!!a.pending};})};
+    return {id:c.id||"",date:c.date||"",type:c.type||c.discipline||c.category||c.race_type||c.kind||"",discipline:c.discipline||"",category:c.category||"",department:c.department||c.departement||c.dept||"",dist:c.dist||c.distance||"",results:(Array.isArray(c.results)?c.results:[]).filter(function(a){return a&&validRunnerIds[a.id];}).map(function(a){return {id:a.id||null,time:a.time,pending:!!a.pending};})};
   });
 }
 function computeEloWorker(payload){
-  var TRAIL=["Trail court","Trail moyen","Trail long"],scope=payload.scope||"all",races=payload.races||[],st={};
+  var TRAIL=["Trail court","Trail moyen","Trail long"],scope=payload.scope||"all",races=payload.races||[],excludedRaceIds={};(payload.excludedRaceIds||[]).forEach(function(id){excludedRaceIds[String(id)]=true;});var st={};
   function raceDisciplineValue(c){var vals=[c&&c.discipline,c&&c.category,c&&c.type,c&&c.race_type,c&&c.kind].filter(Boolean).map(function(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()});if(vals.some(function(v){return /nature/.test(v)||v==="trail"}))return "nature";if(vals.some(function(v){return /route|road/.test(v)}))return "route";return TRAIL.indexOf(c&&(c.dist||c.distance))>=0?"nature":"route"}
 function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"),disc=raceDisciplineValue(c);if(parts[0]!=="all"&&disc!==parts[0])return false;var dep=String(c&&(c.department||c.departement||c.dept)||"").trim();dep=dep==="44"?"Loire-Atlantique":dep==="49"?"Maine-et-Loire":dep==="53"?"Mayenne":dep==="72"?"Sarthe":dep==="85"?"Vendée":dep||"Non renseigné";return parts.length<2||dep===parts[1]}
   function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
-  races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
+  races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)&&!excludedRaceIds[String(c.id||"")]}).forEach(function(c){
     var r=(c.results||[]).filter(function(a){return !a.pending&&!!a.id}),m=r.length;if(m<2)return;
     var players=new Array(m),times=new Array(m),dl=new Array(m);
     for(var i=0;i<m;i++){players[i]=g(r[i].id,"X");times[i]=timeSec(r[i].time);dl[i]=0;}
@@ -175,8 +175,8 @@ function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"
   });
   return st;
 }
-function requestEloCompute(scope){
-  var key=String(scope||"all");
+function requestEloCompute(scope,profileRunnerId){
+  var scopeKey=String(scope||"all"),key=profileRunnerId?"profile:"+String(profileRunnerId)+":"+scopeKey:scopeKey;
   if(eloCache[key])return true;
   if(eloPending[key]===eloVersion)return true;
   if(eloWorkerFailed||!window.Worker||!window.Blob||!window.URL||!URL.createObjectURL)return false;
@@ -201,7 +201,7 @@ function requestEloCompute(scope){
       };
     }
     eloPending[key]=eloVersion;
-    eloWorker.postMessage({key:key,version:eloVersion,scope:key,races:workerRacePayload(key)});
+    var payload={key:key,version:eloVersion,scope:scopeKey,races:workerRacePayload(scopeKey)};if(profileRunnerId)payload.excludedRaceIds=profileResultExclusions.filter(function(x){return String(x.runner_id)===String(profileRunnerId);}).map(function(x){return String(x.race_id);});eloWorker.postMessage(payload);
     return true;
   }catch(error){
     eloWorkerFailed=true;eloPending={};
@@ -209,6 +209,12 @@ function requestEloCompute(scope){
     eloWorker=null;
     return false;
   }
+}
+function computeProfile(runnerId,scope){
+  var key="profile:"+String(runnerId)+":"+String(scope||"all");
+  if(eloCache[key])return eloCache[key];
+  if(requestEloCompute(scope,runnerId))return {};
+  return compute(undefined,scope);
 }
 function compute(pred,scope){
   var cacheable=!pred,cacheKey=""+(scope||"all");
@@ -414,12 +420,15 @@ function runnerProfile(id,isMine){
   var r=S.runners.filter(function(x){return x.id===id})[0];
   if(!r)return '<h2>Profil coureur</h2><p class="empty">Ce profil est introuvable.</p><button class="ghost" data-act="backrank">Retour au classement</button>';
   var allState=compute(undefined,"all"),routeState=compute(undefined,"route"),natureState=compute(undefined,"nature");
+  // Courbe et ELO du profil : recalcul personnel sans les résultats écartés.
+  // Les classements publics conservent tous les résultats.
+  var personalAllState=computeProfile(id,"all"),personalRouteState=computeProfile(id,"route"),personalNatureState=computeProfile(id,"nature");
   // Adversaire mémorisé pour le duel comparatif du profil ; aucune sélection ne doit bloquer le rendu.
   var duelOpponentId=S.profileDuelOpponentByRunner&&S.profileDuelOpponentByRunner[id];
   var duelOpponent=duelOpponentId?S.runners.filter(function(x){return x.id===duelOpponentId;})[0]||null:null;
   function duelRunnerLabel(x){return runnerSelectionLabel(x);}
   var compareOptions=S.runners.filter(function(x){return x.id!==id&&!isAnonymousRunnerName(x.name);}).slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"fr");}).map(function(x){return '<option value="'+escapeAttr(duelRunnerLabel(x))+'"></option>';}).join("");
-  var p=allState[id+"|X"];
+  var p=personalAllState[id+"|X"];
   // Un seul tri construit les rangs général, sexe et catégorie ; le résultat est réutilisé entre profils.
   var rankIndex=profileRankIndex(allState),idx=(rankIndex.global[id]||0)-1,allRankedCount=rankIndex.total;
   var mine=S.races.filter(function(c){return !isProfileResultExcluded(id,c.id)&&c.results.some(function(a){return a.id===id})});
@@ -458,7 +467,7 @@ function runnerProfile(id,isMine){
   var adminDelete=S.admin?'<div class="pf-admin-danger"><strong>Administration</strong><p>Profil créé par erreur ? Tu peux le déplacer dans la corbeille. Ses résultats seront conservés pour permettre sa restauration.</p><button class="pf-delete" data-act="delrunner" data-v="'+esc(id)+'">Placer ce profil dans la corbeille</button></div>':'';
   var dates=['Départ'];if(p&&p.hist&&p.hist.length>1){chronological.filter(function(c){return c.results.length>=2&&c.results.some(function(a){return a.id===id})}).forEach(function(c){dates.push(c.date?new Date(c.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'2-digit'}):'')})}
   var tab=S.profileTab||'overview';function tabButton(key,label){return '<button type="button" class="'+(tab===key?'active':'')+'" data-act="profiletab" data-v="'+key+'">'+label+'</button>';}var tabNav='<nav class="pf-tabs" aria-label="Rubriques du profil">'+tabButton('overview','Aperçu')+tabButton('records','Records ('+Object.keys(records).length+')')+tabButton('races','Courses ('+total+')')+tabButton('duel','Duel')+tabButton('infos','Infos')+'</nav>';
-  var coinsInfo='<section class="card pf-coins-info" style="margin:12px 0;border:1px solid #9b741f;background:linear-gradient(135deg,#30230c,#172b3d);color:#f4d58a"><h3>🪙 ELOCOINS — comment en gagner ?</h3><p><strong>À chaque course officielle validée :</strong> +10 ELOCOINS pour le résultat enregistré.</p><p><strong>Bonus de classement :</strong> 1er = +100, 2e = +99, puis 1 pièce de moins par place jusqu’au 100e = +1. Au-delà de la 100e place, il n’y a pas de bonus de classement.</p><p><strong>Courses historiques :</strong> les résultats déjà enregistrés comptent également, une fois le compte coureur validé et relié au profil.</p><p><strong>Bonus de bienvenue :</strong> +50 ELOCOINS à la validation du compte, une seule fois. <strong>Parrainage :</strong> le filleul reçoit ces 50 ELOCOINS et son parrain reçoit +20 lorsque le compte du filleul est validé. Un seul parrain par filleul.</p><p>Chaque résultat de course ne peut être crédité qu’une seule fois par coureur et par épreuve. Chaque connexion au compte rapporte 10 ELOCOINS pour remercier les membres de leur fidélité et leur donner envie de revenir régulièrement.</p><div class="mt-4"><a href="boutique.html" class="inline-flex items-center justify-center gap-3 rounded-xl px-6 py-4 font-extrabold text-lg w-full" style="background:linear-gradient(135deg,#FFD166,#E7A928);color:#172B3D;border:2px solid #fff4c2;box-shadow:0 8px 26px #d6a83c55;text-decoration:none">🛍️ OUVRIR LA BOUTIQUE ELOCOINS <span aria-hidden="true">→</span></a></div></section>';var overviewPanel='<section class="pf-tab-panel '+(tab==='overview'?'active':'')+'" data-profile-panel="overview">'+coinsInfo+quick+recentForm+yearSummary+'<h3 class="profile-section-title">Médailles et distinctions</h3>'+medalHTML+'<h3 class="profile-section-title">Progression ELO</h3>'+eloDualChart(routeState,natureState,id)+'</section>';
+  var coinsInfo='<section class="card pf-coins-info" style="margin:12px 0;border:1px solid #9b741f;background:linear-gradient(135deg,#30230c,#172b3d);color:#f4d58a"><h3>🪙 ELOCOINS — comment en gagner ?</h3><p><strong>À chaque course officielle validée :</strong> +10 ELOCOINS pour le résultat enregistré.</p><p><strong>Bonus de classement :</strong> 1er = +100, 2e = +99, puis 1 pièce de moins par place jusqu’au 100e = +1. Au-delà de la 100e place, il n’y a pas de bonus de classement.</p><p><strong>Courses historiques :</strong> les résultats déjà enregistrés comptent également, une fois le compte coureur validé et relié au profil.</p><p><strong>Bonus de bienvenue :</strong> +50 ELOCOINS à la validation du compte, une seule fois. <strong>Parrainage :</strong> le filleul reçoit ces 50 ELOCOINS et son parrain reçoit +20 lorsque le compte du filleul est validé. Un seul parrain par filleul.</p><p>Chaque résultat de course ne peut être crédité qu’une seule fois par coureur et par épreuve. Chaque connexion au compte rapporte 10 ELOCOINS pour remercier les membres de leur fidélité et leur donner envie de revenir régulièrement.</p><div class="mt-4"><a href="boutique.html" class="inline-flex items-center justify-center gap-3 rounded-xl px-6 py-4 font-extrabold text-lg w-full" style="background:linear-gradient(135deg,#FFD166,#E7A928);color:#172B3D;border:2px solid #fff4c2;box-shadow:0 8px 26px #d6a83c55;text-decoration:none">🛍️ OUVRIR LA BOUTIQUE ELOCOINS <span aria-hidden="true">→</span></a></div></section>';var overviewPanel='<section class="pf-tab-panel '+(tab==='overview'?'active':'')+'" data-profile-panel="overview">'+coinsInfo+quick+recentForm+yearSummary+'<h3 class="profile-section-title">Médailles et distinctions</h3>'+medalHTML+'<h3 class="profile-section-title">Progression ELO</h3>'+eloDualChart(personalRouteState,personalNatureState,id)+'</section>';
   var recordsPanel='<section class="pf-tab-panel '+(tab==='records'?'active':'')+'" data-profile-panel="records"><h3 class="profile-section-title">Meilleurs temps</h3>'+(recordHTML||'<p class="empty">Aucun temps enregistré.</p>')+'</section>';
   var excludedHistory=excludedMine.map(function(c){var a=c.results.filter(function(x){return x.id===id})[0];return '<div class="pf-race"><div class="pf-race-main"><div class="pf-race-name">'+esc(c.name)+'</div><div class="pf-race-meta"><span class="pf-chip">'+esc(c.dist)+'</span> · Résultat écarté de ce profil</div></div><div class="pf-race-right"><div class="pf-time">'+formatTime(a.time)+'</div><button class="ghost" data-act="restoreProfileResult" data-v="'+esc(id)+'" data-race="'+escapeAttr(c.id)+'">Rétablir</button></div></div>';}).join('');
   var coursesPanel='<section class="pf-tab-panel '+(tab==='races'?'active':'')+'" data-profile-panel="races"><h3 class="profile-section-title">Historique des courses</h3>'+(hist?'<div class="pf-history-list"'+(races.length>4?' style="max-height:420px;overflow-y:auto;padding-right:5px"':'')+'>'+hist+'</div>':'<p class="empty">Aucun résultat enregistré.</p>')+(isMine&&linkedRunner===id?'<h3 class="profile-section-title" style="margin-top:20px">Résultats écartés</h3>'+(excludedHistory||'<p class="meta">Aucun résultat écarté.</p>'):'')+'</section>';
