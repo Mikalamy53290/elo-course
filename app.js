@@ -161,12 +161,13 @@ function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)&&!excludedRaceIds[String(c.id||"")]}).forEach(function(c){
     var r=(c.results||[]).filter(function(a){return !a.pending&&!!a.id}),m=r.length;if(m<2)return;
+    var rankMode=c.elo_mode==="rank";
     var players=new Array(m),times=new Array(m),dl=new Array(m);
-    for(var i=0;i<m;i++){players[i]=g(r[i].id,"X");times[i]=timeSec(r[i].time);dl[i]=0;}
+    for(var i=0;i<m;i++){players[i]=g(r[i].id,"X");times[i]=rankMode?(Number(r[i].rk)||0):timeSec(r[i].time);dl[i]=0;}
     for(var i=0;i<m;i++)for(var j=i+1;j<m;j++){
       var pa=players[i],pb=players[j],ea=1/(1+Math.pow(10,(pb.elo-pa.elo)/400));
       var ta=times[i],tb=times[j],sa=ta<tb?1:ta>tb?0:.5,mult=1;
-      if(ta>0&&tb>0){var gap=Math.abs(ta-tb)/Math.min(ta,tb);mult=Math.min(1.5,1+0.5*Math.log(1+gap/0.01));}
+      if(!rankMode&&ta>0&&tb>0){var gap=Math.abs(ta-tb)/Math.min(ta,tb);mult=Math.min(1.5,1+0.5*Math.log(1+gap/0.01));}
       var k=(pa.n<5||pb.n<5)?40:24;
       dl[i]+=k/(m-1)*mult*(sa-ea);
       dl[j]+=k/(m-1)*mult*((1-sa)-(1-ea));
@@ -229,12 +230,13 @@ function compute(pred,scope,unused,excludedRaceIds){
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   S.races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)&&!excludedMap[String(c.id||"")]}).forEach(function(c){
     var r=c.results.filter(function(a){return !a.pending&&!!a.id&&validRunnerIds[a.id]&&pred(a.id)}),m=r.length;if(m<2)return;
+    var rankMode=c.elo_mode==="rank";
     var players=new Array(m),times=new Array(m),dl=new Array(m);
-    for(var i=0;i<m;i++){players[i]=g(r[i].id,kd(c));times[i]=timeSec(r[i].time);dl[i]=0;}
+    for(var i=0;i<m;i++){players[i]=g(r[i].id,kd(c));times[i]=rankMode?(Number(r[i].rk)||0):timeSec(r[i].time);dl[i]=0;}
     for(var i=0;i<m;i++)for(var j=i+1;j<m;j++){
       var pa=players[i],pb=players[j],ea=1/(1+Math.pow(10,(pb.elo-pa.elo)/400));
       var ta=times[i],tb=times[j],sa=ta<tb?1:ta>tb?0:.5,mult=1;
-      if(ta>0&&tb>0){var gap=Math.abs(ta-tb)/Math.min(ta,tb);mult=Math.min(1.5,1+0.5*Math.log(1+gap/0.01));}
+      if(!rankMode&&ta>0&&tb>0){var gap=Math.abs(ta-tb)/Math.min(ta,tb);mult=Math.min(1.5,1+0.5*Math.log(1+gap/0.01));}
       var k=(pa.n<5||pb.n<5)?40:24;
       dl[i]+=k/(m-1)*mult*(sa-ea);
       dl[j]+=k/(m-1)*mult*((1-sa)-(1-ea));
