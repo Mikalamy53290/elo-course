@@ -36,6 +36,8 @@ input{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #45617
 #msg{min-height:24px;margin-top:9px;font-size:13px}
 footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
 @media(max-width:520px){body{padding:11px}.hero{padding:18px}.card{padding:13px}#liveFrame{height:540px}.admin-actions{grid-template-columns:1fr}}
+
+#runnerArea .field{margin:8px 0}#runnerArea .runner-list{display:grid;gap:10px}#runnerArea .runner-item{padding:14px;border:1px solid #35516a;border-radius:12px;background:#102233}#runnerArea .runner-item h3{margin:0 0 6px;font-size:18px}#runnerArea .runner-item .meta{font-size:13px;color:#aab8c7}#runnerArea .runner-item .btn{font-size:15px;padding:11px 14px}#runnerArea .secondary{background:#344b5e;color:#fff}#runnerArea .status{min-height:22px;font-size:13px;color:#b8d7c6}
 </style>
 </head>
 <body>
@@ -76,6 +78,42 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
       <iframe id="liveFrame" title="Carte Garmin LiveTrack" loading="lazy" referrerpolicy="no-referrer"></iframe>
       <p class="note">Garmin fournit la position et les données de l'activité (distance, temps, allure et éventuellement fréquence cardiaque selon les réglages). Si la carte ne s'affiche pas dans cette page, utilise le bouton vert ci-dessus.</p>
     </div>
+  </section>
+
+
+  <section id="runnerArea" class="card">
+    <h2>Mon suivi en direct</h2>
+    <p>Chaque coureur connecté à son compte ELO COURSE peut publier son propre lien Garmin LiveTrack et choisir le titre de son défi.</p>
+    <div id="runnerLogin">
+      <label for="runnerEmail">E-mail du compte ELO COURSE</label>
+      <input id="runnerEmail" type="email" autocomplete="email" placeholder="Ton adresse e-mail">
+      <label for="runnerPassword">Mot de passe</label>
+      <input id="runnerPassword" type="password" autocomplete="current-password" placeholder="Mot de passe">
+      <button class="btn" id="runnerLoginBtn" type="button">Se connecter</button>
+    </div>
+    <div id="runnerEditor" style="display:none">
+      <p id="runnerIdentity" class="sub"></p>
+      <label for="runnerTitle">Titre de ton suivi (100 caractères maximum)</label>
+      <input id="runnerTitle" type="text" maxlength="100" placeholder="Ex. : Jérôme – Pitch Run Run – Défi 100 km">
+      <label for="runnerType">Type de suivi</label>
+      <select id="runnerType" style="display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #456176;border-radius:9px;background:#102233;color:#fff;font:inherit">
+        <option value="piste">Défi sur piste</option>
+        <option value="route">Course sur route</option>
+        <option value="nature">Course nature</option>
+      </select>
+      <label for="runnerUrl">Lien de partage Garmin LiveTrack</label>
+      <input id="runnerUrl" type="url" inputmode="url" placeholder="https://livetrack.garmin.com/…">
+      <div class="admin-actions">
+        <button id="runnerSave" type="button">Publier mon suivi</button>
+        <button id="runnerStop" class="secondary" type="button">Retirer mon suivi</button>
+      </div>
+      <button id="runnerLogout" type="button" class="btn secondary" style="width:100%;margin-top:9px">Déconnexion</button>
+    </div>
+    <div id="runnerMessage" class="status" role="status" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <h2>Les coureurs suivis en direct</h2>
+    <div id="runnerLiveList" class="runner-list"><p class="sub">Chargement des suivis…</p></div>
   </section>
 
   <section id="admin" class="card">
@@ -142,6 +180,83 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
       if(admin) $("msg").textContent = "Lecture Supabase : " + (e.message || "erreur");
     }
   }
+
+  var runnerSession=null,runnerAccount=null,runnerLabel="";
+  function setRunnerMessage(t){$("runnerMessage").textContent=t||"";}
+  function safeText(t){return String(t||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function activityLabel(t){return t==="piste"?"Défi sur piste":t==="nature"?"Course nature":"Course sur route";}
+  async function loadPublicRunnerTracks(){
+    var box=$("runnerLiveList");
+    try{
+      var tracks=await sb.from("runner_live_tracks").select("runner_id,title,live_url,activity_type,updated_at").eq("is_active",true).order("updated_at",{ascending:false});
+      if(tracks.error)throw tracks.error;
+      var site=await sb.from("site_data").select("data").eq("id",1).maybeSingle();
+      var runners=site.data&&site.data.data&&Array.isArray(site.data.data.runners)?site.data.data.runners:[];
+      if(!tracks.data||!tracks.data.length){box.innerHTML='<p class="sub">Aucun coureur n’a encore publié de suivi. Tu peux être le premier !</p>';return;}
+      box.innerHTML=tracks.data.map(function(x){
+        var runner=runners.find(function(r){return String(r.id)===String(x.runner_id);});
+        var name=runner&&runner.name?runner.name:"Coureur ELO COURSE";
+        return '<article class="runner-item"><h3>'+safeText(x.title)+'</h3><div class="meta">'+safeText(name)+' · '+safeText(activityLabel(x.activity_type))+'</div><a class="btn" style="margin-top:10px" href="'+safeText(x.live_url)+'" target="_blank" rel="noopener">📍 Ouvrir le suivi Garmin</a></article>';
+      }).join("");
+    }catch(e){box.innerHTML='<p class="sub">Les suivis publics sont momentanément indisponibles.</p>';console.error(e);}
+  }
+  async function refreshRunnerEditor(){
+    var ses=await sb.auth.getSession();runnerSession=ses.data&&ses.data.session;
+    if(!runnerSession){$("runnerLogin").style.display="block";$("runnerEditor").style.display="none";return;}
+    var account=await sb.from("runner_accounts").select("runner_id,status").eq("user_id",runnerSession.user.id).maybeSingle();
+    if(account.error)throw account.error;
+    if(!account.data||account.data.status!=="approved"){
+      $("runnerLogin").style.display="none";$("runnerEditor").style.display="none";
+      setRunnerMessage("Ton compte doit être rattaché à une fiche coureur validée pour publier un suivi. Si tu viens de faire la demande, attends sa validation.");
+      return;
+    }
+    runnerAccount=account.data;
+    var site=await sb.from("site_data").select("data").eq("id",1).maybeSingle();
+    var runners=site.data&&site.data.data&&Array.isArray(site.data.data.runners)?site.data.data.runners:[];
+    var runner=runners.find(function(r){return String(r.id)===String(runnerAccount.runner_id);});
+    runnerLabel=runner&&runner.name?runner.name:"Coureur ELO COURSE";
+    $("runnerIdentity").textContent="Connecté : "+runnerLabel;
+    $("runnerLogin").style.display="none";$("runnerEditor").style.display="block";
+    var own=await sb.from("runner_live_tracks").select("title,live_url,activity_type").eq("runner_id",runnerAccount.runner_id).maybeSingle();
+    if(own.error)throw own.error;
+    if(own.data){$("runnerTitle").value=own.data.title||"";$("runnerUrl").value=own.data.live_url||"";$("runnerType").value=own.data.activity_type||"route";}
+  }
+  async function runnerLogin(){
+    setRunnerMessage("Connexion…");
+    try{
+      var r=await sb.auth.signInWithPassword({email:$("runnerEmail").value.trim(),password:$("runnerPassword").value});
+      if(r.error)throw r.error;
+      await refreshRunnerEditor();setRunnerMessage("Connexion réussie.");await loadPublicRunnerTracks();
+    }catch(e){setRunnerMessage("Connexion impossible : "+(e.message||"vérifie tes identifiants."));}
+  }
+  async function saveRunnerTrack(){
+    try{
+      if(!runnerSession||!runnerAccount)throw new Error("Connecte-toi avec un compte coureur validé.");
+      var title=$("runnerTitle").value.trim(),url=$("runnerUrl").value.trim(),type=$("runnerType").value;
+      if(!title)throw new Error("Indique un titre pour ton suivi.");
+      if(title.length>100)throw new Error("Le titre est limité à 100 caractères.");
+      if(!validLiveUrl(url))throw new Error("Le lien doit commencer par https://livetrack.garmin.com/");
+      $("runnerSave").disabled=true;setRunnerMessage("Publication en cours…");
+      var r=await sb.from("runner_live_tracks").upsert({user_id:runnerSession.user.id,runner_id:runnerAccount.runner_id,title:title,live_url:url,activity_type:type,is_active:true,updated_at:new Date().toISOString()},{onConflict:"runner_id"});
+      if(r.error)throw r.error;
+      setRunnerMessage("Ton suivi est publié ! Il apparaît dans la liste publique.");await loadPublicRunnerTracks();
+    }catch(e){setRunnerMessage("Enregistrement impossible : "+(e.message||"erreur"));}
+    finally{$("runnerSave").disabled=false;}
+  }
+  async function stopRunnerTrack(){
+    try{
+      if(!runnerAccount)throw new Error("Aucun compte coureur connecté.");
+      var r=await sb.from("runner_live_tracks").delete().eq("runner_id",runnerAccount.runner_id);
+      if(r.error)throw r.error;
+      $("runnerTitle").value="";$("runnerUrl").value="";
+      setRunnerMessage("Ton suivi a été retiré de la liste publique.");await loadPublicRunnerTracks();
+    }catch(e){setRunnerMessage("Retrait impossible : "+(e.message||"erreur"));}
+  }
+  $("runnerLoginBtn").addEventListener("click",runnerLogin);
+  $("runnerSave").addEventListener("click",saveRunnerTrack);
+  $("runnerStop").addEventListener("click",stopRunnerTrack);
+  $("runnerLogout").addEventListener("click",async function(){await sb.auth.signOut();runnerSession=null;runnerAccount=null;$("runnerLogin").style.display="block";$("runnerEditor").style.display="none";setRunnerMessage("Déconnexion effectuée.");});
+
   if(admin){
     async function save(value){
       var code = $("code").value.trim();
@@ -168,6 +283,9 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     .subscribe();
   window.setInterval(load,10000);
   load();
+  refreshRunnerEditor().catch(function(e){setRunnerMessage("Espace coureur indisponible : "+(e.message||"erreur"));});
+  loadPublicRunnerTracks();
+  sb.channel("elo-live-runners").on("postgres_changes",{event:"*",schema:"public",table:"runner_live_tracks"},loadPublicRunnerTracks).subscribe();
 })();
 </script>
 </body>
