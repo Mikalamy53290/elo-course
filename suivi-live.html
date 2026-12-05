@@ -42,7 +42,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
 <main>
   <header class="hero">
     <div class="kicker">ELO COURSE · SUIVI EN DIRECT</div>
-    <h1>🏃 100 km en direct</h1>
+    <h1 id="pageTitle">🏃 100 km en direct</h1>
     <p>Défi autour de la piste du stade Rémy Lambert, à Sablé-sur-Sarthe.</p>
     <span class="pill">Objectif : 100 km · Piste : 400 m</span>
   </header>
@@ -83,7 +83,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     <p>Colle ici le lien de partage Garmin LiveTrack. Cette zone est réservée à l'organisateur.</p>
     <label for="code">Code secret</label>
     <input id="code" type="password" autocomplete="current-password" placeholder="Code secret">
-    <label for="url">Lien Garmin LiveTrack</label>
+    <label for="titleInput">Titre du suivi (ex. : Jérôme – Pitch Run Run – Défi 100 km)</label>\n    <input id="titleInput" type="text" maxlength="100" placeholder="Mon défi, ma course, mon prénom…">\n    <label for="url">Lien Garmin LiveTrack</label>
     <input id="url" type="url" inputmode="url" placeholder="https://livetrack.garmin.com/session/…">
     <div class="admin-actions">
       <button id="save" type="button">Enregistrer le lien</button>
@@ -130,9 +130,9 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
   }
   async function load(){
     try{
-      var result = await sb.from("config").select("livetrack_url").eq("id",1).single();
+      var result = await sb.from("config").select("livetrack_url,livetrack_title").eq("id",1).single();
       if(result.error) throw result.error;
-      render(result.data && result.data.livetrack_url);
+      render(result.data && result.data.livetrack_url);\n      var title = result.data && result.data.livetrack_title;\n      if(title){ $("pageTitle").textContent = "🏃 " + title; if(admin && !$("titleInput").value) $("titleInput").value = title; }
     }catch(e){
       $("wait").textContent = "Le suivi n'est pas encore disponible. Réessaie dans un instant.";
       if(admin) $("msg").textContent = "Lecture Supabase : " + (e.message || "erreur");
@@ -147,10 +147,10 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
       $("clear").disabled = true;
       $("msg").textContent = "Enregistrement…";
       try{
-        var result = await sb.rpc("set_url",{c:code,u:value});
+        var title = $("titleInput").value.trim() || "Suivi en direct";\n        var result = await sb.rpc("set_live",{c:code,u:value,t:title});
         if(result.error) throw result.error;
         sessionStorage.setItem("elo_live_admin_code",code);
-        $("msg").textContent = value ? "Lien enregistré : il est maintenant visible par les visiteurs." : "Suivi retiré de la page publique.";
+        $("msg").textContent = value ? "Titre et lien enregistrés : le suivi est visible par les visiteurs." : "Suivi retiré de la page publique.";
         await load();
       }catch(e){$("msg").textContent = "Erreur : " + (e.message || "enregistrement impossible");}
       finally{$("save").disabled=false;$("clear").disabled=false;}
