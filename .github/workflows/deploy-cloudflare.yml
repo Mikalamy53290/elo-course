@@ -7,6 +7,7 @@ on:
       - '.github/workflows/deploy-cloudflare.yml'
       - '.assetsignore'
       - 'index.html'
+      - 'suivi-live.html'
       - 'ghost-mode.html'
       - 'app.js'
       - 'assets/**'
