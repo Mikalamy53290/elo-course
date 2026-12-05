@@ -37,7 +37,7 @@ input{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #45617
 footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
 @media(max-width:520px){body{padding:11px}.hero{padding:18px}.card{padding:13px}#liveFrame{height:540px}.admin-actions{grid-template-columns:1fr}}
 
-#runnerArea .field{margin:8px 0}#runnerArea .runner-list{display:grid;gap:10px}#runnerArea .runner-item{padding:14px;border:1px solid #35516a;border-radius:12px;background:#102233}#runnerArea .runner-item h3{margin:0 0 6px;font-size:18px}#runnerArea .runner-item .meta{font-size:13px;color:#aab8c7}#runnerArea .runner-item .btn{font-size:15px;padding:11px 14px}#runnerArea .secondary{background:#344b5e;color:#fff}#runnerArea .status{min-height:22px;font-size:13px;color:#b8d7c6}
+#runnerArea .field{margin:8px 0}#runnerArea .runner-list{display:grid;gap:10px}#runnerArea .runner-item{padding:14px;border:1px solid #35516a;border-radius:12px;background:#102233}#runnerArea .runner-item h3{margin:0 0 6px;font-size:18px}#runnerArea .runner-item .meta{font-size:13px;color:#aab8c7}#runnerArea .runner-item .btn{font-size:15px;padding:11px 14px}#runnerArea .progress-wrap{margin:12px 0 5px}#runnerArea .progress-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#dce8f1;margin-bottom:6px}#runnerArea .progress-track{height:13px;border-radius:99px;background:#263f52;overflow:hidden;border:1px solid #456176}#runnerArea .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#35d878,#a7f1c1);border-radius:99px;transition:width .35s ease}#runnerArea .progress-caption{font-size:11px;color:#aab8c7;margin-top:5px}#runnerArea .secondary{background:#344b5e;color:#fff}#runnerArea .status{min-height:22px;font-size:13px;color:#b8d7c6}
 </style>
 </head>
 <body>
@@ -67,7 +67,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     </svg>
     <p class="track-note">Schéma illustratif de la piste, pas un relevé géographique au mètre près. La position et le parcours réellement enregistrés seront ceux transmis par Garmin LiveTrack.</p>
     <iframe class="map" title="Localisation du stade Rémy Lambert" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-0.3240%2C47.8295%2C-0.3200%2C47.8320&amp;layer=mapnik&amp;marker=47.83076%2C-0.32197"></iframe>
-    <p class="note"><a href="https://www.openstreetmap.org/?mlat=47.83076&amp;mlon=-0.32197#map=18/47.83076/-0.32197" target="_blank" rel="noopener" style="color:#8ce9b1">Ouvrir le plan du stade</a></p>
+    <p class="note"><a href="https://www.openstreetmap.org/?mlat=47.83076&amp;mlon=-0.32197#map=18/47.83076/-0.32197" target="_blank" rel="noopener" style="color:#8ce9b1">Ouvrir le plan du stade</a> · <a href="https://earth.google.com/web/@47.83076,-0.32197,350a,800d,35y,0h,0t,0r" target="_blank" rel="noopener" style="color:#8ce9b1">Voir le stade dans Google Earth</a></p>
   </section>
 
   <section class="card">
@@ -101,6 +101,11 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
         <option value="route">Course sur route</option>
         <option value="nature">Course nature</option>
       </select>
+      <label for="runnerDistance">Distance déjà parcourue (km)</label>
+      <input id="runnerDistance" type="number" min="0" max="10000" step="0.01" value="0" inputmode="decimal">
+      <label for="runnerGoal">Objectif du défi (km)</label>
+      <input id="runnerGoal" type="number" min="0.1" max="10000" step="0.1" value="100" inputmode="decimal">
+      <p class="note">La progression est déclarée par le coureur pour le moment : Garmin LiveTrack ne transmet pas automatiquement ces chiffres à cette page.</p>
       <label for="runnerUrl">Lien de partage Garmin LiveTrack</label>
       <input id="runnerUrl" type="url" inputmode="url" placeholder="https://livetrack.garmin.com/…">
       <div class="admin-actions">
@@ -188,7 +193,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
   async function loadPublicRunnerTracks(){
     var box=$("runnerLiveList");
     try{
-      var tracks=await sb.from("runner_live_tracks").select("runner_id,title,live_url,activity_type,updated_at").eq("is_active",true).order("updated_at",{ascending:false});
+      var tracks=await sb.from("runner_live_tracks").select("runner_id,title,live_url,activity_type,distance_km,goal_km,updated_at").eq("is_active",true).order("updated_at",{ascending:false});
       if(tracks.error)throw tracks.error;
       var site=await sb.from("site_data").select("data").eq("id",1).maybeSingle();
       var runners=site.data&&site.data.data&&Array.isArray(site.data.data.runners)?site.data.data.runners:[];
@@ -196,7 +201,8 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
       box.innerHTML=tracks.data.map(function(x){
         var runner=runners.find(function(r){return String(r.id)===String(x.runner_id);});
         var name=runner&&runner.name?runner.name:"Coureur ELO COURSE";
-        return '<article class="runner-item"><h3>'+safeText(x.title)+'</h3><div class="meta">'+safeText(name)+' · '+safeText(activityLabel(x.activity_type))+'</div><a class="btn" style="margin-top:10px" href="'+safeText(x.live_url)+'" target="_blank" rel="noopener">📍 Ouvrir le suivi Garmin</a></article>';
+        var distance=Math.max(0,Number(x.distance_km)||0),goal=Math.max(.1,Number(x.goal_km)||100),pct=Math.min(100,Math.round(distance/goal*100));
+        return '<article class="runner-item"><h3>'+safeText(x.title)+'</h3><div class="meta">'+safeText(name)+' · '+safeText(activityLabel(x.activity_type))+'</div><div class="progress-wrap"><div class="progress-head"><span>Progression du défi</span><strong>'+pct+'%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="progress-caption">'+distance.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km / '+goal.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km déclarés</div></div><a class="btn" style="margin-top:10px" href="'+safeText(x.live_url)+'" target="_blank" rel="noopener">📍 Ouvrir le suivi Garmin</a></article>';
       }).join("");
     }catch(e){box.innerHTML='<p class="sub">Les suivis publics sont momentanément indisponibles.</p>';console.error(e);}
   }
@@ -217,9 +223,9 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     runnerLabel=runner&&runner.name?runner.name:"Coureur ELO COURSE";
     $("runnerIdentity").textContent="Connecté : "+runnerLabel;
     $("runnerLogin").style.display="none";$("runnerEditor").style.display="block";
-    var own=await sb.from("runner_live_tracks").select("title,live_url,activity_type").eq("runner_id",runnerAccount.runner_id).maybeSingle();
+    var own=await sb.from("runner_live_tracks").select("title,live_url,activity_type,distance_km,goal_km").eq("runner_id",runnerAccount.runner_id).maybeSingle();
     if(own.error)throw own.error;
-    if(own.data){$("runnerTitle").value=own.data.title||"";$("runnerUrl").value=own.data.live_url||"";$("runnerType").value=own.data.activity_type||"route";}
+    if(own.data){$("runnerTitle").value=own.data.title||"";$("runnerUrl").value=own.data.live_url||"";$("runnerType").value=own.data.activity_type||"route";$("runnerDistance").value=own.data.distance_km||0;$("runnerGoal").value=own.data.goal_km||100;}
   }
   async function runnerLogin(){
     setRunnerMessage("Connexion…");
@@ -232,12 +238,14 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
   async function saveRunnerTrack(){
     try{
       if(!runnerSession||!runnerAccount)throw new Error("Connecte-toi avec un compte coureur validé.");
-      var title=$("runnerTitle").value.trim(),url=$("runnerUrl").value.trim(),type=$("runnerType").value;
+      var title=$("runnerTitle").value.trim(),url=$("runnerUrl").value.trim(),type=$("runnerType").value,distance=Number($("runnerDistance").value),goal=Number($("runnerGoal").value);
       if(!title)throw new Error("Indique un titre pour ton suivi.");
       if(title.length>100)throw new Error("Le titre est limité à 100 caractères.");
       if(!validLiveUrl(url))throw new Error("Le lien doit commencer par https://livetrack.garmin.com/");
+      if(!Number.isFinite(distance)||distance<0||distance>10000)throw new Error("Indique une distance valide.");
+      if(!Number.isFinite(goal)||goal<=0||goal>10000)throw new Error("Indique un objectif valide.");
       $("runnerSave").disabled=true;setRunnerMessage("Publication en cours…");
-      var r=await sb.from("runner_live_tracks").upsert({user_id:runnerSession.user.id,runner_id:runnerAccount.runner_id,title:title,live_url:url,activity_type:type,is_active:true,updated_at:new Date().toISOString()},{onConflict:"runner_id"});
+      var r=await sb.from("runner_live_tracks").upsert({user_id:runnerSession.user.id,runner_id:runnerAccount.runner_id,title:title,live_url:url,activity_type:type,distance_km:distance,goal_km:goal,is_active:true,updated_at:new Date().toISOString()},{onConflict:"runner_id"});
       if(r.error)throw r.error;
       setRunnerMessage("Ton suivi est publié ! Il apparaît dans la liste publique.");await loadPublicRunnerTracks();
     }catch(e){setRunnerMessage("Enregistrement impossible : "+(e.message||"erreur"));}
