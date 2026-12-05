@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1724">
+<title>100 km en direct – ELO COURSE</title>
+<meta name="description" content="Suivez en direct le défi de 100 km au stade Rémy Lambert à Sablé-sur-Sarthe.">
+<style>
+:root{color-scheme:dark;--bg:#0B1724;--surface:#172B3D;--line:#294155;--ink:#F3F6FA;--muted:#AAB8C7;--green:#35D878;--orange:#F08A32}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:radial-gradient(ellipse at top,#14283a 0%,var(--bg) 58%);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:0 auto}
+.hero{padding:22px;border:1px solid #35634f;border-radius:18px;background:linear-gradient(130deg,#123b30,#142b40 75%);box-shadow:0 12px 30px #0004}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#8ce9b1}
+h1{font-size:clamp(27px,5vw,42px);line-height:1.05;margin:8px 0}
+p{margin:8px 0;color:#c3d1dd}
+.sub{font-size:14px;color:#aab8c7}
+.pill{display:inline-block;margin-top:12px;padding:5px 10px;border:1px solid #438767;border-radius:999px;color:#a7f1c1;font-size:12px;font-weight:700}
+.card{margin-top:14px;padding:17px;border:1px solid var(--line);border-radius:14px;background:rgba(23,43,61,.96)}
+.card h2{margin:0 0 9px;font-size:21px}
+.track{display:block;width:100%;height:auto;margin:8px auto 0}
+.track-note{font-size:12px;color:var(--muted)}
+.map{display:block;width:100%;height:300px;border:0;border-radius:10px;background:#102233}
+.btn{display:block;width:100%;padding:15px 18px;margin-top:12px;border:0;border-radius:11px;background:linear-gradient(135deg,#35d878,#1c9a60);color:#062218;text-align:center;text-decoration:none;font-size:17px;font-weight:850}
+.btn:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#wait{padding:15px;border:1px solid #456176;border-radius:10px;background:#102233;text-align:center}
+#live{display:none}
+#liveFrame{display:block;width:100%;height:620px;border:0;border-radius:10px;background:#102233;margin-top:12px}
+.note{font-size:12px;color:var(--muted)}
+#admin{display:none}
+input{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid #456176;border-radius:9px;background:#102233;color:#fff;font:inherit}
+.admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.admin-actions button{padding:12px;border:0;border-radius:9px;background:#35d878;color:#062218;font:700 15px system-ui}
+.admin-actions #clear{background:#344b5e;color:#fff}
+#msg{min-height:24px;margin-top:9px;font-size:13px}
+footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
+@media(max-width:520px){body{padding:11px}.hero{padding:18px}.card{padding:13px}#liveFrame{height:540px}.admin-actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="kicker">ELO COURSE · SUIVI EN DIRECT</div>
+    <h1>🏃 100 km en direct</h1>
+    <p>Défi autour de la piste du stade Rémy Lambert, à Sablé-sur-Sarthe.</p>
+    <span class="pill">Objectif : 100 km · Piste : 400 m</span>
+  </header>
+
+  <section class="card">
+    <h2>La piste du défi</h2>
+    <p>Stade Rémy Lambert · Route de Précigné · 72300 Sablé-sur-Sarthe</p>
+    <svg class="track" viewBox="0 0 820 330" role="img" aria-label="Schéma indicatif d'une piste d'athlétisme ovale de 400 mètres">
+      <defs><linearGradient id="trackFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c96d38"/><stop offset="1" stop-color="#8f4329"/></linearGradient></defs>
+      <rect x="10" y="10" width="800" height="310" rx="22" fill="#102233" stroke="#294155"/>
+      <rect x="115" y="66" width="590" height="198" rx="99" fill="url(#trackFill)" stroke="#f3b07b" stroke-width="3"/>
+      <rect x="132" y="82" width="556" height="166" rx="83" fill="none" stroke="#ffe0c5" stroke-width="2"/>
+      <rect x="149" y="98" width="522" height="134" rx="67" fill="none" stroke="#ffe0c5" stroke-width="2"/>
+      <rect x="166" y="114" width="488" height="102" rx="51" fill="none" stroke="#ffe0c5" stroke-width="2"/>
+      <rect x="183" y="130" width="454" height="70" rx="35" fill="none" stroke="#ffe0c5" stroke-width="2"/>
+      <path d="M410 66V264" stroke="#ffe0c5" stroke-width="2" stroke-dasharray="7 7" opacity=".8"/>
+      <rect x="310" y="131" width="200" height="68" rx="12" fill="#102233" stroke="#6c8a9e"/>
+      <text x="410" y="158" fill="#fff" text-anchor="middle" font-size="24" font-weight="800">400 mètres</text>
+      <text x="410" y="181" fill="#b9c9d6" text-anchor="middle" font-size="13">1 tour de piste</text>
+    </svg>
+    <p class="track-note">Schéma illustratif de la piste, pas un relevé géographique au mètre près. La position et le parcours réellement enregistrés seront ceux transmis par Garmin LiveTrack.</p>
+    <iframe class="map" title="Localisation du stade Rémy Lambert" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=-0.3240%2C47.8295%2C-0.3200%2C47.8320&amp;layer=mapnik&amp;marker=47.83076%2C-0.32197"></iframe>
+    <p class="note"><a href="https://www.openstreetmap.org/?mlat=47.83076&amp;mlon=-0.32197#map=18/47.83076/-0.32197" target="_blank" rel="noopener" style="color:#8ce9b1">Ouvrir le plan du stade</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Le suivi du coureur</h2>
+    <div id="wait" role="status" aria-live="polite">Le suivi démarrera avec le départ de la course. Reviens ici pour suivre la progression !</div>
+    <div id="live">
+      <a id="liveBtn" class="btn" target="_blank" rel="noopener">📍 Ouvrir le suivi en direct sur Garmin</a>
+      <iframe id="liveFrame" title="Carte Garmin LiveTrack" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      <p class="note">Garmin fournit la position et les données de l'activité (distance, temps, allure et éventuellement fréquence cardiaque selon les réglages). Si la carte ne s'affiche pas dans cette page, utilise le bouton vert ci-dessus.</p>
+    </div>
+  </section>
+
+  <section id="admin" class="card">
+    <h2>Administration du suivi</h2>
+    <p>Colle ici le lien de partage Garmin LiveTrack. Cette zone est réservée à l'organisateur.</p>
+    <label for="code">Code secret</label>
+    <input id="code" type="password" autocomplete="current-password" placeholder="Code secret">
+    <label for="url">Lien Garmin LiveTrack</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://livetrack.garmin.com/session/…">
+    <div class="admin-actions">
+      <button id="save" type="button">Enregistrer le lien</button>
+      <button id="clear" type="button">Retirer le suivi</button>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </section>
+  <footer>ELO COURSE · Suivi public du défi des 100 km</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://gkxsxaeexbxyswlsftsz.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
+  var $ = function(id){return document.getElementById(id);};
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  var current = null;
+  var admin = new URLSearchParams(location.search).has("admin");
+  if(admin){
+    $("admin").style.display = "block";
+    $("code").value = sessionStorage.getItem("elo_live_admin_code") || "";
+  }
+  function validLiveUrl(value){
+    try{
+      var u = new URL(value);
+      return u.protocol === "https:" && u.hostname.toLowerCase() === "livetrack.garmin.com";
+    }catch(e){return false;}
+  }
+  function render(url){
+    if(url === current) return;
+    current = url || null;
+    $("wait").style.display = current ? "none" : "block";
+    $("live").style.display = current ? "block" : "none";
+    if(current){
+      $("liveBtn").href = current;
+      $("liveFrame").src = current;
+      if(admin) $("url").value = current;
+    }else{
+      $("liveFrame").removeAttribute("src");
+      if(admin) $("url").value = "";
+    }
+  }
+  async function load(){
+    try{
+      var result = await sb.from("config").select("livetrack_url").eq("id",1).single();
+      if(result.error) throw result.error;
+      render(result.data && result.data.livetrack_url);
+    }catch(e){
+      $("wait").textContent = "Le suivi n'est pas encore disponible. Réessaie dans un instant.";
+      if(admin) $("msg").textContent = "Lecture Supabase : " + (e.message || "erreur");
+    }
+  }
+  if(admin){
+    async function save(value){
+      var code = $("code").value.trim();
+      if(!code){$("msg").textContent = "Saisis le code secret.";return;}
+      if(value && !validLiveUrl(value)){$("msg").textContent = "Colle un lien https://livetrack.garmin.com/ valide.";return;}
+      $("save").disabled = true;
+      $("clear").disabled = true;
+      $("msg").textContent = "Enregistrement…";
+      try{
+        var result = await sb.rpc("set_url",{c:code,u:value});
+        if(result.error) throw result.error;
+        sessionStorage.setItem("elo_live_admin_code",code);
+        $("msg").textContent = value ? "Lien enregistré : il est maintenant visible par les visiteurs." : "Suivi retiré de la page publique.";
+        await load();
+      }catch(e){$("msg").textContent = "Erreur : " + (e.message || "enregistrement impossible");}
+      finally{$("save").disabled=false;$("clear").disabled=false;}
+    }
+    $("save").addEventListener("click",function(){save($("url").value.trim());});
+    $("clear").addEventListener("click",function(){save("");});
+  }
+  sb.channel("elo-live-config")
+    .on("postgres_changes",{event:"*",schema:"public",table:"config"},load)
+    .subscribe();
+  window.setInterval(load,10000);
+  load();
+})();
+</script>
+</body>
+</html>
