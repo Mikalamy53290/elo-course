@@ -1177,7 +1177,7 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   else if(S.view==="upcoming")$("#v-upcoming").innerHTML=upcomingHTML();
   var styleRunnerId=S.publicProfile||(S.view==="me"?S.me:null);
   if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"))loadPublicRunnerStyle(styleRunnerId);
-  ["accueil","rank","races","me","help","chrono","organizer","upcoming","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
+  ["accueil","rank","races","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
   var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner&&!S.admin);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent="Connexion administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
   document.querySelectorAll(".nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===S.view?"true":"false")});
   var activeProfile=S.publicProfile||(S.view==="me"?S.me:null);if(activeProfile)loadSocial(activeProfile);if(S.admin&&S.view==="races"){var pendingBox=document.getElementById("pendingaccounts");if(pendingBox&&pendingAccountsLoaded&&pendingAccountsHtml)pendingBox.innerHTML=pendingAccountsHtml;else if(!pendingAccountsLoaded)loadPendingAccounts();}
@@ -1924,7 +1924,7 @@ document.addEventListener("click",function(e){
   if(!navButton)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   var destination=navButton.dataset.v;
-  if(["accueil","rank","races","me","help","chrono","organizer","upcoming","ghost"].indexOf(destination)<0)return;
+  if(["accueil","rank","races","me","help","chrono","organizer","upcoming","live","ghost"].indexOf(destination)<0)return;
   S.testPreview=null;S.publicProfile=null;
   // Basculer immédiatement la vue : le menu ne doit jamais laisser
   // l'utilisateur prisonnier du classement si un rendu secondaire échoue.
