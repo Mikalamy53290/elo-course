@@ -35,7 +35,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
 @media(max-width:520px){body{padding:11px}.hero{padding:18px}.card{padding:13px}#liveFrame{height:540px}.admin-actions{grid-template-columns:1fr}}
 
 #runnerArea .field{margin:8px 0}#runnerArea .runner-list{display:grid;gap:10px}#runnerArea .runner-item{padding:14px;border:1px solid #35516a;border-radius:12px;background:#102233}#runnerArea .runner-item h3{margin:0 0 6px;font-size:18px}#runnerArea .runner-item .meta{font-size:13px;color:#aab8c7}#runnerArea .runner-item .btn{font-size:15px;padding:11px 14px}#runnerArea .social-actions{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}#runnerArea .social-btn{border:1px solid #456176;border-radius:9px;padding:9px 13px;background:#1b3448;color:#fff;font:700 14px system-ui}#runnerArea .social-btn.liked{background:#54283b;border-color:#b65a79}#runnerArea .social-count{font-size:13px;color:#c3d1dd}#runnerArea .comments{margin-top:12px;padding-top:10px;border-top:1px solid #35516a}#runnerArea .comment{padding:9px 0;border-bottom:1px solid #294155}#runnerArea .comment strong{font-size:13px;color:#dce8f1}#runnerArea .comment p{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0}#runnerArea .comment small{font-size:11px;color:#8fa4b6}#runnerArea .comment-form textarea{display:block;width:100%;min-height:64px;margin:8px 0;padding:10px;border:1px solid #456176;border-radius:9px;background:#102233;color:#fff;font:inherit;resize:vertical}#runnerArea .social-hint{font-size:12px;color:#aab8c7;margin-top:8px}#runnerArea .progress-wrap{margin:12px 0 5px}#runnerArea .progress-head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#dce8f1;margin-bottom:6px}#runnerArea .progress-track{height:13px;border-radius:99px;background:#263f52;overflow:hidden;border:1px solid #456176}#runnerArea .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#35d878,#a7f1c1);border-radius:99px;transition:width .35s ease}#runnerArea .progress-caption{font-size:11px;color:#aab8c7;margin-top:5px}#runnerArea .secondary{background:#344b5e;color:#fff}#runnerArea .status{min-height:22px;font-size:13px;color:#b8d7c6}
-</style>
+#garminOverlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);align-items:center;justify-content:center;padding:10px}#garminOverlay.open{display:flex}#garminPanel{width:min(760px,95vw);height:min(620px,78vh);min-height:320px;display:flex;flex-direction:column;background:#102233;border:1px solid #456176;border-radius:14px;overflow:hidden}#garminPanelHead{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;background:#172b3d}#garminClose{border:0;border-radius:8px;padding:8px 12px;background:#344b5e;color:white;font-size:18px}#garminModalFrame{flex:1;width:100%;min-height:0;border:0}#garminFallback{padding:9px;text-align:center;background:#172b3d}#garminFallback a{color:#8ce9b1;font-size:13px;font-weight:700}@media(max-width:520px){#garminPanel{width:97vw;height:66vh;min-height:300px}}</style>
 </head>
 <body>
 <main>
@@ -50,7 +50,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     <h2>Le suivi du coureur</h2>
     <div id="wait" role="status" aria-live="polite">Les suivis publiés par les coureurs apparaîtront ici. Reviens pour découvrir leurs activités !</div>
     <div id="live">
-      <a id="liveBtn" class="btn" target="_blank" rel="noopener">📍 Ouvrir le suivi en direct sur Garmin</a>
+      <a id="liveBtn" class="btn" href="#">📍 Suivre ici sur ELO COURSE</a>
       <iframe id="liveFrame" title="Carte Garmin LiveTrack" loading="lazy" referrerpolicy="no-referrer"></iframe>
       <p class="note">Garmin fournit la position et les données de l'activité (distance, temps, allure et éventuellement fréquence cardiaque selon les réglages). Si la carte ne s'affiche pas dans cette page, utilise le bouton vert ci-dessus.</p>
     </div>
@@ -117,7 +117,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     </div>
     <div id="msg" role="status" aria-live="polite"></div>
   </section>
-  <footer>ELO COURSE · Suivi public des entraînements et des courses</footer>
+  <div id="garminOverlay" aria-hidden="true"><section id="garminPanel" role="dialog" aria-modal="true" aria-label="Suivi Garmin LiveTrack"><div id="garminPanelHead"><strong>📍 Suivi GPS Garmin LiveTrack</strong><button id="garminClose" type="button" aria-label="Fermer">✕</button></div><iframe id="garminModalFrame" title="Garmin LiveTrack"></iframe><div id="garminFallback"><a id="garminExternalLink" href="#" target="_blank" rel="noopener">Si Garmin bloque l’affichage intégré, ouvrir le suivi Garmin</a></div></section></div><footer>ELO COURSE · Suivi public des entraînements et des courses</footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -129,6 +129,15 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
   var $ = function(id){return document.getElementById(id);};
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   var current = null;
+  var garminOverlay=$("garminOverlay"),garminModalFrame=$("garminModalFrame"),garminExternalLink=$("garminExternalLink");
+  function openGarminOverlay(url){if(!url)return;garminModalFrame.src=url;garminExternalLink.href=url;garminOverlay.classList.add("open");garminOverlay.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
+  function closeGarminOverlay(){garminOverlay.classList.remove("open");garminOverlay.setAttribute("aria-hidden","true");garminModalFrame.removeAttribute("src");document.body.style.overflow="";}
+  $("garminClose").addEventListener("click",closeGarminOverlay);
+  garminOverlay.addEventListener("click",function(e){if(e.target===garminOverlay)closeGarminOverlay();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeGarminOverlay();});
+  $("liveBtn").addEventListener("click",function(e){e.preventDefault();if(current)openGarminOverlay(current);});
+  $("runnerLiveList").addEventListener("click",function(e){var b=e.target.closest("[data-open-garmin]");if(b)openGarminOverlay(b.getAttribute("data-open-garmin"));});
+
   var admin = new URLSearchParams(location.search).has("admin");
   if(admin){
     $("admin").style.display = "block";
@@ -153,7 +162,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
       var currentHost = new URL(current).hostname.toLowerCase();
       var isLiveTrack = currentHost === "livetrack.garmin.com" || currentHost === "gar.mn";
       $("liveBtn").href = current;
-      $("liveBtn").textContent = isLiveTrack ? "📍 Ouvrir le suivi GPS Garmin LiveTrack" : "👤 Ouvrir le profil Garmin Connect";
+      $("liveBtn").textContent = isLiveTrack ? "📍 Suivre ici sur ELO COURSE" : "👤 Ouvrir le profil Garmin Connect";
       $("liveFrame").style.display = isLiveTrack ? "block" : "none";
       if(isLiveTrack) $("liveFrame").src = current;
       else $("liveFrame").removeAttribute("src");
@@ -217,7 +226,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
         var commentForm=runnerSession&&runnerAccount
           ? '<form class="comment-form" data-comment-form="'+safeText(x.id)+'"><textarea maxlength="500" required placeholder="Écris un commentaire (500 caractères maximum)…"></textarea><button class="social-btn" type="submit">Publier le commentaire</button></form>'
           : '<p class="social-hint">Connecte-toi avec ton compte coureur ELO COURSE validé pour aimer et commenter.</p>';
-        return '<article class="runner-item" data-track-card="'+safeText(x.id)+'"><h3>'+safeText(x.title)+'</h3><div class="meta">'+safeText(name)+' · '+safeText(activityLabel(x.activity_kind,x.activity_type))+'</div><div class="progress-wrap"><div class="progress-head"><span>Progression du défi</span><strong>'+pct+'%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="progress-caption">'+distance.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km / '+goal.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km déclarés</div></div><a class="btn" style="margin-top:10px" href="'+safeText(x.live_url)+'" target="_blank" rel="noopener">'+garminButtonLabel+'</a><div class="social-actions"><button type="button" class="social-btn '+(likeState.liked_by_me?'liked':'')+'" data-like-track="'+safeText(x.id)+'">'+(likeState.liked_by_me?'❤️ J’aime':'🤍 J’aime')+'</button><span class="social-count">'+Number(likeState.like_count||0)+' J’aime</span></div><div class="comments"><strong>Commentaires</strong><div class="comment-list">'+(comments||'<p class="social-hint">Aucun commentaire pour le moment.</p>')+'</div>'+commentForm+'</div></article>';
+        return '<article class="runner-item" data-track-card="'+safeText(x.id)+'"><h3>'+safeText(x.title)+'</h3><div class="meta">'+safeText(name)+' · '+safeText(activityLabel(x.activity_kind,x.activity_type))+'</div><div class="progress-wrap"><div class="progress-head"><span>Progression du défi</span><strong>'+pct+'%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="progress-caption">'+distance.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km / '+goal.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km déclarés</div></div><button class="btn" style="margin-top:10px;border:0;cursor:pointer" type="button" data-open-garmin="'+safeText(x.live_url)+'">📍 Suivre ici sur ELO COURSE</button><div class="social-actions"><button type="button" class="social-btn '+(likeState.liked_by_me?'liked':'')+'" data-like-track="'+safeText(x.id)+'">'+(likeState.liked_by_me?'❤️ J’aime':'🤍 J’aime')+'</button><span class="social-count">'+Number(likeState.like_count||0)+' J’aime</span></div><div class="comments"><strong>Commentaires</strong><div class="comment-list">'+(comments||'<p class="social-hint">Aucun commentaire pour le moment.</p>')+'</div>'+commentForm+'</div></article>';
       }));
       box.innerHTML=cards.join("");
       box.querySelectorAll("[data-like-track]").forEach(function(btn){
