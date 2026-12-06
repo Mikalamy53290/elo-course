@@ -88,7 +88,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
       <input id="runnerGoal" type="number" min="0.1" max="10000" step="0.1" value="100" inputmode="decimal">
       <p class="note">La progression est déclarée par le coureur pour le moment : Garmin LiveTrack ne transmet pas automatiquement ces chiffres à cette page.</p>
       <label for="runnerUrl">Lien Garmin Connect ou LiveTrack</label>
-      <input id="runnerUrl" type="url" inputmode="url" placeholder="https://connect.garmin.com/modern/profile/… ou https://livetrack.garmin.com/…">
+      <input id="runnerUrl" type="url" inputmode="url" placeholder="https://connect.garmin.com/modern/profile/… ou https://livetrack.garmin.com/… ou https://gar.mn/…">
       <div class="admin-actions">
         <button id="runnerSave" type="button">Publier mon suivi</button>
         <button id="runnerStop" class="secondary" type="button">Retirer mon suivi</button>
@@ -110,7 +110,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     <label for="titleInput">Titre du suivi</label>
     <input id="titleInput" type="text" maxlength="100" placeholder="Titre choisi librement par le coureur">
     <label for="url">Lien Garmin Connect ou LiveTrack</label>
-    <input id="url" type="url" inputmode="url" placeholder="https://connect.garmin.com/modern/profile/… ou https://livetrack.garmin.com/…">
+    <input id="url" type="url" inputmode="url" placeholder="https://connect.garmin.com/modern/profile/… ou https://livetrack.garmin.com/… ou https://gar.mn/…">
     <div class="admin-actions">
       <button id="save" type="button">Enregistrer le lien</button>
       <button id="clear" type="button">Retirer le suivi</button>
@@ -139,7 +139,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
       var u = new URL(value);
       var host = u.hostname.toLowerCase();
       return u.protocol === "https:" && (
-        (host === "livetrack.garmin.com" && u.pathname.length > 1) ||
+        ((host === "livetrack.garmin.com" || host === "gar.mn") && u.pathname.length > 1) ||
         (host === "connect.garmin.com" && u.pathname.startsWith("/modern/profile/"))
       );
     }catch(e){return false;}
@@ -150,7 +150,8 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
     $("wait").style.display = current ? "none" : "block";
     $("live").style.display = current ? "block" : "none";
     if(current){
-      var isLiveTrack = new URL(current).hostname.toLowerCase() === "livetrack.garmin.com";
+      var currentHost = new URL(current).hostname.toLowerCase();
+      var isLiveTrack = currentHost === "livetrack.garmin.com" || currentHost === "gar.mn";
       $("liveBtn").href = current;
       $("liveBtn").textContent = isLiveTrack ? "📍 Ouvrir le suivi GPS Garmin LiveTrack" : "👤 Ouvrir le profil Garmin Connect";
       $("liveFrame").style.display = isLiveTrack ? "block" : "none";
@@ -202,7 +203,8 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
         var distance=Math.max(0,Number(x.distance_km)||0),goal=Math.max(.1,Number(x.goal_km)||100),pct=Math.min(100,Math.round(distance/goal*100));
         var state=await sb.rpc("runner_live_track_like_state",{p_track_id:x.id});
         var likeState=state.data||{like_count:0,liked_by_me:false};
-        var isLiveTrackLink = new URL(x.live_url).hostname.toLowerCase() === "livetrack.garmin.com";
+        var trackHost = new URL(x.live_url).hostname.toLowerCase();
+        var isLiveTrackLink = trackHost === "livetrack.garmin.com" || trackHost === "gar.mn";
         var garminButtonLabel = isLiveTrackLink ? "📍 Ouvrir le suivi GPS LiveTrack" : "👤 Ouvrir le profil Garmin Connect";
         var commentsResult=await sb.from("runner_live_track_comments").select("id,author_runner_id,body,created_at").eq("track_id",x.id).eq("hidden",false).order("created_at",{ascending:true}).limit(30);
         if(commentsResult.error)throw commentsResult.error;
