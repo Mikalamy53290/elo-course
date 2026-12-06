@@ -72,7 +72,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
 
   <section class="card">
     <h2>Le suivi du coureur</h2>
-    <div id="wait" role="status" aria-live="polite">Le suivi démarrera avec le départ de la course. Reviens ici pour suivre la progression !</div>
+    <div id="wait" role="status" aria-live="polite">Les suivis publiés par les coureurs apparaîtront ici. Reviens pour découvrir leurs activités !</div>
     <div id="live">
       <a id="liveBtn" class="btn" target="_blank" rel="noopener">📍 Ouvrir le suivi en direct sur Garmin</a>
       <iframe id="liveFrame" title="Carte Garmin LiveTrack" loading="lazy" referrerpolicy="no-referrer"></iframe>
@@ -226,6 +226,8 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
         var distance=Math.max(0,Number(x.distance_km)||0),goal=Math.max(.1,Number(x.goal_km)||100),pct=Math.min(100,Math.round(distance/goal*100));
         var state=await sb.rpc("runner_live_track_like_state",{p_track_id:x.id});
         var likeState=state.data||{like_count:0,liked_by_me:false};
+        var isLiveTrackLink = new URL(x.live_url).hostname.toLowerCase() === "livetrack.garmin.com";
+        var garminButtonLabel = isLiveTrackLink ? "📍 Ouvrir le suivi GPS LiveTrack" : "👤 Ouvrir le profil Garmin Connect";
         var commentsResult=await sb.from("runner_live_track_comments").select("id,author_runner_id,body,created_at").eq("track_id",x.id).eq("hidden",false).order("created_at",{ascending:true}).limit(30);
         if(commentsResult.error)throw commentsResult.error;
         var comments=(commentsResult.data||[]).map(function(cm){
@@ -237,7 +239,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
         var commentForm=runnerSession&&runnerAccount
           ? '<form class="comment-form" data-comment-form="'+safeText(x.id)+'"><textarea maxlength="500" required placeholder="Écris un commentaire (500 caractères maximum)…"></textarea><button class="social-btn" type="submit">Publier le commentaire</button></form>'
           : '<p class="social-hint">Connecte-toi avec ton compte coureur ELO COURSE validé pour aimer et commenter.</p>';
-        return '<article class="runner-item" data-track-card="'+safeText(x.id)+'"><h3>'+safeText(x.title)+'</h3><div class="meta">'+safeText(name)+' · '+safeText(activityLabel(x.activity_kind,x.activity_type))+'</div><div class="progress-wrap"><div class="progress-head"><span>Progression du défi</span><strong>'+pct+'%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="progress-caption">'+distance.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km / '+goal.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km déclarés</div></div><a class="btn" style="margin-top:10px" href="'+safeText(x.live_url)+'" target="_blank" rel="noopener">📍 Ouvrir le suivi Garmin</a><div class="social-actions"><button type="button" class="social-btn '+(likeState.liked_by_me?'liked':'')+'" data-like-track="'+safeText(x.id)+'">'+(likeState.liked_by_me?'❤️ J’aime':'🤍 J’aime')+'</button><span class="social-count">'+Number(likeState.like_count||0)+' J’aime</span></div><div class="comments"><strong>Commentaires</strong><div class="comment-list">'+(comments||'<p class="social-hint">Aucun commentaire pour le moment.</p>')+'</div>'+commentForm+'</div></article>';
+        return '<article class="runner-item" data-track-card="'+safeText(x.id)+'"><h3>'+safeText(x.title)+'</h3><div class="meta">'+safeText(name)+' · '+safeText(activityLabel(x.activity_kind,x.activity_type))+'</div><div class="progress-wrap"><div class="progress-head"><span>Progression du défi</span><strong>'+pct+'%</strong></div><div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="progress-caption">'+distance.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km / '+goal.toLocaleString("fr-FR",{maximumFractionDigits:2})+' km déclarés</div></div><a class="btn" style="margin-top:10px" href="'+safeText(x.live_url)+'" target="_blank" rel="noopener">'+garminButtonLabel+'</a><div class="social-actions"><button type="button" class="social-btn '+(likeState.liked_by_me?'liked':'')+'" data-like-track="'+safeText(x.id)+'">'+(likeState.liked_by_me?'❤️ J’aime':'🤍 J’aime')+'</button><span class="social-count">'+Number(likeState.like_count||0)+' J’aime</span></div><div class="comments"><strong>Commentaires</strong><div class="comment-list">'+(comments||'<p class="social-hint">Aucun commentaire pour le moment.</p>')+'</div>'+commentForm+'</div></article>';
       }));
       box.innerHTML=cards.join("");
       box.querySelectorAll("[data-like-track]").forEach(function(btn){
