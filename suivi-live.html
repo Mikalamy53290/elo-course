@@ -227,7 +227,7 @@ footer{padding:18px 4px 6px;text-align:center;color:#8398aa;font-size:12px}
           try{
             var result=await sb.rpc("runner_live_track_toggle_like",{p_track_id:btn.getAttribute("data-like-track")});
             if(result.error)throw result.error;
-            if(result.data&&result.data.awarded)setRunnerMessage("❤️ J’aime reçu : +1 ELOCOIN ajouté au portefeuille du coureur !");
+            setRunnerMessage("Merci pour ton J’aime !");
             await loadPublicRunnerTracks();
           }catch(e){setRunnerMessage("Pour aimer un suivi, connecte-toi avec un compte coureur validé. "+(e.message||""));}
           finally{btn.disabled=false;}
