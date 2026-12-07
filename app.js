@@ -86,18 +86,20 @@ function save(dataChanged){
         }
         if(!siteDataRevision)throw new Error("Version de référence absente. Recharge le site avant toute nouvelle sauvegarde.");
         var payload=Object.assign({},siteDataExtra,{runners:S.runners,races:S.races,chronos:S.chronos||[],likes:S.likes||{},liked:S.liked||{},trash:S.trash||[]});
-        var nextRevision=new Date().toISOString();
-        var res=await sb.from("site_data").update({data:payload,updated_at:nextRevision}).eq("id",1).eq("updated_at",siteDataRevision).select("updated_at").maybeSingle();
+        var res=await sb.rpc("admin_save_site_data",{p_data:payload,p_expected_updated_at:siteDataRevision});
         if(res.error)throw res.error;
-        if(!res.data){
-          msg.sync="Conflit de sauvegarde : une autre version des données existe sur le serveur. Tes modifications n'ont pas écrasé cette version. Recharge le site avant de recommencer.";
-          console.error("Conflit de version site_data");
-          render();
-          return;
-        }
-        siteDataRevision=res.data.updated_at;
+        if(!res.data)throw new Error("Supabase n'a pas confirmé la sauvegarde.");
+        siteDataRevision=res.data;
         msg.sync="Sauvegarde confirmée : les modifications sont bien enregistrées sur le serveur.";
         render();
+        // Les récompenses ELOCOINS sont traitées après la sauvegarde, sans bloquer l'enregistrement des courses.
+        sb.functions.invoke("process-race-elocoins",{body:{}})
+          .then(function(rewardResult){
+            if(rewardResult.error)console.warn("Traitement ELOCOINS différé :",rewardResult.error);
+            else if(!rewardResult.data||!rewardResult.data.ok)console.warn("Traitement ELOCOINS incomplet :",rewardResult.data);
+            else console.info("Traitement ELOCOINS terminé :",rewardResult.data.processed,"compte(s).");
+          })
+          .catch(function(rewardError){console.warn("Traitement ELOCOINS différé :",rewardError);});
       }catch(err){
         console.error("Erreur sauvegarde Supabase",err);
         msg.sync="Échec de sauvegarde Supabase : "+(err&&err.message?err.message:"erreur inconnue")+". Les modifications ne sont pas confirmées sur le serveur.";
