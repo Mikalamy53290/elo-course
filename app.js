@@ -2366,13 +2366,14 @@ document.addEventListener("click",function(e){
     else{b.dataset.arm=1;b.textContent="Confirmer : tout effacer ?"}
   }
 });
-sb.auth.onAuthStateChange(function(){setTimeout(async function(){await refreshRunnerAuth();render();},0);});
+sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();render();},0);});
 // Lecture des données publiques et synchronisation des modifications réservée au compte administrateur.
 (async function(){
   try{
     var auth=await sb.auth.getSession();
     await refreshRunnerAuth();
-    S.admin=false;
+    // Restaurer le mode administrateur uniquement si la session Supabase appartient au compte autorisé.
+    S.admin=!!(auth.data.session&&auth.data.session.user&&auth.data.session.user.id===ADMIN_AUTH_USER_ID);
     var q=await sb.from("site_data").select("data,updated_at").eq("id",1).maybeSingle();
     if(q.error)throw q.error;
     if(q.data&&q.data.data){var d=q.data.data;if(!q.data.updated_at)throw new Error("Version de sauvegarde absente dans site_data. Aucune sauvegarde automatique ne sera autorisée.");siteDataRevision=q.data.updated_at;if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides. Aucune donnée locale ou distante ne sera remplacée.");siteDataExtra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)siteDataExtra[k]=d[k];});S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];}else{throw new Error("Aucune ligne de données trouvée dans site_data (id=1). Aucune sauvegarde automatique effectuée.");}
