@@ -12,6 +12,7 @@ const validName = (v) => {
   return !/(^|\s)(xxx+|anonyme|anonymous|inconnu|inconnue|masked)(\s|$)/.test(x);
 };
 const profilePath = r => "/coureur/" + slug(r.name) + "--" + encodeURIComponent(String(r.id));
+const runnerResultNewsPath = (runner,race) => "/actualites/coureur/" + slug(runner.name) + "--" + encodeURIComponent(String(runner.id)) + "/" + slug(race.name) + "--" + encodeURIComponent(String(race.id));
 const racePath = r => "/course/" + slug(r.name) + "--" + encodeURIComponent(String(r.id));
 const upcomingPath = c => "/agenda/" + slug(c.race_name) + "--" + encodeURIComponent(String(c.id));
 const fmtTime = value => {
@@ -191,6 +192,41 @@ function getNewsWeeks(data) {
     })
     .sort((a,b) => b.start.localeCompare(a.start));
 }
+
+function getRunnerResultNews(data, consentedIds) {
+  const runners = new Map(consentedRunners(data, consentedIds).map(r => [String(r.id), r]));
+  const entries = [];
+  for (const race of (data.races || [])) {
+    if (!race || race.id == null) continue;
+    for (const result of (race.results || [])) {
+      if (!result || result.pending || result.id == null) continue;
+      const runner = runners.get(String(result.id));
+      if (runner) entries.push({runner,race,result,path:runnerResultNewsPath(runner,race)});
+    }
+  }
+  entries.sort((a,b) => String(b.race.date || "").localeCompare(String(a.race.date || "")));
+  return entries.slice(0,1000);
+}
+function runnerResultNewsArticle(entry) {
+  const {runner,race,result,path} = entry;
+  const place = result.rk ? Number(result.rk) + "e" : "place non renseignée";
+  const time = fmtTime(result.time) || "chrono non renseigné";
+  const title = runner.name + " : " + place + " à " + (race.name || "la course");
+  const description = runner.name + " termine " + place + " à " + (race.name || "la course") + (fmtTime(result.time) ? " en " + time : "") + ". Résultat publié sur ELO COURSE.";
+  const shareText = title + " · " + dateFR(race.date) + " · " + time + " · " + SITE + path;
+  const shareUrl = "https://wa.me/?text=" + encodeURIComponent(shareText);
+  const placeName = race.location || race.department || race.departement || "Sarthe, Mayenne et Maine-et-Loire";
+  const club = runner.club ? "<p><strong>Club :</strong> " + esc(runner.club) + "</p>" : "";
+  const category = runner.cat ? "<p><strong>Catégorie :</strong> " + esc(runner.cat) + "</p>" : "";
+  const body = "<h1>" + esc(title) + "</h1><p class=\"muted\">Actualité coureur · " + esc(dateFR(race.date)) + " · " + esc(placeName) + "</p>" +
+    "<section class=\"panel\"><p><strong>" + esc(runner.name) + "</strong> a participé à <strong>" + esc(race.name || "cette course") + "</strong>.</p>" +
+    "<div class=\"stats\"><div class=\"stat\"><strong>" + esc(place) + "</strong>Classement</div><div class=\"stat\"><strong>" + esc(time) + "</strong>Chrono</div><div class=\"stat\"><strong>" + esc(race.dist || "Distance non précisée") + "</strong>Distance</div></div>" + club + category + "</section>" +
+    "<p>Cette performance est issue des résultats intégrés à ELO COURSE. Retrouvez les autres résultats de " + esc(runner.name) + " sur son <a href=\"" + esc(SITE + profilePath(runner)) + "\">profil coureur</a>.</p>" +
+    "<p><a class=\"cta\" href=\"" + esc(shareUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">Partager cette actualité sur WhatsApp</a></p>" +
+    "<p><a href=\"" + esc(SITE + racePath(race)) + "\">Voir le classement complet de la course</a> · <a href=\"/actualites\">Toutes les actualités</a></p>";
+  return {title,description,body};
+}
+
 function newsWeekPath(group) {
   return "/actualites/semaine-" + group.start;
 }
@@ -236,6 +272,7 @@ async function sitemap(data, consentedIds, sections) {
     (r.date && String(r.date).slice(0,10) >= today)
   ));
   const newsWeeks = getNewsWeeks(data);
+  const runnerNews = getRunnerResultNews(data, consentedIds);
   const fixed = ["/","/actualites","/courses-a-venir","/boutique","/training","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/cgu.html","/confidentialite.html","/mentions-legales.html"];
   const urls = [];
   const included = new Set();
@@ -246,6 +283,7 @@ async function sitemap(data, consentedIds, sections) {
   };
   for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
   for (const group of newsWeeks) addPath(newsWeekPath(group));
+  for (const item of runnerNews) addPath(item.path);
   for (const item of EDITORIAL_NEWS) addPath(editorialNewsPath(item));
   for (const c of upcoming) addPath(upcomingPath(c));
   for (const r of runners) addPath(profilePath(r));
@@ -336,6 +374,22 @@ async function routeSEO(request, env) {
   }
 
 
+  if (path.startsWith("/actualites/coureur/")) {
+    try {
+      const parts = path.split("/").filter(Boolean);
+      if (parts.length !== 4) return new Response("Actualité introuvable.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+      const runnerId = parseId(parts[2], "");
+      const raceId = parseId(parts[3], "");
+      const data = await getData(env);
+      const consentedIds = await getConsentIds();
+      const entry = getRunnerResultNews(data, consentedIds).find(item => String(item.runner.id) === runnerId && String(item.race.id) === raceId);
+      if (!entry) return new Response("Cette actualité n’est pas publiée. Le coureur doit avoir autorisé l’affichage public de son nom et de ses résultats.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex","cache-control":"no-store"}});
+      const article = runnerResultNewsArticle(entry);
+      return new Response(layout({title:article.title+" | ELO COURSE",description:article.description,canonical:SITE+entry.path,body:article.body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+    } catch(e) {
+      return new Response("Actualité momentanément indisponible.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","retry-after":"60"}});
+    }
+  }
   const editorialItem = EDITORIAL_NEWS.find(item => path === editorialNewsPath(item));
   if (editorialItem) {
     return new Response(layout({
@@ -349,17 +403,28 @@ async function routeSEO(request, env) {
     try {
       const data = await getData(env);
       const weeks = getNewsWeeks(data);
+      const consentedIds = await getConsentIds();
+      const runnerNews = getRunnerResultNews(data, consentedIds);
       const editorialItems = EDITORIAL_NEWS.map(item => "<li><a href=\"" + esc(SITE + editorialNewsPath(item)) + "\"><strong>" + esc(item.title) + "</strong></a> · " + esc(item.department) + " · " + esc(dateFR(item.date)) + "<p>" + esc(item.description) + "</p></li>").join("");
       const items = weeks.slice(0,12).map(group =>
         "<li><a href=\"" + esc(SITE + newsWeekPath(group)) + "\"><strong>Bilan des courses du " +
         esc(newsWeekRange(group)) + "</strong></a> · " + group.races.length +
         " épreuve" + (group.races.length > 1 ? "s" : "") + " · " + group.totalResults.toLocaleString("fr-FR") + " résultat" + (group.totalResults > 1 ? "s" : "") + "</li>"
       ).join("");
+      const runnerItems = runnerNews.slice(0,40).map(entry => {
+        const place = entry.result.rk ? Number(entry.result.rk) + "e" : "classement";
+        const time = fmtTime(entry.result.time);
+        return "<li><a href=\"" + esc(SITE + entry.path) + "\"><strong>" + esc(entry.runner.name) + "</strong></a> · " +
+          esc(entry.race.name || "Course") + " · " + esc(dateFR(entry.race.date)) + " · " + esc(place) +
+          (time ? " · " + esc(time) : "") + "</li>";
+      }).join("");
       const body = "<h1>Actualités des courses en Sarthe, Mayenne et Maine-et-Loire</h1>" +
         "<p>Les actualités ELO COURSE sont alimentées automatiquement à partir des résultats validés ajoutés au classement. " +
         "Chaque bilan regroupe les épreuves enregistrées pendant une même semaine et renvoie vers leurs résultats détaillés.</p>" +
         "<section class=\"panel\"><h2>Actualités locales</h2>" +
         (editorialItems ? "<ol class=\"list\">" + editorialItems + "</ol>" : "") +
+        "</section><section class=\"panel\"><h2>Actualités des coureurs</h2>" +
+        (runnerItems ? "<ol class=\"list\">" + runnerItems + "</ol>" : "<p>Les actualités des coureurs apparaîtront lorsque des participants auront autorisé la publication de leur nom et de leurs résultats.</p>") +
         "</section><section class=\"panel\"><h2>Derniers bilans de résultats</h2>" +
         (items ? "<ol class=\"list\">" + items + "</ol>" :
         "<p>Les prochains bilans apparaîtront dès l’intégration de nouveaux résultats validés.</p>") +
@@ -491,7 +556,7 @@ async function routeSEO(request, env) {
   const publicResultRows=results.map(x=>{const r=byId.get(String(x.id));if(!r)return "";return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+'<a href="'+esc(SITE+profilePath(r))+'">'+esc(r.name)+'</a>'+(fmtTime(x.time)?' · '+esc(fmtTime(x.time)):'')+'</li>';}).filter(Boolean);
   const resultList=results.slice(0,100).map(x=>{
     const r=byId.get(String(x.id));
-    return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+(r?'<a href="'+esc(SITE+profilePath(r))+'">'+esc(r.name)+'</a>':'<span>Participant non publié</span>')+(fmtTime(x.time)?' · '+esc(fmtTime(x.time)):'')+'</li>';
+    return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+(r?'<a href="'+esc(SITE+runnerResultNewsPath(r,race))+'">'+esc(r.name)+'</a>':'<span>Participant non publié</span>')+(fmtTime(x.time)?' · '+esc(fmtTime(x.time)):'')+'</li>';
   }).join("");
   const anonymizedCount=Math.max(0,results.length-publicResultRows.length);
   const body=isUpcoming
