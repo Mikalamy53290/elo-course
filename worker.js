@@ -29,7 +29,7 @@ function layout({title,description,canonical,body,robots="index,follow"}) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}">
 <link rel="canonical" href="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="ELO COURSE"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
-<style>body{margin:0;background:#0b1724;color:#f1f5f9;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:auto;padding:28px 18px 60px}a{color:#7dd3fc}header{border-bottom:1px solid #294155;padding:16px 18px}header a{font-weight:800;text-decoration:none;color:#fff}h1{line-height:1.2;font-size:clamp(1.8rem,5vw,2.8rem)}.muted{color:#b8c7d6}.panel{background:#172b3d;border:1px solid #294155;border-radius:14px;padding:16px;margin:16px 0}.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:#1b3348;border-radius:10px;padding:12px 16px}.stat strong{display:block;font-size:1.3rem}.list{padding-left:20px}.list li{margin:8px 0}.cta{display:inline-block;background:#ef8618;color:#111827;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:9px;margin:8px 8px 8px 0}footer{border-top:1px solid #294155;margin-top:30px;padding-top:18px;font-size:.9rem;color:#b8c7d6}</style></head><body><header><a href="/">ELO COURSE</a> <span class="muted">· Sarthe · Mayenne · Maine-et-Loire</span></header><main>${body}<footer>Résultats issus des classements publics des courses. Pour demander la correction ou le retrait d’une fiche, consultez notre <a href="/confidentialite.html">page de confidentialité</a>.<br><a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions d’utilisation</a> · <a href="/mentions-legales.html">Mentions légales</a></footer></main></body></html>`;
+<style>body{margin:0;background:#0b1724;color:#f1f5f9;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:auto;padding:28px 18px 60px}a{color:#7dd3fc}header{border-bottom:1px solid #294155;padding:16px 18px}header a{font-weight:800;text-decoration:none;color:#fff}h1{line-height:1.2;font-size:clamp(1.8rem,5vw,2.8rem)}.muted{color:#b8c7d6}.panel{background:#172b3d;border:1px solid #294155;border-radius:14px;padding:16px;margin:16px 0}.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:#1b3348;border-radius:10px;padding:12px 16px}.stat strong{display:block;font-size:1.3rem}.list{padding-left:20px}.list li{margin:8px 0}.cta{display:inline-block;background:#ef8618;color:#111827;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:9px;margin:8px 8px 8px 0}footer{border-top:1px solid #294155;margin-top:30px;padding-top:18px;font-size:.9rem;color:#b8c7d6}</style></head><body><header><a href="/">ELO COURSE</a> <span class="muted">· Sarthe · Mayenne · Maine-et-Loire</span></header><main>${body}<footer><a href="/actualites">Actualités ELO COURSE</a> · Résultats issus des classements publics des courses. Pour demander la correction ou le retrait d’une fiche, consultez notre <a href="/confidentialite.html">page de confidentialité</a>.<br><a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions d’utilisation</a> · <a href="/mentions-legales.html">Mentions légales</a></footer></main></body></html>`;
 }
 async function getData(env) {
   const url = SUPABASE_URL + "/rest/v1/site_data?select=data&id=eq.1";
@@ -101,6 +101,67 @@ async function getUpcomingCourses() {
   const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
   return Array.isArray(rows) ? rows.filter(row => allowedDepartments.has(String(row.department||"")) && ["route","nature"].includes(String(row.discipline||"").toLowerCase())) : [];
 }
+
+function getNewsWeeks(data) {
+  const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
+  const grouped = new Map();
+  for (const race of (data.races || [])) {
+    const raceDate = String(race?.date || "").slice(0,10);
+    if (!race || race.id == null || !/^\d{4}-\d{2}-\d{2}$/.test(raceDate) || raceDate > today) continue;
+    const results = (race.results || []).filter(item => item && !item.pending);
+    if (!results.length) continue;
+    const monday = new Date(raceDate + "T12:00:00Z");
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    const weekStart = monday.toISOString().slice(0,10);
+    if (!grouped.has(weekStart)) grouped.set(weekStart,{start:weekStart,races:[],totalResults:0});
+    const group = grouped.get(weekStart);
+    group.races.push({race,count:results.length});
+    group.totalResults += results.length;
+  }
+  return Array.from(grouped.values())
+    .filter(group => group.races.length >= 2 || group.totalResults >= 300)
+    .map(group => {
+      group.races.sort((a,b) => String(b.race.date || "").localeCompare(String(a.race.date || "")));
+      return group;
+    })
+    .sort((a,b) => b.start.localeCompare(a.start));
+}
+function newsWeekPath(group) {
+  return "/actualites/semaine-" + group.start;
+}
+function newsWeekRange(group) {
+  const end = new Date(group.start + "T12:00:00Z");
+  end.setUTCDate(end.getUTCDate() + 6);
+  return dateFR(group.start) + " au " + dateFR(end.toISOString().slice(0,10));
+}
+function newsWeekDescription(group) {
+  return "Bilan ELO COURSE de la semaine du " + newsWeekRange(group) + " : " +
+    group.races.length + " épreuve(s) et " + group.totalResults.toLocaleString("fr-FR") +
+    " résultat(s) enregistré(s) en Sarthe, Mayenne et Maine-et-Loire.";
+}
+function newsWeekArticle(group) {
+  const rows = group.races.map(({race,count}) => {
+    const place = race.department || race.location || "Pays de la Loire";
+    return "<li><a href=\"" + esc(SITE + racePath(race)) + "\"><strong>" +
+      esc(race.name || "Course à pied") + "</strong></a> · " +
+      esc(dateFR(race.date)) + " · " + esc(race.dist || "Distance non précisée") +
+      " · " + count.toLocaleString("fr-FR") + " résultats · " + esc(place) + "</li>";
+  }).join("");
+  const departments = Array.from(new Set(group.races.map(x => x.race.department).filter(Boolean)));
+  const departmentText = departments.length ? departments.join(", ") : "Pays de la Loire";
+  return "<h1>Bilan des courses du " + esc(newsWeekRange(group)) + "</h1>" +
+    "<p>Cette synthèse est générée automatiquement à partir des résultats validés intégrés dans ELO COURSE. " +
+    "Elle recense " + group.races.length + " épreuve(s) et " +
+    group.totalResults.toLocaleString("fr-FR") + " résultats publiés, sur le périmètre " +
+    esc(departmentText) + ".</p>" +
+    "<section class=\"panel\"><h2>Les épreuves de la semaine</h2><ol class=\"list\">" + rows +
+    "</ol></section>" +
+    "<p>Les résultats détaillés sont consultables sur chaque fiche de course. Les identités des coureurs ne sont affichées que lorsque leur publication est autorisée.</p>" +
+    "<p><a class=\"cta\" href=\"/rubrique/classement\">Consulter le classement ELO</a> " +
+    "<a class=\"cta\" href=\"/actualites\">Toutes les actualités</a> " +
+    "<a href=\"/courses-a-venir\">Voir les prochaines courses</a></p>";
+}
+
 async function sitemap(data, consentedIds, sections) {
   const runners = consentedRunners(data, consentedIds);
   const upcoming = await getUpcomingCourses();
@@ -109,7 +170,8 @@ async function sitemap(data, consentedIds, sections) {
     (r.results || []).some(x => !x.pending) ||
     (r.date && String(r.date).slice(0,10) >= today)
   ));
-  const fixed = ["/","/courses-a-venir","/boutique","/training","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/cgu.html","/confidentialite.html","/mentions-legales.html"];
+  const newsWeeks = getNewsWeeks(data);
+  const fixed = ["/","/actualites","/courses-a-venir","/boutique","/training","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/cgu.html","/confidentialite.html","/mentions-legales.html"];
   const urls = [];
   const included = new Set();
   const addPath = path => {
@@ -118,6 +180,7 @@ async function sitemap(data, consentedIds, sections) {
     urls.push(`<url><loc>${esc(SITE+path)}</loc></url>`);
   };
   for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
+  for (const group of newsWeeks) addPath(newsWeekPath(group));
   for (const c of upcoming) addPath(upcomingPath(c));
   for (const r of runners) addPath(profilePath(r));
   for (const r of races) addPath(racePath(r));
@@ -205,6 +268,61 @@ async function routeSEO(request, env) {
       return new Response(minimal,{status:200,headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300"}});
     }
   }
+
+  if (path === "/actualites" || path === "/actualites/") {
+    try {
+      const data = await getData(env);
+      const weeks = getNewsWeeks(data);
+      const items = weeks.slice(0,12).map(group =>
+        "<li><a href=\"" + esc(SITE + newsWeekPath(group)) + "\"><strong>Bilan des courses du " +
+        esc(newsWeekRange(group)) + "</strong></a> · " + group.races.length +
+        " épreuve(s) · " + group.totalResults.toLocaleString("fr-FR") + " résultats</li>"
+      ).join("");
+      const body = "<h1>Actualités des courses en Sarthe, Mayenne et Maine-et-Loire</h1>" +
+        "<p>Les actualités ELO COURSE sont alimentées automatiquement à partir des résultats validés ajoutés au classement. " +
+        "Chaque bilan regroupe les épreuves enregistrées pendant une même semaine et renvoie vers leurs résultats détaillés.</p>" +
+        "<section class=\"panel\"><h2>Derniers bilans de résultats</h2>" +
+        (items ? "<ol class=\"list\">" + items + "</ol>" :
+        "<p>Les prochains bilans apparaîtront dès l’intégration de nouveaux résultats validés.</p>") +
+        "</section><section class=\"panel\"><h2>Prochaines courses</h2>" +
+        "<p>Retrouvez les épreuves annoncées dans les trois départements et leurs informations pratiques.</p>" +
+        "<a class=\"cta\" href=\"/courses-a-venir\">Consulter les courses à venir</a></section>" +
+        "<p><a href=\"/rubrique/classement\">Classement ELO</a> · " +
+        "<a href=\"/rubrique/courses\">Tous les résultats</a></p>";
+      return new Response(layout({
+        title:"Actualités des courses en Sarthe, Mayenne et Maine-et-Loire | ELO COURSE",
+        description:"Bilans automatiques des résultats de courses sur route et courses nature en Sarthe, Mayenne et Maine-et-Loire, à partir des épreuves intégrées dans ELO COURSE.",
+        canonical:SITE+"/actualites",body
+      }),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+    } catch(e) {
+      return new Response(layout({
+        title:"Actualités ELO COURSE",
+        description:"Actualités et bilans des résultats de courses en Sarthe, Mayenne et Maine-et-Loire.",
+        canonical:SITE+"/actualites",
+        body:"<h1>Actualités ELO COURSE</h1><p>Les actualités sont momentanément indisponibles. Réessayez dans quelques instants.</p>"
+      }),{status:503,headers:{"content-type":"text/html; charset=utf-8","retry-after":"60"}});
+    }
+  }
+  if (path.startsWith("/actualites/semaine-")) {
+    try {
+      const weekStart = path.slice("/actualites/semaine-".length);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
+        return new Response("Actualité introuvable.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+      }
+      const data = await getData(env);
+      const group = getNewsWeeks(data).find(item => item.start === weekStart);
+      if (!group) return new Response("Cette actualité n’est plus disponible.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+      return new Response(layout({
+        title:"Bilan des courses du " + newsWeekRange(group) + " | ELO COURSE",
+        description:newsWeekDescription(group),
+        canonical:SITE+newsWeekPath(group),
+        body:newsWeekArticle(group)
+      }),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+    } catch(e) {
+      return new Response("Actualité momentanément indisponible.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","retry-after":"60"}});
+    }
+  }
+
   if (path === "/courses-a-venir") {
     try {
       const upcoming = await getUpcomingCourses();
