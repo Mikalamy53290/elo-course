@@ -152,6 +152,54 @@ const EDITORIAL_NEWS = [
       {label:"Reportage Angers Info – course des Pères Noël",url:"https://my-angers.info/12/06/a-angers-plus-de-400-peres-noel-ont-envahi-le-centre-ville-pour-une-course-solidaire-malgre-le-froid/203659/amp"},
       {label:"Actualité running – Ouest-France",url:"https://www.ouest-france.fr/sport/running/"}
     ]
+  },
+  {
+    slug:"maine-et-loire-cross-es-haut-anjou-segre-decembre-2026",
+    date:"2026-12-06",
+    department:"Maine-et-Loire",
+    title:"Cross de l’ES Haut Anjou : Segré au rendez-vous du cross départemental",
+    description:"Le Cross de l’ES Haut Anjou 2026 s’est déroulé le 6 décembre à Segré-en-Anjou Bleu, dans le cadre du calendrier départemental d’athlétisme.",
+    paragraphs:[
+      "Le dimanche 6 décembre 2026, Segré-en-Anjou Bleu accueillait le Cross de l’ES Haut Anjou 2026. Cette épreuve figurait au calendrier officiel des compétitions du Comité d’Athlétisme de Maine-et-Loire.",
+      "La journée s’inscrivait dans le temps fort du cross de début d’hiver pour les clubs et les licenciés du département. Les résultats détaillés doivent être consultés sur la fiche officielle de la compétition lorsqu’ils sont publiés.",
+      "ELO COURSE suit les compétitions du Maine-et-Loire, de la Mayenne et de la Sarthe afin de rendre plus visibles les courses locales et les performances enregistrées."
+    ],
+    sources:[
+      {label:"Fédération Française d’Athlétisme – résultats des compétitions du Maine-et-Loire",url:"https://www.athle.fr/base/resultats/1320"}
+    ]
+  },
+  {
+    slug:"sarthe-guecel-yard-course-solidaire-guecelard-novembre-2026",
+    date:"2026-11-28",
+    department:"Sarthe",
+    title:"À Guécélard, la première édition du Guécé’yard rassemble plus de 400 participants",
+    description:"La nouvelle course de 6,7 km organisée à Guécélard a attiré plus de 400 inscrits lors de sa première édition, le 28 novembre 2026.",
+    paragraphs:[
+      "La Sarthe a accueilli un nouveau rendez-vous de course à pied le samedi 28 novembre 2026 : le Guécé’yard, organisé à Guécélard sur une distance de 6,7 km.",
+      "Pour cette première édition, plus de 400 personnes étaient inscrites. Ce lancement réussi témoigne de l’intérêt pour les épreuves locales à taille humaine, où la convivialité compte autant que le chronomètre.",
+      "Une nouvelle édition pourrait être organisée l’année suivante. ELO COURSE continuera de suivre les courses sur route et les courses nature du département."
+    ],
+    sources:[
+      {label:"Ouest-France – la première édition du Guécé’yard à Guécélard",url:"https://www.ouest-france.fr/sport/running/"}
+    ]
+  },
+  {
+    slug:"agenda-running-sarthe-mayenne-maine-et-loire-decembre-2026",
+    date:"2026-12-07",
+    department:"Sarthe · Mayenne · Maine-et-Loire",
+    title:"Décembre en course : plusieurs rendez-vous running se préparent dans les trois départements",
+    description:"Corrida de Saint-Saturnin, rendez-vous à La Bazouge-des-Alleux et Cross du Houssay à Spay : le calendrier de décembre reste animé en Sarthe, Mayenne et Maine-et-Loire.",
+    paragraphs:[
+      "Après les compétitions du premier week-end de décembre, le calendrier local propose encore plusieurs rendez-vous pour les coureurs des trois départements suivis par ELO COURSE.",
+      "En Sarthe, la Corrida de Saint-Saturnin est annoncée le 12 décembre, puis le Cross du Houssay est programmé à Spay le 20 décembre. En Mayenne, la Chouette Alleuzienne figure au calendrier du 12 décembre à La Bazouge-des-Alleux.",
+      "En Maine-et-Loire, la Corrida de la Tim Muco Méo est annoncée à Bouzillé le 12 décembre. Les horaires, distances et modalités d’inscription pouvant évoluer, il est recommandé de vérifier les informations auprès des organisateurs avant le déplacement.",
+      "Retrouvez les épreuves à venir et leurs liens d’inscription dans la rubrique Courses à venir d’ELO COURSE."
+    ],
+    sources:[
+      {label:"Calendrier running Pays de la Loire – Ouest-France",url:"https://www.ouest-france.fr/sport/running/pays-de-la-loire/calendrier-des-courses/"},
+      {label:"Calendrier des courses à pied en Sarthe – Twende",url:"https://twende.fr/courses/course-a-pied/sarthe"},
+      {label:"Calendrier des courses à pied en Pays de la Loire – Twende",url:"https://twende.fr/courses/course-a-pied/pays-de-la-loire"}
+    ]
   }
 ];
 function editorialNewsPath(item) {
