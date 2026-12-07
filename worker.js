@@ -102,6 +102,71 @@ async function getUpcomingCourses() {
   return Array.isArray(rows) ? rows.filter(row => allowedDepartments.has(String(row.department||"")) && ["route","nature"].includes(String(row.discipline||"").toLowerCase())) : [];
 }
 
+
+const EDITORIAL_NEWS = [
+  {
+    slug:"mayenne-foulees-laubertines-record-2026",
+    date:"2026-12-06",
+    department:"Mayenne",
+    title:"Foulées Laubertines : Baptiste Demas signe un nouveau record sur 10 km",
+    description:"Baptiste Demas remporte le 10 km des Foulées Laubertines en 30 min 34 s. L'épreuve organisée à Laubrières a compté 574 classés.",
+    paragraphs:[
+      "Les Foulées Laubertines pour le Téléthon ont marqué le rendez-vous running du dimanche 6 décembre en Mayenne. Sur le 10 km, Baptiste Demas s'est imposé en 30 min 34 s, un temps qui établit un nouveau record de l'épreuve.",
+      "Les archives de résultats Timepulse recensent 574 classés sur les différentes courses de la manifestation. Le podium masculin du 10 km est complété par Maël Ferron et Victor Bâle.",
+      "Cette performance illustre le niveau relevé de cette édition organisée à Laubrières. Les résultats détaillés sont consultables auprès de l'organisateur et du chronométrage."
+    ],
+    sources:[
+      {label:"Résultats officiels – Timepulse",url:"https://timepulsesports.com/archives-resultats/3584"},
+      {label:"Actualité running – Ouest-France",url:"https://www.ouest-france.fr/sport/running/"}
+    ]
+  },
+  {
+    slug:"sarthe-isalys-huet-florian-lecot-cross-court-2026",
+    date:"2026-12-06",
+    department:"Sarthe",
+    title:"Cross court en Sarthe : Isalys Huet et Florian Lecot sacrés à Montfort-le-Gesnois",
+    description:"Les athlètes d'Endurance 72 Isalys Huet et Florian Lecot remportent les titres départementaux de cross court à Montfort-le-Gesnois.",
+    paragraphs:[
+      "Les championnats départementaux de cross court se sont déroulés le dimanche 6 décembre à Montfort-le-Gesnois. Isalys Huet et Florian Lecot, tous deux licenciés à Endurance 72, ont remporté les titres sarthois.",
+      "La victoire d'Isalys Huet a une résonance particulière : la coureuse a dédié son succès à une proche disparue. Florian Lecot décroche pour sa part un quatrième sacre départemental.",
+      "Cette journée a rassemblé les clubs sarthois autour des épreuves de cross court, avec le club de Montfort-le-Gesnois à l'organisation."
+    ],
+    sources:[
+      {label:"Article Ouest-France – Isalys Huet et Florian Lecot",url:"https://synapse.adserver.fr/a/cross-court-avant-qu-elle-parte-je-lui-ai-dit-qu-f190a2132a1e"},
+      {label:"Comité Sarthe Athlétisme – calendrier et documents",url:"https://comite72athletisme.sportsregions.fr/"}
+    ]
+  },
+  {
+    slug:"maine-et-loire-course-peres-noel-angers-2026",
+    date:"2026-12-06",
+    department:"Maine-et-Loire",
+    title:"À Angers, plus de 400 participants pour la première course des Pères Noël",
+    description:"La première course des Pères Noël organisée par le Lions Club du Roi René a réuni plus de 400 coureurs et marcheurs sur un parcours solidaire de 5 km.",
+    paragraphs:[
+      "Le centre-ville d'Angers a accueilli le dimanche 6 décembre la première course des Pères Noël. Organisée par le Lions Club du Roi René, cette manifestation de 5 km a rassemblé plus de 400 coureurs et marcheurs malgré le froid.",
+      "Le rendez-vous avait une dimension solidaire, au profit des enfants atteints de cancers. Trois joëlettes ont notamment ouvert le cortège, permettant à des personnes en situation de handicap de prendre part à l'événement.",
+      "Entre le marché de Noël, la place du Ralliement et la cathédrale Saint-Maurice, cette première édition a mêlé activité physique, convivialité et engagement associatif."
+    ],
+    sources:[
+      {label:"Reportage Angers Info – course des Pères Noël",url:"https://my-angers.info/12/06/a-angers-plus-de-400-peres-noel-ont-envahi-le-centre-ville-pour-une-course-solidaire-malgre-le-froid/203659/amp"},
+      {label:"Actualité running – Ouest-France",url:"https://www.ouest-france.fr/sport/running/"}
+    ]
+  }
+];
+function editorialNewsPath(item) {
+  return "/actualites/" + item.slug;
+}
+function editorialNewsArticle(item) {
+  const paragraphs = item.paragraphs.map(p => "<p>" + esc(p) + "</p>").join("");
+  const sources = item.sources.map(s => "<li><a href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(s.label) + "</a></li>").join("");
+  return "<h1>" + esc(item.title) + "</h1>" +
+    "<p><strong>" + esc(item.department) + " · " + esc(dateFR(item.date)) + "</strong></p>" +
+    paragraphs +
+    "<section class=\"panel\"><h2>Sources et informations complémentaires</h2><ul class=\"list\">" + sources + "</ul></section>" +
+    "<p><a class=\"cta\" href=\"/actualites\">Toutes les actualités ELO COURSE</a> " +
+    "<a href=\"/rubrique/classement\">Consulter le classement ELO</a></p>";
+}
+
 function getNewsWeeks(data) {
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
   const grouped = new Map();
@@ -181,6 +246,7 @@ async function sitemap(data, consentedIds, sections) {
   };
   for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
   for (const group of newsWeeks) addPath(newsWeekPath(group));
+  for (const item of EDITORIAL_NEWS) addPath(editorialNewsPath(item));
   for (const c of upcoming) addPath(upcomingPath(c));
   for (const r of runners) addPath(profilePath(r));
   for (const r of races) addPath(racePath(r));
@@ -269,10 +335,21 @@ async function routeSEO(request, env) {
     }
   }
 
+
+  const editorialItem = EDITORIAL_NEWS.find(item => path === editorialNewsPath(item));
+  if (editorialItem) {
+    return new Response(layout({
+      title:editorialItem.title + " | ELO COURSE",
+      description:editorialItem.description,
+      canonical:SITE+editorialNewsPath(editorialItem),
+      body:editorialNewsArticle(editorialItem)
+    }),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+  }
   if (path === "/actualites" || path === "/actualites/") {
     try {
       const data = await getData(env);
       const weeks = getNewsWeeks(data);
+      const editorialItems = EDITORIAL_NEWS.map(item => "<li><a href=\"" + esc(SITE + editorialNewsPath(item)) + "\"><strong>" + esc(item.title) + "</strong></a> · " + esc(item.department) + " · " + esc(dateFR(item.date)) + "<p>" + esc(item.description) + "</p></li>").join("");
       const items = weeks.slice(0,12).map(group =>
         "<li><a href=\"" + esc(SITE + newsWeekPath(group)) + "\"><strong>Bilan des courses du " +
         esc(newsWeekRange(group)) + "</strong></a> · " + group.races.length +
@@ -281,7 +358,9 @@ async function routeSEO(request, env) {
       const body = "<h1>Actualités des courses en Sarthe, Mayenne et Maine-et-Loire</h1>" +
         "<p>Les actualités ELO COURSE sont alimentées automatiquement à partir des résultats validés ajoutés au classement. " +
         "Chaque bilan regroupe les épreuves enregistrées pendant une même semaine et renvoie vers leurs résultats détaillés.</p>" +
-        "<section class=\"panel\"><h2>Derniers bilans de résultats</h2>" +
+        "<section class=\"panel\"><h2>Actualités locales</h2>" +
+        (editorialItems ? "<ol class=\"list\">" + editorialItems + "</ol>" : "") +
+        "</section><section class=\"panel\"><h2>Derniers bilans de résultats</h2>" +
         (items ? "<ol class=\"list\">" + items + "</ol>" :
         "<p>Les prochains bilans apparaîtront dès l’intégration de nouveaux résultats validés.</p>") +
         "</section><section class=\"panel\"><h2>Prochaines courses</h2>" +
