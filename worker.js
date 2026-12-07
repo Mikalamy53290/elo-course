@@ -136,8 +136,8 @@ function newsWeekRange(group) {
 }
 function newsWeekDescription(group) {
   return "Bilan ELO COURSE de la semaine du " + newsWeekRange(group) + " : " +
-    group.races.length + " épreuve(s) et " + group.totalResults.toLocaleString("fr-FR") +
-    " résultat(s) enregistré(s) en Sarthe, Mayenne et Maine-et-Loire.";
+    group.races.length + " épreuve" + (group.races.length > 1 ? "s" : "") + " et " + group.totalResults.toLocaleString("fr-FR") +
+    " résultat" + (group.totalResults > 1 ? "s" : "") + " enregistré" + (group.totalResults > 1 ? "s" : "") + " en Sarthe, Mayenne et Maine-et-Loire.";
 }
 function newsWeekArticle(group) {
   const rows = group.races.map(({race,count}) => {
@@ -145,14 +145,14 @@ function newsWeekArticle(group) {
     return "<li><a href=\"" + esc(SITE + racePath(race)) + "\"><strong>" +
       esc(race.name || "Course à pied") + "</strong></a> · " +
       esc(dateFR(race.date)) + " · " + esc(race.dist || "Distance non précisée") +
-      " · " + count.toLocaleString("fr-FR") + " résultats · " + esc(place) + "</li>";
+      " · " + count.toLocaleString("fr-FR") + " résultat" + (count > 1 ? "s" : "") + " · " + esc(place) + "</li>";
   }).join("");
   const departments = Array.from(new Set(group.races.map(x => x.race.department).filter(Boolean)));
   const departmentText = departments.length ? departments.join(", ") : "Pays de la Loire";
   return "<h1>Bilan des courses du " + esc(newsWeekRange(group)) + "</h1>" +
     "<p>Cette synthèse est générée automatiquement à partir des résultats validés intégrés dans ELO COURSE. " +
-    "Elle recense " + group.races.length + " épreuve(s) et " +
-    group.totalResults.toLocaleString("fr-FR") + " résultats publiés, sur le périmètre " +
+    "Elle recense " + group.races.length + " épreuve" + (group.races.length > 1 ? "s" : "") + " et " +
+    group.totalResults.toLocaleString("fr-FR") + " résultat" + (group.totalResults > 1 ? "s" : "") + " publiés, sur le périmètre " +
     esc(departmentText) + ".</p>" +
     "<section class=\"panel\"><h2>Les épreuves de la semaine</h2><ol class=\"list\">" + rows +
     "</ol></section>" +
@@ -276,7 +276,7 @@ async function routeSEO(request, env) {
       const items = weeks.slice(0,12).map(group =>
         "<li><a href=\"" + esc(SITE + newsWeekPath(group)) + "\"><strong>Bilan des courses du " +
         esc(newsWeekRange(group)) + "</strong></a> · " + group.races.length +
-        " épreuve(s) · " + group.totalResults.toLocaleString("fr-FR") + " résultats</li>"
+        " épreuve" + (group.races.length > 1 ? "s" : "") + " · " + group.totalResults.toLocaleString("fr-FR") + " résultat" + (group.totalResults > 1 ? "s" : "") + "</li>"
       ).join("");
       const body = "<h1>Actualités des courses en Sarthe, Mayenne et Maine-et-Loire</h1>" +
         "<p>Les actualités ELO COURSE sont alimentées automatiquement à partir des résultats validés ajoutés au classement. " +
