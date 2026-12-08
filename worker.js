@@ -278,6 +278,7 @@ const EDITORIAL_NEWS = [
       {label:"Anjou Tourisme – fiche officielle de l’Urban Trail des Faluns",url:"https://www.anjou-tourisme.com/fr/diffusio/agenda/urban-trail-des-faluns-doue-en-anjou_TFOFMAPDL049V50IUQI"}
     ]
   }];
+const EDITORIAL_NEWS_LATEST = [...EDITORIAL_NEWS].sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
 function editorialNewsPath(item) {
   return "/actualites/" + item.slug;
 }
@@ -528,7 +529,7 @@ async function routeSEO(request, env) {
       const consentedIds = await getConsentIds();
       const runnerNews = getRunnerResultNews(data, consentedIds);
       const upcoming = await getUpcomingCourses();
-      const featured = EDITORIAL_NEWS[0] || null;
+      const featured = EDITORIAL_NEWS_LATEST[0] || null;
       const deptCode = value => {
         const name = String(value || "").toLowerCase();
         if (name.includes("sarthe") || /\b72\b/.test(name)) return "72";
@@ -539,7 +540,7 @@ async function routeSEO(request, env) {
       const deptLabel = code => code === "72" ? "Sarthe (72)" : code === "53" ? "Mayenne (53)" : code === "49" ? "Maine-et-Loire (49)" : "49 · 53 · 72";
       const deptClass = code => code === "72" ? "dept-72" : code === "53" ? "dept-53" : code === "49" ? "dept-49" : "dept-all";
 
-      const editorialCards = EDITORIAL_NEWS.map(item => {
+      const editorialCards = EDITORIAL_NEWS_LATEST.map(item => {
         const dept = deptCode(item.department);
         const search = [item.title,item.description,item.department].join(" ");
         return '<article class="news-card" data-dept="' + dept + '" data-cat="local" data-search="' + esc(search) + '">' +
