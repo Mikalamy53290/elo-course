@@ -702,6 +702,7 @@
 #tab-records .nr-search{flex:1 1 230px;min-width:0;padding:10px 12px;border:1px solid #35576d;border-radius:10px;background:#091b2a;color:#f8fafc;font-size:13px}
 #tab-records .nr-filter{padding:9px 11px;border:1px solid #35576d;border-radius:10px;background:#172f43;color:#c8d8e5;font-size:11px;font-weight:800;cursor:pointer}
 #tab-records .nr-filter.active{border-color:#38bdf8;background:#123e5a;color:#e0f2fe}
+#tab-records .nr-distance-label{font-size:11px;font-weight:800;color:#9eb5c7;margin-left:4px}
 #tab-records .nr-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.45fr);gap:14px;align-items:stretch}
 #tab-records .nr-panel{min-width:0;overflow:hidden;border:1px solid #29475d;border-radius:17px;background:#102437;box-shadow:0 10px 28px rgba(0,0,0,.18)}
 #tab-records .nr-panel-head{padding:16px 17px 12px;border-bottom:1px solid rgba(126,165,190,.15)}
@@ -885,6 +886,14 @@
         <button type="button" class="nr-filter" data-nr-dept="49">49</button>
         <button type="button" class="nr-filter" data-nr-dept="53">53</button>
         <button type="button" class="nr-filter" data-nr-dept="72">72</button>
+        <span class="nr-distance-label">Distance :</span>
+        <button type="button" class="nr-filter active" data-nr-distance="all">Toutes</button>
+        <button type="button" class="nr-filter" data-nr-distance="5">5 km</button>
+        <button type="button" class="nr-filter" data-nr-distance="10">10 km</button>
+        <button type="button" class="nr-filter" data-nr-distance="21">21 km</button>
+        <button type="button" class="nr-filter" data-nr-distance="42">42 km</button>
+        <button type="button" class="nr-filter" data-nr-distance="custom">Autre distance</button>
+        <input id="nr-custom-distance" class="nr-search" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" placeholder="Ex. 8 km" aria-label="Distance personnalisée en kilomètres" style="display:none;flex:0 1 115px">
       </div>
       <div class="nr-grid">
         <section class="nr-panel" aria-live="polite">
@@ -2860,7 +2869,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 (function initGhostRecordsCurves(){
   "use strict";
   var root=document.getElementById("tab-records");if(!root)return;
-  var races=[],typeFilter="all",deptFilter="all",chartMode="speed",selectedId=null;
+  var races=[],typeFilter="all",deptFilter="all",distanceFilter="all",customDistance=0,chartMode="speed",selectedId=null;
   var search=document.getElementById("nr-search"),spotlight=document.getElementById("nr-spotlight"),list=document.getElementById("nr-races"),chart=document.getElementById("nr-chart");
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
@@ -2869,7 +2878,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   function speed(r,item){return r.distance>0&&item&&item.time>0?r.distance*3600/item.time:null;}
   function pace(r,item){return r.distance>0&&item&&item.time>0?item.time/60/r.distance:null;}
   function paceText(v){if(!Number.isFinite(v))return"—";var sec=Math.round(v*60);return Math.floor(sec/60)+"'"+String(sec%60).padStart(2,"0")+"/km";}
-  function filtered(){var q=norm(search.value);return races.filter(function(r){return(typeFilter==="all"||r.type===typeFilter)&&(deptFilter==="all"||r.department===deptFilter)&&(!q||norm([r.name,r.city,deptName(r.department),r.bestH&&r.bestH.name,r.bestF&&r.bestF.name].join(" ")).indexOf(q)>=0);});}
+  function filtered(){var q=norm(search.value),target=distanceFilter==="custom"?customDistance:Number(distanceFilter),tolerance=distanceFilter==="21"?0.25:distanceFilter==="42"?0.35:0.15;return races.filter(function(r){return(typeFilter==="all"||r.type===typeFilter)&&(deptFilter==="all"||r.department===deptFilter)&&(distanceFilter==="all"||(target>0&&r.distance>0&&Math.abs(r.distance-target)<=tolerance))&&(!q||norm([r.name,r.city,deptName(r.department),r.bestH&&r.bestH.name,r.bestF&&r.bestF.name].join(" ")).indexOf(q)>=0);});}
   function make(tag,attrs){var n=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs||{}).forEach(function(k){n.setAttribute(k,attrs[k]);});return n;}
   function renderChart(items,selected){
     chart.innerHTML="";var w=Math.max(960,items.length*82+100),h=310,left=54,right=24,top=22,bottom=82,pw=w-left-right,ph=h-top-bottom;
@@ -2900,6 +2909,7 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   function receive(items){races=Array.isArray(items)?items.filter(function(r){return r&&r.id!=null&&["49","53","72"].indexOf(String(r.department))>=0&&["route","nature"].indexOf(r.type)>=0&&(r.bestH||r.bestF);}).map(function(r){return{id:String(r.id),name:String(r.name||"Course"),date:String(r.date||""),distance:Number(r.distance)||0,type:r.type,participantCount:Number(r.participantCount)||0,city:String(r.city||""),department:String(r.department),bestH:r.bestH||null,bestF:r.bestF||null};}):[];render();}
   root.querySelectorAll("[data-nr-filter]").forEach(function(b){b.addEventListener("click",function(){typeFilter=b.dataset.nrFilter;root.querySelectorAll("[data-nr-filter]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
   root.querySelectorAll("[data-nr-dept]").forEach(function(b){b.addEventListener("click",function(){deptFilter=b.dataset.nrDept;root.querySelectorAll("[data-nr-dept]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
+  var customDistanceInput=document.getElementById("nr-custom-distance");root.querySelectorAll("[data-nr-distance]").forEach(function(b){b.addEventListener("click",function(){distanceFilter=b.dataset.nrDistance;root.querySelectorAll("[data-nr-distance]").forEach(function(x){x.classList.toggle("active",x===b);});customDistanceInput.style.display=distanceFilter==="custom"?"block":"none";if(distanceFilter==="custom"){customDistanceInput.focus();customDistance=Number(customDistanceInput.value)||0;}render();});});customDistanceInput.addEventListener("input",function(){customDistance=Number(String(customDistanceInput.value).replace(",","."))||0;render();});
   root.querySelectorAll("[data-nr-chart]").forEach(function(b){b.addEventListener("click",function(){chartMode=b.dataset.nrChart;root.querySelectorAll("[data-nr-chart]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
   search.addEventListener("input",render);
   list.addEventListener("click",function(e){var b=e.target.closest("[data-nr-race]");if(!b)return;selectedId=b.dataset.nrRace;render();});
