@@ -2936,7 +2936,8 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     window.parent.postMessage({type:"elo-ghost-request-virtual-races"},"*");
   });});
   window.addEventListener("message",function(e){if(e.source!==window.parent||!e.data||e.data.type!=="elo-ghost-virtual-races")return;receive(e.data.races);});
-  initMap();
+  /* La carte est créée uniquement lorsque l’onglet devient visible. Leaflet calcule mal ses dimensions dans un panneau masqué. */
+  window.addEventListener("resize",function(){if(mapReady&&map)setTimeout(function(){map.invalidateSize(true);},150);});
   window.parent.postMessage({type:"elo-ghost-request-virtual-races"},"*");
 })();
 </script>
