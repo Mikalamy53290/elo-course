@@ -1422,13 +1422,15 @@ function parseMamertines(txt){
 // Le suffixe explicite prime sur une colonne sexe séparée éventuellement absente ou erronée.
 function parseCategorySex(value,sexValue){
   var raw=String(value||"").trim().toUpperCase().replace(/\s+/g,"");
-  // Les exports IPITOS indiquent parfois l'année de naissance après une barre :
-  // SEM/95, M0M/90, M3M/76, ESM/07. Ce suffixe n'est jamais un département.
-  raw=raw.replace(/\/(?:\d{2}|\d{4})$/,"");
+  // Format catégorie + sexe + département : M3M/76, SEM/95, ESM/53.
+  // Le département est extrait séparément ; il ne fait jamais partie de la catégorie.
+  var department="";
+  var dm=raw.match(/\/(\d{2,3})$/);
+  if(dm){department=dm[1];raw=raw.slice(0,raw.lastIndexOf("/"));}
   var m=raw.match(/^(CA|JU|ES|SE|MI|BE|PO|M\d{1,2})([MFH])?$/);
-  if(!m)return {cat:"",sex:normalizeSex(sexValue)};
+  if(!m)return {cat:"",sex:normalizeSex(sexValue),department:department};
   var suffix=m[2]||"";
-  return {cat:m[1],sex:suffix?(suffix==="F"?"F":"H"):normalizeSex(sexValue)};
+  return {cat:m[1],sex:suffix?(suffix==="F"?"F":"H"):normalizeSex(sexValue),department:department};
 }
 function parseDelimitedResults(txt,provider){
   var lines=String(txt||'').replace(/\r/g,'\n').split(/\n+/),out=[],seen={},header=null;
@@ -1477,7 +1479,7 @@ function parseDelimitedResults(txt,provider){
         var canonicalInfo=parseCategorySex(canonicalCat,"");
         if(canonicalInfo.cat){canonicalCat=canonicalInfo.cat;canonicalSex=canonicalInfo.sex;}
         var canonicalTime=time(cells[4]),canonicalKey=(canonicalName+'|'+canonicalTime).toLowerCase();
-        if(!seen[canonicalKey]){seen[canonicalKey]=1;out.push({rk:rk,name:canonicalName,club:clean(cells[2]),sex:canonicalSex,cat:canonicalCat,time:canonicalTime,city:''});}
+        if(!seen[canonicalKey]){seen[canonicalKey]=1;out.push({rk:rk,name:canonicalName,club:clean(cells[2]),sex:canonicalSex,cat:canonicalCat,department:canonicalInfo.department||'',time:canonicalTime,city:''});}
         continue;
       }
       ni=2;si=provider==='klikego'?4:5;ci=provider==='klikego'?5:4;vi=provider==='klikego'?ci+1:-1;
@@ -1503,7 +1505,7 @@ function parseDelimitedResults(txt,provider){
     if(!tm)continue;
     var key=(name+'|'+tm).toLowerCase();if(seen[key])continue;seen[key]=1;
     var city=vi>=0?clean(cells[vi]):'',club=cli>=0?clean(cells[cli]):'';
-    out.push({rk:rk,name:name,bib:/^\d+$/.test(bib)?bib:'',sex:sex==='F'||sex==='FEMME'?'F':sex?'H':'',cat:cat,time:tm,club:club,city:city});
+    out.push({rk:rk,name:name,bib:/^\d+$/.test(bib)?bib:'',sex:sex==='F'||sex==='FEMME'?'F':sex?'H':'',cat:cat,department:catInfo.department||'',time:tm,club:club,city:city});
   }
   return out;
 }
