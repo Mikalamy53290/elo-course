@@ -2926,29 +2926,36 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     note.textContent=located+" course(s) positionnée(s) sur leur commune · "+missing+" sans commune reconnue. Les points indiquent la commune, pas le tracé GPS.";
   }
   function initMap(){
-    if(mapReady||mapLoading)return;mapLoading=true;
+    if(mapReady||mapLoading)return;
+    mapLoading=true;
+    note.textContent="Chargement de la carte…";
     loadLeaflet().then(function(){
-      map=L.map("pr-map",{scrollWheelZoom:false,zoomControl:true}).setView([47.65,-0.28],8);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO",maxZoom:18}).addTo(map);
-      markerLayer=L.layerGroup().addTo(map);mapReady=true;
-      return Promise.all(["53","72","49"].map(loadCommunes));
+      var container=document.getElementById("pr-map");
+      if(!container)throw new Error("Conteneur de carte introuvable");
+      map=L.map(container,{scrollWheelZoom:false,zoomControl:true}).setView([47.65,-0.28],8);
+      /* Fond OpenStreetMap direct : aucun calcul de contour départemental n'est nécessaire pour afficher la carte. */
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+        attribution:"© OpenStreetMap contributors",
+        maxZoom:19
+      }).addTo(map);
+      markerLayer=L.layerGroup().addTo(map);
+      mapReady=true;
+      return Promise.all(["53","72","49"].map(function(code){
+        return loadCommunes(code).catch(function(){return null;});
+      }));
     }).then(function(){
-      return fetch("https://geo.api.gouv.fr/departements?code=53&code=72&code=49&fields=nom,code&format=geojson&geometry=contour").then(function(res){if(!res.ok)throw new Error("Contours indisponibles");return res.json();});
-    }).then(function(geo){
-      var features=geo&&Array.isArray(geo.features)?geo.features.filter(function(f){return f&&f.geometry&&f.geometry.coordinates&&f.properties;}):[];
-      if(features.length){
-        deptLayer=L.geoJSON({type:"FeatureCollection",features:features},{style:function(f){var c=String(f.properties.code||"");var color=c==="53"?"#38bdf8":c==="72"?"#60a5fa":"#2dd4bf";return{color:color,weight:2.2,opacity:.95,fillColor:color,fillOpacity:.08};},onEachFeature:function(f,l){var code=String(f.properties.code||"");l.bindTooltip((f.properties.nom||"Département")+" ("+code+")",{sticky:true});l.on("click",function(){if(!code)return;deptFilter=deptFilter===code?"all":code;root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.classList.toggle("active",b.dataset.prDept===deptFilter);});render();});}}).addTo(map);
-        var bounds=deptLayer.getBounds();
-        if(bounds&&bounds.isValid())map.fitBounds(bounds,{padding:[15,15]});
-        else map.setView([47.65,-0.28],8);
-      }else{
-        map.setView([47.65,-0.28],8);
-        note.textContent="Contours des départements indisponibles : affichage centré sur les départements 49, 53 et 72.";
-      }
+      if(!mapReady)return;
       drawMarkers(visible());
+      if(!Object.keys(communeIndex).length){
+        note.textContent="La carte est affichée, mais le service des communes ne répond pas. Les fonds cartographiques restent disponibles.";
+      }
     }).catch(function(err){
-      note.textContent="La carte n’a pas pu charger ses données cartographiques. Vérifie que Leaflet et les services de carte sont accessibles. ("+(err&&err.message?err.message:"erreur réseau")+")";
-    }).finally(function(){mapLoading=false;setTimeout(function(){if(map)map.invalidateSize(true);},250);});
+      mapReady=false;
+      note.textContent="Impossible d'initialiser la carte : "+(err&&err.message?err.message:"erreur de chargement")+". Recharge la page dans quelques instants.";
+    }).finally(function(){
+      mapLoading=false;
+      setTimeout(function(){if(map)map.invalidateSize(true);},250);
+    });
   }
   root.querySelectorAll("[data-pr-filter]").forEach(function(b){b.addEventListener("click",function(){typeFilter=b.dataset.prFilter;root.querySelectorAll("[data-pr-filter]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
   root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.addEventListener("click",function(){deptFilter=b.dataset.prDept;root.querySelectorAll("[data-pr-dept]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
