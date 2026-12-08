@@ -2286,6 +2286,31 @@ document.addEventListener("click",function(e){
       await refreshRunnerAuth();render();
     }catch(err){showAccountMessage('Impossible de traiter la demande : '+(err.message||'erreur Supabase'));}})();
   }
+  else if(a==='reassignProfileResult'){
+    (async function(){try{
+      if(!S.admin)throw new Error('Cette opération est réservée à l’administration.');
+      var sess=await sb.auth.getSession();
+      if(!sess.data.session||sess.data.session.user.id!==ADMIN_AUTH_USER_ID)throw new Error('Session administrateur expirée. Reconnecte-toi.');
+      var raceId=b.dataset.race,race=S.races.find(function(x){return String(x.id)===String(raceId)});
+      if(!race)throw new Error('Course introuvable.');
+      var sourceId=String(v),select=b.parentNode.querySelector('[data-role="reassign-target"]'),targetId=select&&String(select.value||'');
+      if(!targetId)throw new Error('Choisis la fiche coureur de destination.');
+      if(targetId===sourceId)throw new Error('La fiche de destination est identique à la fiche actuelle.');
+      var result=race.results.find(function(x){return String(x.id)===sourceId});
+      if(!result||!isProfileResultExcluded(sourceId,raceId))throw new Error('Ce résultat n’est plus dans les résultats écartés de ce profil.');
+      if(race.results.some(function(x){return String(x.id)===targetId}))throw new Error('Ce coureur possède déjà un résultat pour cette course. Transfert annulé pour éviter un doublon.');
+      var target=S.runners.find(function(x){return String(x.id)===targetId});
+      if(!target)throw new Error('Fiche coureur de destination introuvable.');
+      var source=S.runners.find(function(x){return String(x.id)===sourceId});
+      var targetLabel=[runnerDisplayName(target),target.club||target.team||'Club non renseigné'].join(' — ');
+      if(!confirm('Réattribuer le résultat de '+(source?runnerDisplayName(source):'ce profil')+' à '+targetLabel+' ? Le temps et la place dans le classement de la course seront conservés.'))return;
+      result.id=targetId;
+      var del=await sb.from('runner_result_exclusions').delete().eq('runner_id',sourceId).eq('race_id',raceId);
+      if(del.error){result.id=sourceId;throw del.error;}
+      profileResultExclusions=profileResultExclusions.filter(function(x){return !(String(x.runner_id)===sourceId&&String(x.race_id)===String(raceId));});
+      invalidateEloCache();save(true);render();
+    }catch(err){alert('Impossible de réattribuer ce résultat : '+(err.message||'erreur Supabase'));}})();
+  }
   else if(a==='excludeProfileResult'||a==='restoreProfileResult'){
     (async function(){try{if(!authUser||!linkedRunner||linkedRunner!==v)throw new Error('Connecte-toi au compte associé à ce profil pour modifier tes résultats.');var raceId=b.dataset.race;if(!raceId)throw new Error('Course introuvable.');var race=S.races.find(function(c){return String(c.id)===String(raceId)});if(!race||!race.results.some(function(x){return String(x.id)===String(v)}))throw new Error('Ce résultat n’existe plus dans le classement de la course.');if(a==='excludeProfileResult'){if(!confirm('Écarter ce résultat de ton profil ? Il restera dans le classement de la course.'))return;var ins=await sb.from('runner_result_exclusions').insert({runner_id:v,race_id:raceId});if(ins.error&&ins.error.code!=='23505')throw ins.error;if(!isProfileResultExcluded(v,raceId))profileResultExclusions.push({runner_id:v,race_id:raceId});}else{if(!confirm('Rétablir ce résultat dans ton profil ?'))return;var del=await sb.from('runner_result_exclusions').delete().eq('runner_id',v).eq('race_id',raceId);if(del.error)throw del.error;profileResultExclusions=profileResultExclusions.filter(function(x){return !(String(x.runner_id)===String(v)&&String(x.race_id)===String(raceId));});}invalidateEloCache();render();}catch(err){alert('Impossible de modifier ce résultat : '+(err.message||'erreur Supabase'));}})();
   }
