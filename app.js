@@ -2305,9 +2305,7 @@ document.addEventListener("click",function(e){
       var targetLabel=[runnerDisplayName(target),target.club||target.team||'Club non renseigné'].join(' — ');
       if(!confirm('Réattribuer le résultat de '+(source?runnerDisplayName(source):'ce profil')+' à '+targetLabel+' ? Le temps et la place dans le classement de la course seront conservés.'))return;
       result.id=targetId;
-      var del=await sb.from('runner_result_exclusions').delete().eq('runner_id',sourceId).eq('race_id',raceId);
-      if(del.error){result.id=sourceId;throw del.error;}
-      profileResultExclusions=profileResultExclusions.filter(function(x){return !(String(x.runner_id)===sourceId&&String(x.race_id)===String(raceId));});
+      // L’exclusion d’origine est conservée comme trace ; elle ne s’applique plus puisque le résultat change de runner_id.
       invalidateEloCache();save(true);render();
     }catch(err){alert('Impossible de réattribuer ce résultat : '+(err.message||'erreur Supabase'));}})();
   }
