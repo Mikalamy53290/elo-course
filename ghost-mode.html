@@ -2933,6 +2933,12 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
       var container=document.getElementById("pr-map");
       if(!container)throw new Error("Conteneur de carte introuvable");
       map=L.map(container,{scrollWheelZoom:false,zoomControl:true}).setView([47.65,-0.28],8);
+      /* Fond géographique sombre : la carte reste visible même si le service des contours échoue. */
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
+        attribution:"© OpenStreetMap © CARTO",
+        subdomains:"abcd",
+        maxZoom:19
+      }).addTo(map);
       markerLayer=L.layerGroup().addTo(map);
       mapReady=true;
       return Promise.all([
