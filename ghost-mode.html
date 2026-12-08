@@ -706,7 +706,7 @@
 #tab-records .pr-card-head p{margin:4px 0 0;color:#91aabd;font-size:11px;line-height:1.45}
 #tab-records .pr-live{flex:none;padding:5px 8px;border:1px solid #286c65;border-radius:999px;background:#123d3a;color:#8ce8d7;font-size:10px;font-weight:900}
 #tab-records .pr-map{height:430px;min-height:360px;background:#0b1c2b}
-#tab-records .pr-map-note{padding:11px 15px;border-top:1px solid rgba(126,165,190,.15);color:#9bb2c4;font-size:11px;line-height:1.5}
+  #tab-records .pr-dept-label{background:transparent;border:0;box-shadow:none;color:#a8dff8;font-size:12px;font-weight:700;text-shadow:0 1px 3px #061321,1px 0 3px #061321,-1px 0 3px #061321;}\n#tab-records .pr-map-note{padding:11px 15px;border-top:1px solid rgba(126,165,190,.15);color:#9bb2c4;font-size:11px;line-height:1.5}
 #tab-records .pr-tools{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(126,165,190,.15)}
 #tab-records .pr-search{flex:1 1 150px;min-width:0;padding:10px 12px;border:1px solid #35576d;border-radius:10px;background:#091b2a;color:#f8fafc;font-size:13px;outline:none}
 #tab-records .pr-search:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.12)}
@@ -2928,30 +2928,56 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   function initMap(){
     if(mapReady||mapLoading)return;
     mapLoading=true;
-    note.textContent="Chargement de la carte…";
+    note.textContent="Chargement des contours des départements 53, 72 et 49…";
     loadLeaflet().then(function(){
       var container=document.getElementById("pr-map");
       if(!container)throw new Error("Conteneur de carte introuvable");
       map=L.map(container,{scrollWheelZoom:false,zoomControl:true}).setView([47.65,-0.28],8);
-      /* Fond OpenStreetMap direct : aucun calcul de contour départemental n'est nécessaire pour afficher la carte. */
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-        attribution:"© OpenStreetMap contributors",
-        maxZoom:19
-      }).addTo(map);
       markerLayer=L.layerGroup().addTo(map);
       mapReady=true;
-      return Promise.all(["53","72","49"].map(function(code){
-        return loadCommunes(code).catch(function(){return null;});
-      }));
-    }).then(function(){
+      return Promise.all([
+        Promise.all(["53","72","49"].map(function(code){return loadCommunes(code).catch(function(){return null;});})),
+        fetch("https://geo.api.gouv.fr/departements?code=53&code=72&code=49&fields=nom,code&format=geojson&geometry=contour")
+          .then(function(res){if(!res.ok)throw new Error("Service des contours indisponible");return res.json();})
+          .catch(function(){return null;})
+      ]);
+    }).then(function(results){
       if(!mapReady)return;
-      drawMarkers(visible());
-      if(!Object.keys(communeIndex).length){
-        note.textContent="La carte est affichée, mais le service des communes ne répond pas. Les fonds cartographiques restent disponibles.";
+      var geo=results&&results[1],features=geo&&Array.isArray(geo.features)?geo.features.filter(function(f){
+        return f&&f.properties&&["49","53","72"].indexOf(String(f.properties.code))>=0&&f.geometry&&["Polygon","MultiPolygon"].indexOf(f.geometry.type)>=0&&Array.isArray(f.geometry.coordinates)&&f.geometry.coordinates.length>0;
+      }):[];
+      if(features.length){
+        deptLayer=L.geoJSON({type:"FeatureCollection",features:features},{
+          style:function(f){
+            var c=String(f.properties.code||""),color=c==="53"?"#38bdf8":c==="72"?"#60a5fa":"#2dd4bf";
+            return {color:color,weight:2.4,opacity:1,fillColor:color,fillOpacity:.13};
+          },
+          onEachFeature:function(f,layer){
+            var code=String(f.properties.code||""),name=f.properties.nom||deptName(code);
+            layer.bindTooltip(name.toUpperCase()+" ("+code+")",{permanent:true,direction:"center",className:"pr-dept-label",opacity:1});
+            layer.on("click",function(){
+              deptFilter=deptFilter===code?"all":code;
+              root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.classList.toggle("active",b.dataset.prDept===deptFilter);});
+              render();
+            });
+          }
+        }).addTo(map);
+        var bounds=deptLayer.getBounds();
+        if(bounds&&typeof bounds.isValid==="function"&&bounds.isValid()){
+          map.fitBounds(bounds,{padding:[22,22],maxZoom:9});
+        }else{
+          map.setView([47.65,-0.28],8);
+          note.textContent="Contours reçus mais limites géographiques invalides : affichage de secours activé.";
+        }
+      }else{
+        map.setView([47.65,-0.28],8);
+        note.textContent="Les contours ne sont pas disponibles pour le moment. La carte reste centrée sur les départements 49, 53 et 72.";
       }
+      drawMarkers(visible());
+      if(!Object.keys(communeIndex).length)note.textContent+=" Les noms de communes n'ont pas pu être chargés : certains points peuvent manquer.";
     }).catch(function(err){
       mapReady=false;
-      note.textContent="Impossible d'initialiser la carte : "+(err&&err.message?err.message:"erreur de chargement")+". Recharge la page dans quelques instants.";
+      note.textContent="Impossible d'initialiser la carte : "+(err&&err.message?err.message:"erreur de chargement")+".";
     }).finally(function(){
       mapLoading=false;
       setTimeout(function(){if(map)map.invalidateSize(true);},250);
