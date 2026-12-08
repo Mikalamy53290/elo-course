@@ -199,8 +199,7 @@ const EDITORIAL_NEWS = [
       {label:"Calendrier des courses à pied en Sarthe – Twende",url:"https://twende.fr/courses/course-a-pied/sarthe"},
       {label:"Calendrier des courses à pied en Pays de la Loire – Twende",url:"https://twende.fr/courses/course-a-pied/pays-de-la-loire"}
     ]
-  }
-
+  },
   {
     slug:"sable-jeremy-brevard-defi-250-tours-decembre-2026",
     date:"2026-12-05",
