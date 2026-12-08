@@ -26,11 +26,11 @@ const dateFR = value => {
   const d = new Date(String(value).slice(0,10) + "T12:00:00");
   return Number.isNaN(d.getTime()) ? "" : new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"}).format(d);
 };
-function layout({title,description,canonical,body,robots="index,follow"}) {
+function layout({title,description,canonical,body,robots="index,follow",extraHead=""}) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}">
 <link rel="canonical" href="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="ELO COURSE"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
-<style>body{margin:0;background:#0b1724;color:#f1f5f9;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:auto;padding:28px 18px 60px}a{color:#7dd3fc}header{border-bottom:1px solid #294155;padding:16px 18px}header a{font-weight:800;text-decoration:none;color:#fff}h1{line-height:1.2;font-size:clamp(1.8rem,5vw,2.8rem)}.muted{color:#b8c7d6}.panel{background:#172b3d;border:1px solid #294155;border-radius:14px;padding:16px;margin:16px 0}.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:#1b3348;border-radius:10px;padding:12px 16px}.stat strong{display:block;font-size:1.3rem}.list{padding-left:20px}.list li{margin:8px 0}.cta{display:inline-block;background:#ef8618;color:#111827;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:9px;margin:8px 8px 8px 0}footer{border-top:1px solid #294155;margin-top:30px;padding-top:18px;font-size:.9rem;color:#b8c7d6}</style></head><body><header><a href="/">ELO COURSE</a> <span class="muted">· Sarthe · Mayenne · Maine-et-Loire</span></header><main>${body}<footer><a href="/actualites">Actualités ELO COURSE</a> · Résultats issus des classements publics des courses. Pour demander la correction ou le retrait d’une fiche, consultez notre <a href="/confidentialite.html">page de confidentialité</a>.<br><a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions d’utilisation</a> · <a href="/mentions-legales.html">Mentions légales</a></footer></main></body></html>`;
+<style>body{margin:0;background:#0b1724;color:#f1f5f9;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:auto;padding:28px 18px 60px}a{color:#7dd3fc}header{border-bottom:1px solid #294155;padding:16px 18px}header a{font-weight:800;text-decoration:none;color:#fff}h1{line-height:1.2;font-size:clamp(1.8rem,5vw,2.8rem)}.muted{color:#b8c7d6}.panel{background:#172b3d;border:1px solid #294155;border-radius:14px;padding:16px;margin:16px 0}.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:#1b3348;border-radius:10px;padding:12px 16px}.stat strong{display:block;font-size:1.3rem}.list{padding-left:20px}.list li{margin:8px 0}.cta{display:inline-block;background:#ef8618;color:#111827;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:9px;margin:8px 8px 8px 0}footer{border-top:1px solid #294155;margin-top:30px;padding-top:18px;font-size:.9rem;color:#b8c7d6}</style>${extraHead}</head><body><header><a href="/">ELO COURSE</a> <span class="muted">· Sarthe · Mayenne · Maine-et-Loire</span></header><main>${body}<footer><a href="/actualites">Actualités ELO COURSE</a> · Résultats issus des classements publics des courses. Pour demander la correction ou le retrait d’une fiche, consultez notre <a href="/confidentialite.html">page de confidentialité</a>.<br><a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions d’utilisation</a> · <a href="/mentions-legales.html">Mentions légales</a></footer></main></body></html>`;
 }
 async function getData(env) {
   const url = SUPABASE_URL + "/rest/v1/site_data?select=data&id=eq.1";
@@ -453,38 +453,90 @@ async function routeSEO(request, env) {
       const weeks = getNewsWeeks(data);
       const consentedIds = await getConsentIds();
       const runnerNews = getRunnerResultNews(data, consentedIds);
-      const editorialItems = EDITORIAL_NEWS.map(item => "<li><a href=\"" + esc(SITE + editorialNewsPath(item)) + "\"><strong>" + esc(item.title) + "</strong></a> · " + esc(item.department) + " · " + esc(dateFR(item.date)) + "<p>" + esc(item.description) + "</p></li>").join("");
-      const items = weeks.slice(0,12).map(group =>
-        "<li><a href=\"" + esc(SITE + newsWeekPath(group)) + "\"><strong>Bilan des courses du " +
-        esc(newsWeekRange(group)) + "</strong></a> · " + group.races.length +
-        " épreuve" + (group.races.length > 1 ? "s" : "") + " · " + group.totalResults.toLocaleString("fr-FR") + " résultat" + (group.totalResults > 1 ? "s" : "") + "</li>"
-      ).join("");
-      const runnerItems = runnerNews.slice(0,40).map(entry => {
+      const upcoming = await getUpcomingCourses();
+      const featured = EDITORIAL_NEWS[0] || null;
+      const deptCode = value => {
+        const name = String(value || "").toLowerCase();
+        if (name.includes("sarthe") || /\b72\b/.test(name)) return "72";
+        if (name.includes("mayenne") || /\b53\b/.test(name)) return "53";
+        if (name.includes("maine-et-loire") || /\b49\b/.test(name)) return "49";
+        return "ALL";
+      };
+      const deptLabel = code => code === "72" ? "Sarthe (72)" : code === "53" ? "Mayenne (53)" : code === "49" ? "Maine-et-Loire (49)" : "49 · 53 · 72";
+      const deptClass = code => code === "72" ? "dept-72" : code === "53" ? "dept-53" : code === "49" ? "dept-49" : "dept-all";
+
+      const editorialCards = EDITORIAL_NEWS.map(item => {
+        const dept = deptCode(item.department);
+        const search = [item.title,item.description,item.department].join(" ");
+        return '<article class="news-card" data-dept="' + dept + '" data-cat="local" data-search="' + esc(search) + '">' +
+          '<div><div class="card-meta"><div><span class="badge-dept ' + deptClass(dept) + '">' + esc(deptLabel(dept)) + '</span><span class="badge-type">Actualité locale</span></div><time>' + esc(dateFR(item.date)) + '</time></div>' +
+          '<h3><a href="' + esc(editorialNewsPath(item)) + '">' + esc(item.title) + '</a></h3><p>' + esc(item.description) + '</p></div>' +
+          '<div class="card-footer"><span>Actualité ELO COURSE</span><a class="btn-read" href="' + esc(editorialNewsPath(item)) + '">Lire →</a></div></article>';
+      }).join("");
+
+      const weekCards = weeks.slice(0,6).map(group => {
+        const departments = Array.from(new Set(group.races.map(x => x.race.department || x.race.location || "").filter(Boolean)));
+        const deptCodes = Array.from(new Set(departments.map(deptCode))).filter(code => code !== "ALL");
+        const dept = deptCodes.length === 1 ? deptCodes[0] : "ALL";
+        const title = "Bilan des courses du " + newsWeekRange(group);
+        const names = group.races.map(x => x.race.name || "Course à pied").join(" ");
+        const description = group.races.length + " épreuve" + (group.races.length > 1 ? "s" : "") + " et " +
+          group.totalResults.toLocaleString("fr-FR") + " résultat" + (group.totalResults > 1 ? "s" : "") + " validés dans ELO COURSE.";
+        return '<article class="news-card" data-dept="' + dept + '" data-cat="results" data-search="' + esc(title + " " + names + " " + description) + '">' +
+          '<div><div class="card-meta"><div><span class="badge-dept ' + deptClass(dept) + '">' + esc(deptLabel(dept)) + '</span><span class="badge-type">Résultats &amp; ELO</span></div><time>' + esc(dateFR(group.start)) + '</time></div>' +
+          '<h3><a href="' + esc(newsWeekPath(group)) + '">' + esc(title) + '</a></h3><p>' + esc(description) + '</p>' +
+          '<div class="result-stats"><strong>' + group.races.length + '</strong> épreuves · <strong>' + group.totalResults.toLocaleString("fr-FR") + '</strong> résultats</div></div>' +
+          '<div class="card-footer"><span>Bilan automatique</span><a class="btn-read" href="' + esc(newsWeekPath(group)) + '">Voir →</a></div></article>';
+      }).join("");
+
+      const upcomingItems = upcoming.slice(0,6).map(course => {
+        const d = new Date(String(course.race_date || "").slice(0,10) + "T12:00:00");
+        const day = Number.isNaN(d.getTime()) ? "" : String(d.getDate());
+        const month = Number.isNaN(d.getTime()) ? "" : new Intl.DateTimeFormat("fr-FR",{month:"short"}).format(d).replace(".","");
+        const poster = course.poster_url && /^https:\/\//i.test(course.poster_url)
+          ? '<img class="agenda-poster" src="' + esc(course.poster_url) + '" alt="Affiche ' + esc(course.race_name || "course") + '" loading="lazy">' : "";
+        return '<a class="agenda-item" href="' + esc(upcomingPath(course)) + '"><span class="agenda-date"><b>' + esc(day) + '</b><small>' + esc(month) + '</small></span>' + poster +
+          '<span><b>' + esc(course.race_name || "Course à venir") + '</b><small>' + esc(dateFR(course.race_date)) + ' · ' + esc(course.location || course.department || "") + '</small><small>' + esc(course.distance || "Distance à préciser") + '</small></span></a>';
+      }).join("");
+
+      const runnerItems = runnerNews.slice(0,12).map(entry => {
         const place = entry.result.rk ? Number(entry.result.rk) + "e" : "classement";
         const time = fmtTime(entry.result.time);
-        return "<li><a href=\"" + esc(SITE + entry.path) + "\"><strong>" + esc(entry.runner.name) + "</strong></a> · " +
-          esc(entry.race.name || "Course") + " · " + esc(dateFR(entry.race.date)) + " · " + esc(place) +
-          (time ? " · " + esc(time) : "") + "</li>";
+        return '<li><a href="' + esc(entry.path) + '"><strong>' + esc(entry.runner.name) + '</strong></a> · ' +
+          esc(entry.race.name || "Course") + ' · ' + esc(dateFR(entry.race.date)) + ' · ' + esc(place) + (time ? ' · ' + esc(time) : '') + '</li>';
       }).join("");
-      const body = "<h1>Actualités des courses en Sarthe, Mayenne et Maine-et-Loire</h1>" +
-        "<p>Les actualités ELO COURSE sont alimentées automatiquement à partir des résultats validés ajoutés au classement. " +
-        "Chaque bilan regroupe les épreuves enregistrées pendant une même semaine et renvoie vers leurs résultats détaillés.</p>" +
-        "<section class=\"panel\"><h2>Actualités locales</h2>" +
-        (editorialItems ? "<ol class=\"list\">" + editorialItems + "</ol>" : "") +
-        "</section><section class=\"panel\"><h2>Actualités des coureurs</h2>" +
-        (runnerItems ? "<ol class=\"list\">" + runnerItems + "</ol>" : "<p>Les actualités des coureurs apparaîtront lorsque des participants auront autorisé la publication de leur nom et de leurs résultats.</p>") +
-        "</section><section class=\"panel\"><h2>Derniers bilans de résultats</h2>" +
-        (items ? "<ol class=\"list\">" + items + "</ol>" :
-        "<p>Les prochains bilans apparaîtront dès l’intégration de nouveaux résultats validés.</p>") +
-        "</section><section class=\"panel\"><h2>Prochaines courses</h2>" +
-        "<p>Retrouvez les épreuves annoncées dans les trois départements et leurs informations pratiques.</p>" +
-        "<a class=\"cta\" href=\"/courses-a-venir\">Consulter les courses à venir</a></section>" +
-        "<p><a href=\"/rubrique/classement\">Classement ELO</a> · " +
-        "<a href=\"/rubrique/courses\">Tous les résultats</a></p>";
+
+      const body = '<div class="news-portal">' +
+        '<nav class="news-nav" aria-label="Navigation actualités"><a class="news-brand" href="/">ELO <b>COURSE</b></a><div><a href="/">Classement ELO</a><a href="/courses-a-venir">Courses à venir</a><a class="active" href="/actualites">Actualités</a><a href="/boutique">Boutique</a></div></nav>' +
+        '<div class="news-ticker"><span>FLASH ACTU</span><a href="' + (featured ? esc(editorialNewsPath(featured)) : '/actualites') + '">' + esc(featured ? featured.title : "Les dernières nouvelles des courses et des coureurs") + '</a></div>' +
+        '<section class="news-hero"><div class="hero-main"><label>ACTUALITÉS RUNNING · 49 · 53 · 72</label><h1>Toute l’actualité running en Sarthe, Mayenne et Maine-et-Loire</h1>' +
+        '<p>Comptes rendus des courses locales, résultats validés, performances des coureurs et calendrier des prochaines épreuves. Toutes les informations ELO COURSE réunies au même endroit.</p>' +
+        '<div class="hero-stats"><div><b>3</b><small>départements</small></div><div><b>' + EDITORIAL_NEWS.length + '</b><small>actualités locales</small></div><div><b>' + weeks.length + '</b><small>bilans de résultats</small></div></div></div>' +
+        (featured ? '<article class="hero-featured"><div><div class="featured-date">À LA UNE · ' + esc(dateFR(featured.date)) + '</div><h2>' + esc(featured.title) + '</h2><p>' + esc(featured.description) + '</p></div><a class="btn-primary" href="' + esc(editorialNewsPath(featured)) + '">Lire le compte rendu →</a></article>' : '') +
+        '</section>' +
+        '<section class="controls-bar"><div class="filter-group" id="deptFilters"><strong>Département :</strong><button class="active" type="button" data-dept="ALL">Tous</button><button type="button" data-dept="49">49</button><button type="button" data-dept="53">53</button><button type="button" data-dept="72">72</button></div>' +
+        '<div class="filter-group" id="catFilters"><strong>Rubrique :</strong><button class="active" type="button" data-cat="ALL">Tout</button><button type="button" data-cat="local">Actualités locales</button><button type="button" data-cat="results">Résultats &amp; ELO</button></div>' +
+        '<input type="search" id="newsSearch" placeholder="Rechercher une course, une ville..." aria-label="Rechercher une actualité"></section>' +
+        '<div class="main-grid"><section><div class="section-header"><h2>Dernières actualités</h2><span id="resultsCount">' + (EDITORIAL_NEWS.length + Math.min(weeks.length,6)) + ' articles</span></div>' +
+        '<div class="news-grid" id="newsGrid">' + (editorialCards + weekCards || '<p>Aucune actualité pour le moment.</p>') + '</div>' +
+        '<section class="runner-news"><div class="section-header"><h2>Les performances des coureurs</h2><span>Résultats publiés</span></div>' +
+        (runnerItems ? '<ol>' + runnerItems + '</ol>' : '<p>Les actualités des coureurs apparaîtront lorsque des participants auront autorisé la publication de leur nom et de leurs résultats.</p>') + '</section></section>' +
+        '<aside class="news-sidebar"><section class="side-widget"><div class="section-header"><h2>Prochains rendez-vous</h2><a href="/courses-a-venir">Tout voir →</a></div>' +
+        (upcomingItems ? '<div class="agenda-list">' + upcomingItems + '</div>' : '<p>Aucune course future publiée pour le moment.</p>') +
+        '<a class="sidebar-cta" href="/courses-a-venir">Consulter le calendrier complet</a></section>' +
+        '<section class="side-widget"><h2>Le périmètre ELO COURSE</h2><p>Actualités et résultats en Sarthe, Mayenne et Maine-et-Loire. Les bilans sont établis à partir des performances validées présentes sur le site.</p><div class="territory-tags"><span>49 · Maine-et-Loire</span><span>53 · Mayenne</span><span>72 · Sarthe</span></div></section>' +
+        '<section class="side-widget"><h2>Explorer ELO COURSE</h2><a class="side-link" href="/rubrique/classement">Classements ELO →</a><a class="side-link" href="/rubrique/courses">Résultats des courses →</a><a class="side-link" href="/courses-a-venir">Calendrier des épreuves →</a></section></aside></div></div>' +
+        '<script>(function(){var dept="ALL",cat="ALL",grid=document.getElementById("newsGrid");if(!grid)return;var cards=Array.prototype.slice.call(grid.querySelectorAll(".news-card")),count=document.getElementById("resultsCount"),search=document.getElementById("newsSearch");function apply(){var q=(search&&search.value||"").trim().toLowerCase(),shown=0;cards.forEach(function(card){var d=card.getAttribute("data-dept")||"ALL",c=card.getAttribute("data-cat")||"local",match=(dept==="ALL"||d==="ALL"||d===dept)&&(cat==="ALL"||c===cat)&&(!q||(card.getAttribute("data-search")||"").toLowerCase().indexOf(q)!==-1);card.hidden=!match;if(match)shown++;});if(count)count.textContent=shown+" article"+(shown>1?"s":"");}document.querySelectorAll("#deptFilters [data-dept]").forEach(function(b){b.addEventListener("click",function(){dept=b.getAttribute("data-dept");document.querySelectorAll("#deptFilters [data-dept]").forEach(function(x){x.classList.toggle("active",x===b);});apply();});});document.querySelectorAll("#catFilters [data-cat]").forEach(function(b){b.addEventListener("click",function(){cat=b.getAttribute("data-cat");document.querySelectorAll("#catFilters [data-cat]").forEach(function(x){x.classList.toggle("active",x===b);});apply();});});if(search)search.addEventListener("input",apply);apply();})();</script>';
+
+      const structuredData = {"@context":"https://schema.org","@type":"CollectionPage","name":"Actualités des courses en Sarthe, Mayenne et Maine-et-Loire","url":SITE+"/actualites","inLanguage":"fr-FR","mainEntity":{"@type":"ItemList","itemListElement":EDITORIAL_NEWS.map((item,index)=>({"@type":"ListItem","position":index+1,"name":item.title,"url":SITE+editorialNewsPath(item)}))}};
+      const portalCss = '<style>' +
+        'main:has(.news-portal){max-width:1220px;padding:18px 20px 60px}.news-portal{font-family:Inter,system-ui,sans-serif;color:#f1f5f9}.news-portal a{color:inherit;text-decoration:none}.news-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;margin-bottom:12px;border:1px solid #2b4562;border-radius:14px;background:#0d1b32}.news-brand{font-size:1.15rem;font-weight:900}.news-brand b{color:#f59e0b}.news-nav div{display:flex;gap:6px;flex-wrap:wrap}.news-nav div a{padding:7px 10px;border-radius:8px;color:#b8c7d6;font-size:.82rem;font-weight:700}.news-nav .active,.news-nav div a:hover{background:#263c5c;color:#fff}.news-ticker{display:flex;gap:12px;align-items:center;padding:10px 14px;margin-bottom:20px;border:1px solid #284766;border-radius:12px;background:linear-gradient(90deg,#152f51,#123549)}.news-ticker span{padding:4px 9px;border-radius:20px;background:#b45309;color:#fff;font-size:.7rem;font-weight:900;white-space:nowrap}.news-ticker a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.news-hero{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:20px}.hero-main,.hero-featured{padding:25px;border:1px solid #2a4260;border-radius:19px;background:linear-gradient(145deg,#132b4c,#0d1c34);box-shadow:0 12px 30px #0003}.hero-main label{display:inline-block;margin-bottom:12px;padding:5px 10px;border-radius:20px;background:#472b15;color:#ffd6a2;font-size:.72rem;font-weight:900;letter-spacing:.06em}.news-portal h1{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;margin:0 0 12px}.news-portal h2{font-size:1.25rem;line-height:1.25;margin:0;color:#fff}.hero-main>p,.hero-featured p{color:#bac9d9}.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.hero-stats div{padding:12px;border:1px solid #29415e;border-radius:11px;background:#0b1a2e}.hero-stats b{display:block;color:#fbbf24;font-size:1.4rem}.hero-stats small{color:#9eafc2;font-size:.72rem}.hero-featured{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(150deg,#543312,#182b45);border-color:#9b611e}.featured-date{margin-bottom:13px;color:#fbbf24;font-size:.75rem;font-weight:900}.hero-featured h2{margin-bottom:10px}.btn-primary,.sidebar-cta{display:inline-flex;justify-content:center;padding:11px 15px;border-radius:9px;background:#f59e0b;color:#211307!important;font-size:.84rem;font-weight:900}.controls-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px;margin-bottom:20px;border:1px solid #263d58;border-radius:14px;background:#10213a}.filter-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.filter-group strong{color:#9eafc2;font-size:.73rem;text-transform:uppercase}.filter-group button{padding:7px 10px;border:1px solid #324c6a;border-radius:8px;background:#142b49;color:#ccd8e5;font-size:.77rem;cursor:pointer}.filter-group button.active,.filter-group button:hover{border-color:#f59e0b;background:#633b13;color:#fff}.controls-bar input{min-width:190px;max-width:270px;padding:9px 11px;border:1px solid #324c6a;border-radius:8px;background:#08172b;color:#fff;font:inherit;font-size:.82rem}.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:20px;align-items:start}.section-header{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:13px}.section-header span,.section-header>a{color:#9eafc2;font-size:.78rem}.news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.news-card{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:16px;border:1px solid #263d58;border-radius:14px;background:#10213a}.news-card:hover{border-color:#b7791f;background:#142b49}.news-card[hidden]{display:none!important}.card-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:11px;color:#9eafc2;font-size:.72rem}.badge-dept,.badge-type{display:inline-block;margin-right:5px;padding:3px 7px;border-radius:6px;background:#243951;font-size:.68rem;font-weight:900}.dept-49{background:#123a55;color:#7dd3fc}.dept-53{background:#124235;color:#6ee7b7}.dept-72{background:#594012;color:#fcd34d}.dept-all{background:#35304f;color:#c4b5fd}.news-card h3{margin:0 0 9px;font-size:1.03rem;line-height:1.35}.news-card h3 a:hover{color:#fbbf24}.news-card p{margin:0 0 13px;color:#aebfd1;font-size:.84rem}.card-footer{display:flex;justify-content:space-between;gap:8px;padding-top:11px;border-top:1px solid #263d58;color:#9eafc2;font-size:.72rem}.btn-read{padding:6px 9px;border-radius:7px;background:#3d2a16;color:#ffd08c!important;font-weight:900}.result-stats{margin:10px 0;color:#9eafc2;font-size:.8rem}.result-stats strong{color:#fbbf24}.news-sidebar{display:flex;flex-direction:column;gap:14px}.side-widget,.runner-news{padding:16px;border:1px solid #263d58;border-radius:14px;background:#10213a}.side-widget h2{font-size:1.05rem}.agenda-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.agenda-item{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #263d58;border-radius:10px;background:#0b1a2e}.agenda-date{flex:0 0 42px;padding:5px 3px;border-radius:7px;background:#3b2a14;text-align:center}.agenda-date b,.agenda-date small,.agenda-item>span:last-child b,.agenda-item>span:last-child small{display:block}.agenda-date b{font-size:1.1rem}.agenda-date small{color:#fbbf24;font-size:.65rem}.agenda-poster{width:42px;height:50px;object-fit:cover;border-radius:5px}.agenda-item>span:last-child{min-width:0;font-size:.78rem}.agenda-item>span:last-child small{color:#9eafc2;font-size:.68rem}.sidebar-cta{width:100%;margin-top:12px}.side-widget p{color:#aebfd1;font-size:.82rem}.territory-tags{display:flex;gap:5px;flex-wrap:wrap}.territory-tags span{padding:5px 7px;border-radius:7px;background:#1b334d;font-size:.69rem}.side-link{display:block;padding:8px 0;border-top:1px solid #263d58;color:#f7c77b!important;font-size:.82rem}.runner-news{margin-top:22px}.runner-news ol{padding-left:20px;color:#aebfd1;font-size:.84rem}.runner-news li{margin:8px 0}.runner-news a{color:#f8cf8c!important}@media(max-width:980px){main:has(.news-portal){max-width:900px}.news-hero,.main-grid{grid-template-columns:1fr}.news-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){main:has(.news-portal){padding:12px 10px 48px}.news-nav{align-items:flex-start;flex-direction:column}.news-nav div{width:100%}.news-nav div a{font-size:.73rem;padding:6px 7px}.hero-main,.hero-featured{padding:18px}.hero-stats{gap:6px}.hero-stats div{padding:9px 6px}.hero-stats small{font-size:.64rem}.controls-bar{align-items:stretch}.filter-group{width:100%}.controls-bar input{max-width:none;width:100%}.news-grid,.news-sidebar{grid-template-columns:1fr;display:grid}}' +
+        '</style>';
+      const extraHead = '<script type="application/ld+json">' + JSON.stringify(structuredData).replace(/</g,"\\u003c") + '</script>' + portalCss;
       return new Response(layout({
-        title:"Actualités des courses en Sarthe, Mayenne et Maine-et-Loire | ELO COURSE",
-        description:"Bilans automatiques des résultats de courses sur route et courses nature en Sarthe, Mayenne et Maine-et-Loire, à partir des épreuves intégrées dans ELO COURSE.",
-        canonical:SITE+"/actualites",body
+        title:"Actualités running en Sarthe, Mayenne et Maine-et-Loire (49, 53, 72) | ELO COURSE",
+        description:"Suivez les actualités des courses locales, les résultats validés, les performances des coureurs et le calendrier running en Sarthe (72), Mayenne (53) et Maine-et-Loire (49).",
+        canonical:SITE+"/actualites",body,extraHead
       }),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
     } catch(e) {
       return new Response(layout({
