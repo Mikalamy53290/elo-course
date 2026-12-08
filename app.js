@@ -2406,3 +2406,5 @@ sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.
 })();
 
 })();
+
+/* Déploiement synchronisé avec les filtres des épreuves publiées du 08/12/2026. */
