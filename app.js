@@ -1422,6 +1422,9 @@ function parseMamertines(txt){
 // Le suffixe explicite prime sur une colonne sexe séparée éventuellement absente ou erronée.
 function parseCategorySex(value,sexValue){
   var raw=String(value||"").trim().toUpperCase().replace(/\s+/g,"");
+  // Les exports IPITOS indiquent parfois l'année de naissance après une barre :
+  // SEM/95, M0M/90, M3M/76, ESM/07. Ce suffixe n'est jamais un département.
+  raw=raw.replace(/\/(?:\d{2}|\d{4})$/,"");
   var m=raw.match(/^(CA|JU|ES|SE|MI|BE|PO|M\d{1,2})([MFH])?$/);
   if(!m)return {cat:"",sex:normalizeSex(sexValue)};
   var suffix=m[2]||"";
