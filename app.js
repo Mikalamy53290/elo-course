@@ -1813,9 +1813,30 @@ document.addEventListener("input",function(e){
 })();
 
 function sendGhostVirtualRaceTitles(){
-  var frame=document.getElementById("ghost-frame");if(!frame||!frame.contentWindow||!Array.isArray(S.races))return;
+  var frame=document.getElementById("ghost-frame");if(!frame||!frame.contentWindow||!Array.isArray(S.races)||!Array.isArray(S.runners))return;
   function getDistance(c){var raw=String(c.dist||c.distance||"").trim().replace(",",".");var d=parseFloat(raw);if(!(d>0)){var n=norm(raw);if(n.indexOf("semi")>=0)d=21.0975;else if(n.indexOf("marathon")>=0)d=42.195;}return Number.isFinite(d)&&d>0?d:0;}
-  var races=S.races.filter(function(c){return c&&c.id!=null&&Array.isArray(c.results)&&c.results.some(function(a){return a&&!a.pending;});}).map(function(c){return{id:String(c.id),name:String(c.name||c.nom||"Course"),date:String(c.date||""),distance:getDistance(c),participantCount:c.results.filter(function(a){return a&&!a.pending;}).length,type:String(c.type||c.discipline||c.category||"Course")};}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
+  function seconds(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v==null?"":v).trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(Number.isFinite)){var n=0;p.forEach(function(x){n=n*60+x;});return n;}}return 0;}
+  function format(t){t=Math.round(t);var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
+  function deptCode(c){var raw=String(c.department||c.departement||c.dept||"").trim(),n=norm(raw);if(raw==="49"||n.indexOf("maine et loire")>=0)return"49";if(raw==="53"||n==="mayenne")return"53";if(raw==="72"||n==="sarthe")return"72";return"";}
+  var runnersById=Object.create(null);S.runners.forEach(function(r){if(r&&r.id)runnersById[String(r.id)]=r;});
+  var races=S.races.filter(function(c){
+    if(!c||c.id==null||!Array.isArray(c.results)||!c.results.some(function(a){return a&&!a.pending;}))return false;
+    if(["49","53","72"].indexOf(deptCode(c))<0)return false;
+    return raceDiscipline(c)==="route"||raceDiscipline(c)==="nature";
+  }).map(function(c){
+    var bestH=null,bestF=null,valid=0,seen=Object.create(null);
+    (c.results||[]).forEach(function(a){
+      if(!a||a.pending||a.id==null||seen[String(a.id)])return;
+      var runner=runnersById[String(a.id)];if(!runner)return;
+      var t=seconds(a.time);if(!(t>0))return;
+      seen[String(a.id)]=1;valid++;
+      var sex=normalizeSex(runner.sex),item={time:t,timeText:format(t),name:String(runner.name||"Coureur")};
+      if(sex==="H"&&(!bestH||t<bestH.time))bestH=item;
+      if(sex==="F"&&(!bestF||t<bestF.time))bestF=item;
+    });
+    if(!valid)return null;
+    return{id:String(c.id),name:String(c.name||c.nom||"Course"),date:String(c.date||""),distance:getDistance(c),type:raceDiscipline(c),participantCount:valid,city:String(c.city||c.location||c.commune||""),department:deptCode(c),bestH:bestH,bestF:bestF};
+  }).filter(Boolean).sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
   try{frame.contentWindow.postMessage({type:"elo-ghost-virtual-races",races:races},"*");}catch(e){}
 }
 function sendGhostRaceTitles(){
