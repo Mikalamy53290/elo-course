@@ -2894,18 +2894,30 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
   function loadCommunes(code){
     return fetch("https://geo.api.gouv.fr/communes?codeDepartement="+code+"&fields=nom,centre&format=json").then(function(res){if(!res.ok)throw new Error("Communes indisponibles");return res.json();}).then(function(items){(items||[]).forEach(function(c){if(c&&c.nom&&c.centre&&Array.isArray(c.centre.coordinates)){communeIndex[code+"|"+norm(c.nom)]=[c.centre.coordinates[1],c.centre.coordinates[0]];}});});
   }
+  function validCoords(coords){
+    return Array.isArray(coords)&&coords.length===2&&Number.isFinite(Number(coords[0]))&&Number.isFinite(Number(coords[1]))&&Number(coords[0])>=-90&&Number(coords[0])<=90&&Number(coords[1])>=-180&&Number(coords[1])<=180;
+  }
   function coordsFor(r){
-    var code=String(r.department),city=norm(r.city);if(!city)return null;
-    if(communeIndex[code+"|"+city])return communeIndex[code+"|"+city];
+    var code=String(r.department),city=norm(r.city||r.commune||r.location||"");
+    if(city&&communeIndex[code+"|"+city]&&validCoords(communeIndex[code+"|"+city]))return communeIndex[code+"|"+city];
     var prefix=code+"|",keys=Object.keys(communeIndex).filter(function(k){return k.indexOf(prefix)===0;});
-    var matches=keys.filter(function(k){var n=k.slice(prefix.length);return n===city||n.indexOf(city+" ")===0||city.indexOf(n+" ")===0;});
-    return matches.length===1?communeIndex[matches[0]]:null;
+    if(city){
+      var matches=keys.filter(function(k){var n=k.slice(prefix.length);return n===city||n.indexOf(city+" ")===0||city.indexOf(n+" ")===0;});
+      if(matches.length===1&&validCoords(communeIndex[matches[0]]))return communeIndex[matches[0]];
+    }
+    /* Certaines anciennes courses n'ont pas de champ commune : on cherche alors un nom de commune explicite dans le nom de l'épreuve. */
+    var raceName=norm(r.name||r.nom||"");
+    if(raceName){
+      var named=keys.map(function(k){return{k:k,n:k.slice(prefix.length)};}).filter(function(x){return x.n.length>=4&&(" "+raceName+" ").indexOf(" "+x.n+" ")>=0&&validCoords(communeIndex[x.k]);}).sort(function(a,b){return b.n.length-a.n.length;});
+      if(named.length&&(!named[1]||named[0].n.length>named[1].n.length))return communeIndex[named[0].k];
+    }
+    return null;
   }
   function drawMarkers(items){
     if(!mapReady||!markerLayer)return;
     markerLayer.clearLayers();var located=0,missing=0;
     (items||[]).forEach(function(r){
-      var coords=coordsFor(r);if(!coords){missing++;return;}located++;
+      var coords=coordsFor(r);if(!validCoords(coords)){missing++;return;}located++;
       var selected=String(r.id)===selectedId,color=typeOf(r)==="nature"?"#2dd4bf":"#38bdf8";
       var marker=L.circleMarker(coords,{radius:selected?10:7,color:"#071529",weight:2,fillColor:selected?"#fbbf24":color,fillOpacity:1}).addTo(markerLayer);
       marker.bindTooltip(esc(r.name||"Course"),{direction:"top",className:"elo-tip"});
@@ -2923,8 +2935,17 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
     }).then(function(){
       return fetch("https://geo.api.gouv.fr/departements?code=53&code=72&code=49&fields=nom,code&format=geojson&geometry=contour").then(function(res){if(!res.ok)throw new Error("Contours indisponibles");return res.json();});
     }).then(function(geo){
-      deptLayer=L.geoJSON(geo,{style:function(f){var c=String(f.properties.code),color=c==="53"?"#38bdf8":c==="72"?"#60a5fa":"#2dd4bf";return{color:color,weight:2.2,opacity:.95,fillColor:color,fillOpacity:.08};},onEachFeature:function(f,l){var code=String(f.properties.code);l.bindTooltip(f.properties.nom+" ("+code+")",{sticky:true});l.on("click",function(){deptFilter=deptFilter===code?"all":code;root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.classList.toggle("active",b.dataset.prDept===deptFilter);});render();});}}).addTo(map);
-      map.fitBounds(deptLayer.getBounds(),{padding:[15,15]});drawMarkers(visible());
+      var features=geo&&Array.isArray(geo.features)?geo.features.filter(function(f){return f&&f.geometry&&f.geometry.coordinates&&f.properties;}):[];
+      if(features.length){
+        deptLayer=L.geoJSON({type:"FeatureCollection",features:features},{style:function(f){var c=String(f.properties.code||"");var color=c==="53"?"#38bdf8":c==="72"?"#60a5fa":"#2dd4bf";return{color:color,weight:2.2,opacity:.95,fillColor:color,fillOpacity:.08};},onEachFeature:function(f,l){var code=String(f.properties.code||"");l.bindTooltip((f.properties.nom||"Département")+" ("+code+")",{sticky:true});l.on("click",function(){if(!code)return;deptFilter=deptFilter===code?"all":code;root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.classList.toggle("active",b.dataset.prDept===deptFilter);});render();});}}).addTo(map);
+        var bounds=deptLayer.getBounds();
+        if(bounds&&bounds.isValid())map.fitBounds(bounds,{padding:[15,15]});
+        else map.setView([47.65,-0.28],8);
+      }else{
+        map.setView([47.65,-0.28],8);
+        note.textContent="Contours des départements indisponibles : affichage centré sur les départements 49, 53 et 72.";
+      }
+      drawMarkers(visible());
     }).catch(function(err){
       note.textContent="La carte n’a pas pu charger ses données cartographiques. Vérifie que Leaflet et les services de carte sont accessibles. ("+(err&&err.message?err.message:"erreur réseau")+")";
     }).finally(function(){mapLoading=false;setTimeout(function(){if(map)map.invalidateSize(true);},250);});
