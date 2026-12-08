@@ -86,8 +86,7 @@ async function getSections(env) {
       seen.add(view);
       const fullLabel = inner.match(/<span[^>]*class=["'][^"']*full[^"']*["'][^>]*>([\s\S]*?)<\/span>/i);
       const label = String((fullLabel ? fullLabel[1] : inner).replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim() || view);
-      if (view === "accueil") continue;
-      found.push({view,label,path:"/rubrique/"+slug(label)});
+      if (view === "accueil") continue;      found.push({view,label,path:"/rubrique/"+slug(label)});
     }
     return found;
   } catch (_) { return []; }
@@ -201,7 +200,85 @@ const EDITORIAL_NEWS = [
       {label:"Calendrier des courses à pied en Pays de la Loire – Twende",url:"https://twende.fr/courses/course-a-pied/pays-de-la-loire"}
     ]
   }
-];
+
+  {
+    slug:"sable-jeremy-brevard-defi-250-tours-decembre-2026",
+    date:"2026-12-05",
+    department:"Sarthe",
+    title:"À Sablé-sur-Sarthe, Jérémy Brévard prépare un défi de 250 tours de stade",
+    description:"Âgé de 46 ans, le coureur surnommé Pitch Run Run prévoit un défi de 100 km sur la piste et invite les habitants à l’accompagner sur quelques tours le 13 décembre.",
+    paragraphs:[
+      "Un défi d’endurance se prépare à Sablé-sur-Sarthe. Jérémy Brévard, 46 ans, connu sous le surnom de Pitch Run Run, prévoit de parcourir 250 tours de stade, soit l’équivalent de 100 km.",
+      "Le rendez-vous est annoncé pour le dimanche 13 décembre 2026. Le coureur propose aux habitants de Sablé et des environs de venir partager quelques tours avec lui, chacun à son rythme.",
+      "Au-delà de la performance individuelle, l’initiative met en avant le partage et l’encouragement autour d’un défi sportif local. Les horaires et les modalités pratiques sont à vérifier auprès de l’organisateur."
+    ],
+    sources:[
+      {label:"Ouest-France – actualité running et défi de Jérémy Brévard",url:"https://www.ouest-france.fr/sport/running/"}
+    ]
+  },
+  {
+    slug:"mayenne-l2a53-domine-cross-court-laval-decembre-2026",
+    date:"2026-12-06",
+    department:"Mayenne",
+    title:"Cross court à Laval : le L2A53 place cinq athlètes sur six possibles sur les podiums",
+    description:"Lors des championnats départementaux de cross court du 6 décembre 2026, Laval Agglo Athlétisme a dominé les podiums sur ses terres.",
+    paragraphs:[
+      "Les championnats départementaux de cross court se sont déroulés à Laval le dimanche 6 décembre 2026. À domicile, Laval Agglo Athlétisme (L2A53) a réalisé une journée particulièrement réussie.",
+      "Selon le compte rendu de la presse locale, le club a placé cinq de ses athlètes sur les six places de podium possibles. Cette présence massive illustre la densité de l’effectif mayennais sur les formats courts du cross-country.",
+      "Cette compétition ouvre une nouvelle séquence de la saison hivernale pour les clubs du département, avant les prochaines échéances de cross."
+    ],
+    sources:[
+      {label:"Ouest-France – résultats des championnats départementaux à Laval",url:"https://www.ouest-france.fr/sport/pays-de-la-loire/mayenne/"},
+      {label:"Ligue d’Athlétisme des Pays de la Loire",url:"https://paysdelaloire-athletisme.fr/"}
+    ]
+  },
+  {
+    slug:"maine-et-loire-trail-source-chapelle-genet-decembre-2026",
+    date:"2026-12-06",
+    department:"Maine-et-Loire",
+    title:"Trail de la Source : plus de 600 coureurs réunis à La Chapelle-du-Genêt",
+    description:"La 7e édition du Trail de la Source a rassemblé plus de 600 participants. Antoine Rochereau et Louise Emeriau se sont imposés sur la distance de 22 km.",
+    paragraphs:[
+      "La Chapelle-du-Genêt a accueilli la 7e édition du Trail de la Source le dimanche 6 décembre 2026. Plus de 600 coureurs ont pris le départ des différentes distances proposées.",
+      "Sur le parcours de 22 km, Antoine Rochereau s’est imposé chez les hommes et Louise Emeriau chez les femmes. Cette édition confirme l’ancrage de l’épreuve dans le calendrier des courses nature du Maine-et-Loire.",
+      "ELO COURSE suivra les résultats des courses nature du département afin de faire connaître les épreuves locales et les performances de leurs participants."
+    ],
+    sources:[
+      {label:"Ouest-France – reportage sur le Trail de la Source",url:"https://www.ouest-france.fr/sport/running/trail/"},
+      {label:"Actualités sportives du Maine-et-Loire",url:"https://www.ouest-france.fr/sport/pays-de-la-loire/maine-et-loire/"}
+    ]
+  },
+  {
+    slug:"angers-defi-24h-telethon-record-2026",
+    date:"2026-12-06",
+    department:"Maine-et-Loire",
+    title:"Défi 24 h d’Angers : plus de 5 900 participants et un record de kilomètres",
+    description:"L’édition 2026 du Défi 24 h au profit du Téléthon a réuni plus de 5 900 participants autour de l’étang Saint-Nicolas et dépassé les 86 000 km parcourus.",
+    paragraphs:[
+      "Le Défi 24 h Angers Téléthon a connu une édition 2026 exceptionnelle les 4 et 5 décembre autour de l’étang Saint-Nicolas. Selon le bilan communiqué par l’association organisatrice, plus de 5 900 personnes ont participé en courant ou en marchant.",
+      "Le collectif a parcouru plus de 86 000 km, dépassant le précédent record de l’événement. Les participants pouvaient effectuer les boucles de 5 ou 8 km à leur rythme, pendant tout ou partie des 24 heures.",
+      "Corentin Ragneau a parcouru 200 km en 24 heures et Véronique Bourdy 143 km. L’événement a également mobilisé 201 bénévoles et 120 partenaires. Le montant définitif reversé au Téléthon doit être communiqué ultérieurement par les organisateurs."
+    ],
+    sources:[
+      {label:"Bilan 2026 publié par l’association Défi 24 h Angers Téléthon",url:"https://www.infolocale.fr/associations/organisme-association-defi-24-h-angers-telethon-561304/article-angers-le-defi24h-angers-telethon-2026-bat-tous-les-records-92216"},
+      {label:"Ville d’Angers – présentation du Défi 24 h",url:"https://www.angers.fr/"}
+    ]
+  },
+  {
+    slug:"doue-en-anjou-premier-urban-trail-faluns-2027",
+    date:"2026-10-27",
+    department:"Maine-et-Loire",
+    title:"Doué-en-Anjou accueillera la première édition de l’Urban Trail des Faluns en avril 2027",
+    description:"Le nouvel événement est annoncé le 11 avril 2027 avec un trail de 23 km, une course de 10 km et une marche de 10 km au cœur du patrimoine douessin.",
+    paragraphs:[
+      "Une nouvelle épreuve fera son arrivée dans le calendrier du Maine-et-Loire au printemps 2027. L’Urban Trail des Faluns organisera sa première édition à Doué-en-Anjou le dimanche 11 avril.",
+      "La présentation touristique officielle annonce trois formats : un trail de 23 km, une course de 10 km et une marche de 10 km. Les parcours doivent mettre en valeur les paysages et le patrimoine local, notamment les faluns, les sites troglodytiques, le château et les vignobles.",
+      "Au moment de la mise à jour de la fiche officielle, les informations pratiques et les inscriptions étaient annoncées comme devant être communiquées prochainement. Il convient donc de consulter l’organisateur avant de préparer sa participation."
+    ],
+    sources:[
+      {label:"Anjou Tourisme – fiche officielle de l’Urban Trail des Faluns",url:"https://www.anjou-tourisme.com/fr/diffusio/agenda/urban-trail-des-faluns-doue-en-anjou_TFOFMAPDL049V50IUQI"}
+    ]
+  }];
 function editorialNewsPath(item) {
   return "/actualites/" + item.slug;
 }
@@ -227,8 +304,7 @@ function getNewsWeeks(data) {
     const monday = new Date(raceDate + "T12:00:00Z");
     monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
     const weekStart = monday.toISOString().slice(0,10);
-    if (!grouped.has(weekStart)) grouped.set(weekStart,{start:weekStart,races:[],totalResults:0});
-    const group = grouped.get(weekStart);
+    if (!grouped.has(weekStart)) grouped.set(weekStart,{start:weekStart,races:[],totalResults:0});    const group = grouped.get(weekStart);
     group.races.push({race,count:results.length});
     group.totalResults += results.length;
   }
@@ -397,8 +473,7 @@ async function routeSEO(request, env) {
     ].join("\n") + "\n";
     return new Response(robots, {
       status: 200,
-      headers: {
-        "content-type": "text/plain; charset=utf-8",
+      headers: {        "content-type": "text/plain; charset=utf-8",
         "cache-control": "public, max-age=3600"
       }
     });
@@ -567,8 +642,7 @@ async function routeSEO(request, env) {
     }
   }
 
-  if (path === "/courses-a-venir") {
-    try {
+  if (path === "/courses-a-venir") {    try {
       const upcoming = await getUpcomingCourses();
       const items = upcoming.map(c => "<li><strong><a href=\"" + esc(SITE+upcomingPath(c)) + "\">" + esc(c.race_name||"Course à venir") + "</a></strong> · " + esc(dateFR(c.race_date)) + " · " + esc(c.distance||"Distance à préciser") + " · " + esc(c.location||c.department||"Sarthe, Mayenne ou Maine-et-Loire") + "</li>").join("");
       const body = "<h1>Courses à venir en Sarthe, Mayenne et Maine-et-Loire</h1><p>Retrouvez les épreuves annoncées en Sarthe (72), Mayenne (53) et Maine-et-Loire (49), avec leurs dates, distances et informations publiques.</p><section class=\"panel\"><h2>Prochaines épreuves</h2>" + (upcoming.length ? "<ol class=\"list\">"+items+"</ol>" : "<p>Aucune course future n’est actuellement publiée dans le calendrier.</p>") + "</section><a class=\"cta\" href=\"/?view=upcoming\">Ouvrir le calendrier dans ELO COURSE</a><a href=\"/\">Retour à l’accueil</a>";
