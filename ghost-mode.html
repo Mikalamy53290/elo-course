@@ -2943,18 +2943,14 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
       mapReady=true;
       return Promise.all([
         Promise.all(["53","72","49"].map(function(code){return loadCommunes(code).catch(function(){return null;});})),
-        Promise.all(["53","72","49"].map(function(code){
-          return fetch("https://geo.api.gouv.fr/departements/"+code+"?fields=nom,code&format=geojson&geometry=contour")
-            .then(function(res){if(!res.ok)throw new Error("Contour "+code+" indisponible");return res.json();})
-            .catch(function(){return null;});
-        })).then(function(collections){
-          var features=[];
-          (collections||[]).forEach(function(item){
-            if(item&&item.type==="FeatureCollection"&&Array.isArray(item.features))features=features.concat(item.features);
-            else if(item&&item.type==="Feature")features.push(item);
-          });
-          return {type:"FeatureCollection",features:features};
-        })
+        fetch("https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/departements-version-simplifiee.geojson")
+          .then(function(res){if(!res.ok)throw new Error("Fichier GeoJSON des départements indisponible");return res.json();})
+          .then(function(collection){
+            var features=collection&&Array.isArray(collection.features)?collection.features.filter(function(f){
+              return f&&f.properties&&["49","53","72"].indexOf(String(f.properties.code))>=0&&f.geometry&&["Polygon","MultiPolygon"].indexOf(f.geometry.type)>=0;
+            }):[];
+            return {type:"FeatureCollection",features:features};
+          })
       ]);
     }).then(function(results){
       if(!mapReady)return;
