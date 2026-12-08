@@ -735,6 +735,36 @@
     .gv{color:#f3f6fa}.gv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:0 0 14px}.gv-head h2{margin:3px 0 7px;color:#fff}.gv-head p{margin:0;color:#b8c7d5;font-size:14px;max-width:720px}.gv-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;color:#278A50}.gv-tag,.gv-count,.gv-distance{display:inline-flex;align-items:center;border:1px solid #278a50;background:#203f3a;color:#ffd166;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;white-space:nowrap}.gv-panel{background:#102233;border:1px solid #294155;border-radius:12px;padding:14px;margin:12px 0}.gv-panel label{display:block;color:#dbe5ee;font-size:13px;font-weight:700;margin:0 0 7px}.gv-panel select,.gv-panel input[type=search]{width:100%;background:#0b1724!important;color:#f3f6fa!important;border:1px solid #355269!important;border-radius:8px;padding:11px 12px;margin:0 0 8px}.gv-muted{font-size:12px;color:#aab8c7;margin:5px 0}.gv-results{display:grid;gap:6px;max-height:260px;overflow:auto;margin:9px 0}.gv-runner-option,.gv-selected-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid #294155;border-radius:9px;background:#172b3d}.gv-runner-main{min-width:0;overflow-wrap:anywhere}.gv-runner-main strong{display:block;color:#fff;font-size:13px}.gv-runner-main small{display:block;color:#aab8c7;font-size:11px;margin-top:2px}.gv-add,.gv-remove{flex:none;border:1px solid #278a50;background:#203f3a;color:#ffd166;border-radius:7px;padding:7px 10px;font-size:12px;font-weight:800}.gv-add:disabled{opacity:.4;cursor:not-allowed}.gv-selected-head,.gv-race-title,.gv-time-row,.gv-actions,.gv-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.gv-selected-head strong{font-size:14px;color:#fff}.gv-selected{display:grid;gap:6px;margin:10px 0}.gv-selected-item{border-color:#355269}.gv-selected-item .gv-runner-main{display:flex;align-items:center;gap:9px}.gv-dot{width:11px;height:11px;border-radius:50%;flex:none;border:2px solid #fff}.gv-actions{justify-content:flex-start;margin-top:12px}.gv-status{font-size:12px;color:#ffd166;margin-top:8px;min-height:18px}.gv-race-title{margin-bottom:10px}.gv-race-title h3{margin:3px 0 0;font-size:18px;color:#fff}#gv-canvas{display:block;width:100%;height:auto;min-height:170px;border-radius:10px;background:#0b1724;border:1px solid #294155}.gv-controls{justify-content:flex-start;margin:12px 0 6px}.gv-speeds{display:flex;gap:5px;flex-wrap:wrap}.gv-speeds button{background:#172b3d;color:#dbe5ee;border:1px solid #355269;border-radius:7px;padding:7px 10px;font-size:12px}.gv-speeds button.active{background:#278A50;border-color:#278A50;color:#071B14;font-weight:900}#gv-timeline{width:100%;margin:12px 0 4px;accent-color:#278A50}.gv-time-row{font-size:11px;color:#aab8c7;font-variant-numeric:tabular-nums}.gv-ranking{display:grid;gap:6px;margin-top:10px}.gv-rank-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;gap:9px;background:#172b3d;border:1px solid #294155;border-radius:9px;padding:9px}.gv-rank-no{font:700 20px "Barlow Condensed",sans-serif;color:#ffd166}.gv-rank-name{font-size:13px;font-weight:800;color:#fff;overflow-wrap:anywhere}.gv-rank-meta{font-size:11px;color:#aab8c7}.gv-rank-time{font:700 17px "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}.gv-empty{padding:12px;color:#aab8c7;text-align:center;font-size:13px}.gv-footnote{font-size:11px;color:#91a4b5;margin:12px 2px}.gv .btn-primary{background:#278A50!important;color:#071B14!important;border-color:#278A50!important;font-weight:900}.gv .btn-secondary{background:#172b3d!important;color:#e5edf4!important;border:1px solid #456176!important;border-radius:8px;padding:9px 13px}@media(max-width:600px){.gv-head{display:block}.gv-tag{margin-top:9px}.gv-rank-row{grid-template-columns:24px minmax(0,1fr) auto}.gv-rank-row .gv-rank-meta{grid-column:2}.gv-rank-time{grid-column:3;grid-row:1/3}.gv-panel{padding:11px}}
 
   
+/* Carte et panneau records : présentation inspirée de la maquette fournie */
+#tab-records .pr-map-inspector{grid-template-columns:minmax(0,1.45fr) minmax(330px,.85fr);align-items:stretch}
+#tab-records .pr-map{height:590px;min-height:480px}
+#tab-records .pr-inspector{display:flex;flex-direction:column;min-height:590px}
+#tab-records .pr-inspector-content{padding:16px;display:grid;gap:12px}
+#tab-records .pr-selected-tags{display:flex;gap:7px;flex-wrap:wrap}
+#tab-records .pr-selected-tags span{padding:5px 9px;border-radius:8px;background:#075985;color:#e0f2fe;font-size:11px;font-weight:900}
+#tab-records .pr-selected-tags span+span{background:#123d3a;color:#8ce8d7;border:1px solid #286c65}
+#tab-records .pr-selected-title{margin:0;color:#fff;font-size:22px;line-height:1.2;font-weight:900}
+#tab-records .pr-selected-meta{margin:0;color:#9eb7ca;font-size:12px;line-height:1.5}
+#tab-records .pr-record-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#tab-records .pr-record{padding:13px;border:1px solid #294b64;border-radius:12px;background:linear-gradient(145deg,#172f43,#102437);min-width:0}
+#tab-records .pr-record small{display:block;color:#9eb7ca;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+#tab-records .pr-record strong{display:block;margin:7px 0 3px;color:#38bdf8;font-size:25px;font-weight:900;font-variant-numeric:tabular-nums}
+#tab-records .pr-record-f strong{color:#2dd4bf}
+#tab-records .pr-record span{display:block;color:#d4e1eb;font-size:11px;overflow-wrap:anywhere;line-height:1.4}
+#tab-records .pr-summary{padding:11px 13px;border:1px solid #294b64;border-radius:10px;background:#0b1c2b;color:#b9ccdc;font-size:12px}
+#tab-records .pr-summary b{color:#fff;font-size:17px}
+#tab-records .pr-disclaimer{margin:0;color:#8fa9bd;font-size:10px;line-height:1.55}
+#tab-records .pr-inspector-list-head{padding:12px 15px 0;border-top:1px solid rgba(126,165,190,.15);color:#e6f3fb;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+#tab-records .pr-races{max-height:300px}
+#tab-records .pr-race{width:100%;display:flex;text-align:left;justify-content:space-between;cursor:pointer}
+#tab-records .pr-race.active{border-color:#fbbf24;background:linear-gradient(110deg,#3a3422,#172f43)}
+#tab-records .pr-race-main{min-width:0;display:block}
+#tab-records .pr-race-main b{display:block;color:#f4f8fb;font-size:12px;line-height:1.35}
+#tab-records .pr-race-main small{display:block;margin-top:5px;color:#9eb5c7;font-size:10px;line-height:1.4}
+#tab-records .pr-race-best{flex:none;color:#dbeafe;font-size:11px;line-height:1.55;text-align:right;font-weight:800}
+#tab-records .pr-race-best i{font-style:normal;color:#38bdf8}
+@media(max-width:850px){#tab-records .pr-map-inspector{grid-template-columns:1fr}#tab-records .pr-map{height:430px;min-height:360px}#tab-records .pr-inspector{min-height:0}}
+@media(max-width:520px){#tab-records .pr-map{height:350px;min-height:320px}#tab-records .pr-record-grid{grid-template-columns:1fr 1fr}#tab-records .pr-selected-title{font-size:19px}}
 /* Course virtuelle — palette ELO COURSE : bleu nuit, vert sportif et or */
 #ghost-virtual{color:#F3F6FA}
 #ghost-virtual .gv-head h2,#ghost-virtual .gv-race-title h3{color:#F3F6FA}
@@ -830,26 +860,28 @@
         <div class="pr-stat"><small>Participants disponibles</small><strong id="pr-runners">—</strong><span>Comptés dans les épreuves listées</span></div>
         <div class="pr-stat"><small>Départements</small><strong>03</strong><span>72 · 53 · 49</span></div>
       </div>
-      <div class="pr-layout">
+      <div class="pr-tools">
+        <input id="pr-search" class="pr-search" type="search" placeholder="Rechercher une course ou une commune…" aria-label="Rechercher une course">
+        <button type="button" class="pr-filter active" data-pr-filter="all">Toutes</button>
+        <button type="button" class="pr-filter" data-pr-filter="route">Route</button>
+        <button type="button" class="pr-filter" data-pr-filter="nature">Nature</button>
+        <button type="button" class="pr-filter active" data-pr-dept="all">49 · 53 · 72</button>
+        <button type="button" class="pr-filter" data-pr-dept="53">53</button>
+        <button type="button" class="pr-filter" data-pr-dept="72">72</button>
+        <button type="button" class="pr-filter" data-pr-dept="49">49</button>
+      </div>
+      <div class="pr-layout pr-map-inspector">
         <div class="pr-map-card">
-          <div class="pr-card-head"><div><h3>Carte des trois départements</h3><p>Contours administratifs officiels · sélectionne une zone pour filtrer les épreuves quand leur département est renseigné.</p></div><span class="pr-live">CARTE</span></div>
-          <div id="pr-map" class="pr-map" role="img" aria-label="Carte de la Sarthe, de la Mayenne et du Maine-et-Loire"></div>
-          <div class="pr-map-note" id="pr-map-note">Chargement des contours officiels. Les tracés GPS ne sont affichés que lorsqu'un fichier de parcours réel est disponible.</div>
+          <div class="pr-card-head"><div><h3>Carte des courses</h3><p>Clique sur un point pour afficher les records de l’épreuve.</p></div><span class="pr-live">CARTE INTERACTIVE</span></div>
+          <div id="pr-map" class="pr-map" role="application" aria-label="Carte interactive des courses en Sarthe, Mayenne et Maine-et-Loire"></div>
+          <div class="pr-map-note" id="pr-map-note">Initialisation de la carte…</div>
         </div>
-        <div class="pr-list-card">
-          <div class="pr-card-head"><div><h3>Les courses disponibles</h3><p>Épreuves et volumes issus des résultats intégrés.</p></div><span class="pr-live" id="pr-count">0 ÉPREUVE</span></div>
-          <div class="pr-tools">
-            <input id="pr-search" class="pr-search" type="search" placeholder="Rechercher une course ou une commune…" aria-label="Rechercher une course">
-            <button type="button" class="pr-filter active" data-pr-filter="all">Toutes</button>
-            <button type="button" class="pr-filter" data-pr-filter="route">Route</button>
-            <button type="button" class="pr-filter" data-pr-filter="nature">Nature</button>
-            <button type="button" class="pr-filter" data-pr-dept="all">49 · 53 · 72</button>
-            <button type="button" class="pr-filter" data-pr-dept="53">53</button>
-            <button type="button" class="pr-filter" data-pr-dept="72">72</button>
-            <button type="button" class="pr-filter" data-pr-dept="49">49</button>
-          </div>
-          <div id="pr-races" class="pr-races"><div class="pr-empty">Ouverture du Mode Ghost… Les courses réelles seront chargées automatiquement.</div></div>
-        </div>
+        <aside class="pr-list-card pr-inspector" aria-live="polite">
+          <div class="pr-card-head"><div><h3>Records du parcours</h3><p>Choisis une course sur la carte ou dans la liste ci-dessous.</p></div><span class="pr-live" id="pr-count">0 ÉPREUVE</span></div>
+          <div id="pr-inspector-content" class="pr-inspector-content"><div class="pr-empty">En attente des courses ELO COURSE…</div></div>
+          <div class="pr-inspector-list-head">Courses affichées</div>
+          <div id="pr-races" class="pr-races"><div class="pr-empty">Chargement des courses réelles…</div></div>
+        </aside>
       </div>
       <div class="pr-integrity"><span aria-hidden="true">ⓘ</span><div><strong>Fiabilité des données.</strong> Cette première version n'invente ni chronos records, ni tracés GPX, ni positions GPS. La liste reprend les courses et résultats réellement transmis par ELO COURSE. Les records hommes/femmes et les parcours détaillés seront ajoutés à partir des données vérifiées correspondantes.</div></div>
     </section>
@@ -2807,37 +2839,104 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 <script>
 (function initGhostRecords(){
   "use strict";
-  var root=document.getElementById("tab-records");if(!root)return;
-  var races=[],typeFilter="all",deptFilter="all",map=null,deptLayer=null,markerLayer=null,mapReady=false,mapLoading=false,communeIndex={};
-  var list=document.getElementById("pr-races"),search=document.getElementById("pr-search"),total=document.getElementById("pr-total"),runners=document.getElementById("pr-runners"),count=document.getElementById("pr-count"),note=document.getElementById("pr-map-note");
+  var root=document.getElementById("tab-records");
+  if(!root)return;
+  var races=[],typeFilter="all",deptFilter="all",map=null,markerLayer=null,deptLayer=null,mapReady=false,mapLoading=false,selectedId=null,communeIndex=Object.create(null),leafletPromise=null;
+  var list=document.getElementById("pr-races"),search=document.getElementById("pr-search"),count=document.getElementById("pr-count"),note=document.getElementById("pr-map-note"),inspector=document.getElementById("pr-inspector-content");
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   function norm(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");}
   function typeOf(r){return r.type==="nature"?"nature":r.type==="route"?"route":"other";}
   function deptName(code){return code==="53"?"Mayenne":code==="72"?"Sarthe":code==="49"?"Maine-et-Loire":"Département non renseigné";}
   function visible(){var q=norm(search.value);return races.filter(function(r){var ok=typeFilter==="all"||typeOf(r)===typeFilter;var dep=deptFilter==="all"||String(r.department)===deptFilter;return ok&&dep&&(!q||norm([r.name,r.city,r.date,deptName(String(r.department))].join(" ")).indexOf(q)>=0);});}
-  function recordLine(label,item){return item?'<span><b>'+label+' :</b> '+esc(item.timeText)+' · '+esc(item.name)+'</span>':'<span><b>'+label+' :</b> non renseigné</span>';}
-  function render(){var shown=visible();count.textContent=shown.length+(shown.length>1?" ÉPREUVES":" ÉPREUVE");if(!shown.length){list.innerHTML='<div class="pr-empty">Aucune course trouvée pour ces filtres. Les courses sans commune ou département vérifiable ne sont pas placées au hasard sur la carte.</div>';drawMarkers([]);return;}
-    list.innerHTML=shown.map(function(r){var type=typeOf(r),typeLabel=type==="nature"?"Course nature":"Route";return '<article class="pr-race"><div><h4>'+esc(r.name||"Course sans nom")+'</h4><div class="pr-meta"><span><b>'+esc(r.date||"Date non renseignée")+'</b></span><span>'+esc(deptName(String(r.department)))+'</span><span>'+esc(r.city||"Commune non renseignée")+'</span><span>'+typeLabel+'</span><span>'+((Number(r.distance)>0)?esc(String(r.distance).replace(".",",")+" km"):"Distance à préciser")+'</span><span><b>'+Number(r.participantCount||0).toLocaleString("fr-FR")+'</b> résultats</span></div><div class="pr-meta">'+recordLine("Meilleur H intégré",r.bestH)+recordLine("Meilleur F intégré",r.bestF)+'</div></div><button type="button" class="pr-open" data-pr-open="'+esc(r.id)+'">Simuler ↗</button></article>';}).join("");
-    drawMarkers(shown);
+  function recordCard(label,item,cls){return '<div class="pr-record '+cls+'"><small>'+label+'</small><strong>'+(item?esc(item.timeText):"Non renseigné")+'</strong><span>'+(item?esc(item.name):"Aucun résultat sexué disponible dans les données intégrées")+'</span></div>';}
+  function showRace(r){
+    if(!r){inspector.innerHTML='<div class="pr-empty">Aucune course ne correspond aux filtres.</div>';return;}
+    selectedId=String(r.id);
+    inspector.innerHTML='<div class="pr-selected-tags"><span>'+esc(deptName(String(r.department)))+' ('+esc(r.department)+')</span><span>'+(typeOf(r)==="nature"?"Course nature":"Route")+'</span></div>'+
+      '<h2 class="pr-selected-title">'+esc(r.name||"Course sans nom")+'</h2>'+
+      '<p class="pr-selected-meta">'+esc(r.city||"Commune non renseignée")+' · '+esc(r.date||"Date non renseignée")+' · '+(Number(r.distance)>0?esc(String(r.distance).replace(".",",")+" km"):"Distance non renseignée")+'</p>'+
+      '<div class="pr-record-grid">'+recordCard("Meilleur temps hommes",r.bestH,"pr-record-h")+recordCard("Meilleur temps femmes",r.bestF,"pr-record-f")+'</div>'+
+      '<div class="pr-summary"><b>'+Number(r.participantCount||0).toLocaleString("fr-FR")+'</b> résultats reliés à cette épreuve</div>'+
+      '<p class="pr-disclaimer">Chronos calculés à partir des résultats intégrés à ELO COURSE. Ce sont les meilleurs temps présents dans la base, pas des records officiels certifiés. La carte localise la commune : aucun tracé GPX n’est inventé.</p>';
+    list.querySelectorAll("[data-pr-race]").forEach(function(el){el.classList.toggle("active",el.dataset.prRace===selectedId);});
+    if(mapReady){var found=visible().find(function(x){return String(x.id)===selectedId;});if(found){var c=coordsFor(found);if(c)map.panTo(c,{animate:true});}}
   }
-  function receive(items){races=Array.isArray(items)?items.filter(function(r){return r&&r.id!=null&&["49","53","72"].indexOf(String(r.department))>=0;}):[];var sum=races.reduce(function(a,r){return a+Math.max(0,Number(r.participantCount)||0);},0);total.textContent=races.length.toLocaleString("fr-FR");runners.textContent=sum.toLocaleString("fr-FR");render();if(!mapReady&&!mapLoading)loadMap();}
-  function loadScript(src){return new Promise(function(resolve,reject){if(window.L){resolve();return;}var existing=document.querySelector('script[data-pr-leaflet]');if(existing){existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});return;}var el=document.createElement("script");el.src=src;el.async=true;el.dataset.prLeaflet="1";el.onload=resolve;el.onerror=reject;document.head.appendChild(el);});}
-  function deptCodeFromName(name){var n=norm(name);return n==="mayenne"?"53":n==="sarthe"?"72":n==="maine et loire"?"49":"";}
-  function loadCommunes(code){return fetch("https://geo.api.gouv.fr/communes?codeDepartement="+code+"&fields=nom,centre&format=json").then(function(res){if(!res.ok)throw new Error("Communes indisponibles");return res.json();}).then(function(items){(items||[]).forEach(function(c){if(c&&c.nom&&c.centre&&Array.isArray(c.centre.coordinates)){communeIndex[code+"|"+norm(c.nom)]=[c.centre.coordinates[1],c.centre.coordinates[0]];}});});}
-  function coordsFor(r){var city=norm(r.city),code=String(r.department);if(!city)return null;var direct=communeIndex[code+"|"+city];if(direct)return direct;var keys=Object.keys(communeIndex).filter(function(k){return k.indexOf(code+"|")===0;});var match=keys.filter(function(k){var n=k.slice(3);return n===city||n.indexOf(city+" ")===0||city.indexOf(n+" ")===0;});return match.length===1?communeIndex[match[0]]:null;}
-  function drawMarkers(items){if(!mapReady||!markerLayer)return;markerLayer.clearLayers();var located=0,missing=0;(items||[]).forEach(function(r){var coords=coordsFor(r);if(!coords){missing++;return;}located++;var color=typeOf(r)==="nature"?"#2dd4bf":"#38bdf8";var marker=L.circleMarker(coords,{radius:7,color:"#071529",weight:2,fillColor:color,fillOpacity:.95}).addTo(markerLayer);var html='<strong>'+esc(r.name)+'</strong><br>'+esc(r.city)+' · '+esc(deptName(String(r.department)))+'<br>'+esc(r.date||"Date non renseignée")+' · '+(Number(r.distance)>0?esc(String(r.distance).replace(".",",")+" km"):"distance NC")+'<br><small>Meilleur H intégré : '+(r.bestH?esc(r.bestH.timeText):"NC")+'<br>Meilleur F intégré : '+(r.bestF?esc(r.bestF.timeText):"NC")+'</small>';marker.bindPopup(html);});note.textContent=located+" course(s) positionnée(s) à la commune déclarée. "+missing+" course(s) sans commune géographique reconnue. Les temps H/F sont les meilleurs chronos parmi les résultats intégrés, pas des records officiels certifiés.";}
-  function loadMap(){mapLoading=true;var css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);loadScript("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js").then(function(){
-      map=L.map("pr-map",{scrollWheelZoom:false,zoomControl:true}).setView([47.65,-0.28],8);L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO",maxZoom:17}).addTo(map);markerLayer=L.layerGroup().addTo(map);mapReady=true;
-      return Promise.all(["53","72","49"].map(loadCommunes)).then(function(){return fetch("https://geo.api.gouv.fr/departements?code=53&code=72&code=49&fields=nom,code&format=geojson&geometry=contour");});
-    }).then(function(res){if(!res.ok)throw new Error("Contours indisponibles");return res.json();}).then(function(geo){
-      deptLayer=L.geoJSON(geo,{style:function(f){var c=String(f.properties.code),color=c==="53"?"#38bdf8":c==="72"?"#60a5fa":"#2dd4bf";return{color:color,weight:2.4,opacity:.95,fillColor:color,fillOpacity:.10};},onEachFeature:function(f,l){var code=String(f.properties.code),name=f.properties.nom;l.bindTooltip(name+" ("+code+")",{sticky:true,direction:"top"});l.on("click",function(){deptFilter=deptFilter===code?"all":code;root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.classList.toggle("active",b.dataset.prDept===deptFilter);});render();});}}).addTo(map);map.fitBounds(deptLayer.getBounds(),{padding:[16,16]});drawMarkers(visible());setTimeout(function(){map.invalidateSize();},120);
-    }).catch(function(){note.textContent="Le fond de carte est chargé, mais la géolocalisation des communes est indisponible pour le moment. La liste des courses reste consultable.";}).finally(function(){mapLoading=false;});}
+  function render(){
+    var shown=visible();
+    count.textContent=shown.length+(shown.length>1?" ÉPREUVES":" ÉPREUVE");
+    if(!shown.length){list.innerHTML='<div class="pr-empty">Aucune course trouvée pour ces filtres.</div>';drawMarkers([]);showRace(null);return;}
+    list.innerHTML=shown.map(function(r){return '<button type="button" class="pr-race '+(String(r.id)===selectedId?"active":"")+'" data-pr-race="'+esc(r.id)+'"><span class="pr-race-main"><b>'+esc(r.name||"Course sans nom")+'</b><small>'+esc(r.city||"Commune non renseignée")+' · '+esc(r.date||"Date NC")+' · '+esc(deptName(String(r.department)))+'</small></span><span class="pr-race-best">'+(r.bestH?esc(r.bestH.timeText):"—")+' <i>H</i><br>'+(r.bestF?esc(r.bestF.timeText):"—")+' <i>F</i></span></button>';}).join("");
+    var current=shown.find(function(r){return String(r.id)===selectedId;})||shown[0];
+    showRace(current);drawMarkers(shown);
+  }
+  function receive(items){
+    races=Array.isArray(items)?items.filter(function(r){return r&&r.id!=null&&["49","53","72"].indexOf(String(r.department))>=0&&["route","nature"].indexOf(typeOf(r))>=0;}):[];
+    var sum=races.reduce(function(a,r){return a+Math.max(0,Number(r.participantCount)||0);},0);
+    var total=document.getElementById("pr-total"),runners=document.getElementById("pr-runners");
+    if(total)total.textContent=races.length.toLocaleString("fr-FR");
+    if(runners)runners.textContent=sum.toLocaleString("fr-FR");
+    render();
+  }
+  function loadLeaflet(){
+    if(window.L)return Promise.resolve();
+    if(leafletPromise)return leafletPromise;
+    leafletPromise=new Promise(function(resolve,reject){
+      var css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+      var sources=["https://unpkg.com/leaflet@1.9.4/dist/leaflet.js","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"],idx=0;
+      function attempt(){if(window.L){resolve();return;}if(idx>=sources.length){reject(new Error("Leaflet indisponible"));return;}
+        var el=document.createElement("script");el.src=sources[idx++];el.async=true;el.onload=function(){window.L?resolve():attempt();};el.onerror=attempt;document.head.appendChild(el);}
+      attempt();
+    });
+    return leafletPromise;
+  }
+  function loadCommunes(code){
+    return fetch("https://geo.api.gouv.fr/communes?codeDepartement="+code+"&fields=nom,centre&format=json").then(function(res){if(!res.ok)throw new Error("Communes indisponibles");return res.json();}).then(function(items){(items||[]).forEach(function(c){if(c&&c.nom&&c.centre&&Array.isArray(c.centre.coordinates)){communeIndex[code+"|"+norm(c.nom)]=[c.centre.coordinates[1],c.centre.coordinates[0]];}});});
+  }
+  function coordsFor(r){
+    var code=String(r.department),city=norm(r.city);if(!city)return null;
+    if(communeIndex[code+"|"+city])return communeIndex[code+"|"+city];
+    var prefix=code+"|",keys=Object.keys(communeIndex).filter(function(k){return k.indexOf(prefix)===0;});
+    var matches=keys.filter(function(k){var n=k.slice(prefix.length);return n===city||n.indexOf(city+" ")===0||city.indexOf(n+" ")===0;});
+    return matches.length===1?communeIndex[matches[0]]:null;
+  }
+  function drawMarkers(items){
+    if(!mapReady||!markerLayer)return;
+    markerLayer.clearLayers();var located=0,missing=0;
+    (items||[]).forEach(function(r){
+      var coords=coordsFor(r);if(!coords){missing++;return;}located++;
+      var selected=String(r.id)===selectedId,color=typeOf(r)==="nature"?"#2dd4bf":"#38bdf8";
+      var marker=L.circleMarker(coords,{radius:selected?10:7,color:"#071529",weight:2,fillColor:selected?"#fbbf24":color,fillOpacity:1}).addTo(markerLayer);
+      marker.bindTooltip(esc(r.name||"Course"),{direction:"top",className:"elo-tip"});
+      marker.on("click",function(){showRace(r);drawMarkers(visible());});
+    });
+    note.textContent=located+" course(s) positionnée(s) sur leur commune · "+missing+" sans commune reconnue. Les points indiquent la commune, pas le tracé GPS.";
+  }
+  function initMap(){
+    if(mapReady||mapLoading)return;mapLoading=true;
+    loadLeaflet().then(function(){
+      map=L.map("pr-map",{scrollWheelZoom:false,zoomControl:true}).setView([47.65,-0.28],8);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO",maxZoom:18}).addTo(map);
+      markerLayer=L.layerGroup().addTo(map);mapReady=true;
+      return Promise.all(["53","72","49"].map(loadCommunes));
+    }).then(function(){
+      return fetch("https://geo.api.gouv.fr/departements?code=53&code=72&code=49&fields=nom,code&format=geojson&geometry=contour").then(function(res){if(!res.ok)throw new Error("Contours indisponibles");return res.json();});
+    }).then(function(geo){
+      deptLayer=L.geoJSON(geo,{style:function(f){var c=String(f.properties.code),color=c==="53"?"#38bdf8":c==="72"?"#60a5fa":"#2dd4bf";return{color:color,weight:2.2,opacity:.95,fillColor:color,fillOpacity:.08};},onEachFeature:function(f,l){var code=String(f.properties.code);l.bindTooltip(f.properties.nom+" ("+code+")",{sticky:true});l.on("click",function(){deptFilter=deptFilter===code?"all":code;root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.classList.toggle("active",b.dataset.prDept===deptFilter);});render();});}}).addTo(map);
+      map.fitBounds(deptLayer.getBounds(),{padding:[15,15]});drawMarkers(visible());
+    }).catch(function(err){
+      note.textContent="La carte n’a pas pu charger ses données cartographiques. Vérifie que Leaflet et les services de carte sont accessibles. ("+(err&&err.message?err.message:"erreur réseau")+")";
+    }).finally(function(){mapLoading=false;setTimeout(function(){if(map)map.invalidateSize(true);},250);});
+  }
   root.querySelectorAll("[data-pr-filter]").forEach(function(b){b.addEventListener("click",function(){typeFilter=b.dataset.prFilter;root.querySelectorAll("[data-pr-filter]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
   root.querySelectorAll("[data-pr-dept]").forEach(function(b){b.addEventListener("click",function(){deptFilter=b.dataset.prDept;root.querySelectorAll("[data-pr-dept]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
   search.addEventListener("input",render);
-  list.addEventListener("click",function(e){var b=e.target.closest("[data-pr-open]");if(!b)return;var id=String(b.dataset.prOpen),tab=document.querySelector('[data-tab="virtual"]');if(tab)tab.click();var select=document.getElementById("gv-race");if(!select)return;var choose=function(){if(!Array.prototype.some.call(select.options,function(o){return o.value===id;}))return;select.value=id;select.dispatchEvent(new Event("change",{bubbles:true}));};if(Array.prototype.some.call(select.options,function(o){return o.value===id;})){choose();}else{var wait=function(ev){if(ev.source!==window.parent||!ev.data||ev.data.type!=="elo-ghost-virtual-races")return;window.removeEventListener("message",wait);setTimeout(choose,0);};window.addEventListener("message",wait);window.parent.postMessage({type:"elo-ghost-request-virtual-races"},"*");}});
-  document.querySelector('[data-tab="records"]')?.addEventListener("click",function(){if(!races.length)window.parent.postMessage({type:"elo-ghost-request-virtual-races"},"*");if(map){setTimeout(function(){map.invalidateSize();},100);}});
+  list.addEventListener("click",function(e){var b=e.target.closest("[data-pr-race]");if(!b)return;var r=visible().find(function(x){return String(x.id)===b.dataset.prRace;});if(r){showRace(r);drawMarkers(visible());}});
+  document.querySelectorAll('[data-tab="records"]').forEach(function(tab){tab.addEventListener("click",function(){
+    initMap();setTimeout(function(){if(map)map.invalidateSize(true);},300);
+    window.parent.postMessage({type:"elo-ghost-request-virtual-races"},"*");
+  });});
   window.addEventListener("message",function(e){if(e.source!==window.parent||!e.data||e.data.type!=="elo-ghost-virtual-races")return;receive(e.data.races);});
+  initMap();
   window.parent.postMessage({type:"elo-ghost-request-virtual-races"},"*");
 })();
 </script>
