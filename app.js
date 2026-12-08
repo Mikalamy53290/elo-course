@@ -1817,7 +1817,7 @@ function sendGhostVirtualRaceTitles(){
   function getDistance(c){var raw=String(c.dist||c.distance||"").trim().replace(",",".");var d=parseFloat(raw);if(!(d>0)){var n=norm(raw);if(n.indexOf("semi")>=0)d=21.0975;else if(n.indexOf("marathon")>=0)d=42.195;}return Number.isFinite(d)&&d>0?d:0;}
   function seconds(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v==null?"":v).trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(Number.isFinite)){var n=0;p.forEach(function(x){n=n*60+x;});return n;}}return 0;}
   function format(t){t=Math.round(t);var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?String(h).padStart(2,"0")+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");}
-  function deptCode(c){var raw=String(c.department||c.departement||c.dept||"").trim(),n=norm(raw);if(raw==="49"||n.indexOf("maine et loire")>=0)return"49";if(raw==="53"||n==="mayenne")return"53";if(raw==="72"||n==="sarthe")return"72";return"";}
+  function deptCode(c){var raw=String(c.department||c.departement||c.dept||"").trim(),n=norm(raw);if(/(^|\\D)49(\\D|$)/.test(raw)||n.indexOf("maine et loire")>=0)return"49";if(/(^|\\D)53(\\D|$)/.test(raw)||n.indexOf("mayenne")>=0)return"53";if(/(^|\\D)72(\\D|$)/.test(raw)||n.indexOf("sarthe")>=0)return"72";return"";}
   var runnersById=Object.create(null);S.runners.forEach(function(r){if(r&&r.id)runnersById[String(r.id)]=r;});
   var races=S.races.filter(function(c){
     if(!c||c.id==null||!Array.isArray(c.results)||!c.results.some(function(a){return a&&!a.pending;}))return false;
