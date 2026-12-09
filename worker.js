@@ -202,19 +202,22 @@ const EDITORIAL_NEWS = [
   },
   {
     slug:"sable-jeremy-brevard-defi-250-tours-decembre-2026",
-    date:"2026-12-05",
+    date:"2026-12-09",
     department:"Sarthe",
-    title:"À Sablé-sur-Sarthe, Jérémy Brévard prépare un défi de 250 tours de stade",
-    description:"Âgé de 46 ans, le coureur surnommé Pitch Run Run prévoit un défi de 100 km sur la piste et invite les habitants à l’accompagner sur quelques tours le 13 décembre.",
+    title:"Jérémy Brévard vise 100 km à Sablé-sur-Sarthe : 250 tours de stade le 13 décembre",
+    description:"À 46 ans, Jérémy Brévard, connu sous le surnom de Pitch Run Run, prépare un défi de 100 km sur piste à Sablé-sur-Sarthe. Les habitants sont invités à partager quelques tours avec lui le dimanche 13 décembre 2026.",
     paragraphs:[
-      "Un défi d’endurance se prépare à Sablé-sur-Sarthe. Jérémy Brévard, 46 ans, connu sous le surnom de Pitch Run Run, prévoit de parcourir 250 tours de stade, soit l’équivalent de 100 km.",
-      "Le rendez-vous est annoncé pour le dimanche 13 décembre 2026. Le coureur propose aux habitants de Sablé et des environs de venir partager quelques tours avec lui, chacun à son rythme.",
-      "Au-delà de la performance individuelle, l’initiative met en avant le partage et l’encouragement autour d’un défi sportif local. Les horaires et les modalités pratiques sont à vérifier auprès de l’organisateur."
+      "À Sablé-sur-Sarthe, Jérémy Brévard prépare un défi d’endurance impressionnant : parcourir 250 tours de stade, soit 100 kilomètres sur piste. Le rendez-vous est annoncé pour le dimanche 13 décembre 2026.",
+      "Âgé de 46 ans et connu dans le monde du running sous le surnom de Pitch Run Run, le coureur sabolien s’attaque à une distance qui demande de la patience, de la régularité et une solide détermination. Sur une piste, les 250 tours représentent un effort aussi bien physique que mental.",
+      "Ce défi ne se veut pas seulement individuel. Jérémy invite les habitants de Sablé-sur-Sarthe et des environs à venir partager quelques tours avec lui, chacun à son rythme. Les personnes qui le souhaitent pourront ainsi l’encourager et prendre part à leur manière à cette journée sportive.",
+      "Le 100 km est une distance que Jérémy connaît déjà. Son profil de résultats auprès de la Fédération Française d’Athlétisme recense notamment un 100 km bouclé en 12 h 32 à Crevin en 2025, puis une performance de 12 h 19 min 19 s à Steenwerck en 2026. Ce nouveau défi sur piste s’inscrit donc dans la continuité de son expérience des longues distances.",
+      "À quelques jours du rendez-vous, ELO COURSE met en lumière cette initiative locale qui associe endurance et partage. Les habitants qui souhaitent venir soutenir Jérémy pourront se renseigner auprès de lui ou de l’organisateur avant de se déplacer."
     ],
     sources:[
-      {label:"Ouest-France – actualité running et défi de Jérémy Brévard",url:"https://www.ouest-france.fr/sport/running/"}
+      {label:"Fédération Française d’Athlétisme – profil et résultats de Jérémie Brévard",url:"https://www.athle.fr/athletes/2439521/resultats"},
+      {label:"Actu.fr – portrait vidéo de Jérémy Brévard lors d’un précédent défi en Sarthe",url:"https://www.dailymotion.com/video/xbq670i"}
     ]
-  },
+  }
   {
     slug:"mayenne-l2a53-domine-cross-court-laval-decembre-2026",
     date:"2026-12-06",
@@ -296,8 +299,27 @@ function editorialNewsPath(item) {
   return "/actualites/" + item.slug;
 }
 function editorialNewsArticle(item) {
+  const sources = item.sources.map(s => "<li><a class=\"source-preview-link\" href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\"><span>" + esc(s.label) + "</span><span class=\"source-hover-card\" role=\"tooltip\"><strong>Source et informations complémentaires</strong><span>" + esc(item.description || "Consulter cette source externe pour les informations complémentaires.") + "</span><small>La page complète s’ouvre uniquement si vous cliquez sur le lien.</small></span></a></li>").join("");
+  if (item.slug === "sable-jeremy-brevard-defi-250-tours-decembre-2026") {
+    const sections = item.paragraphs.map((p,index) => {
+      const heading = index === 0 ? "<h2>Un défi de 100 km sur la piste</h2>" :
+        index === 2 ? "<h2>Un défi à partager avec les habitants</h2>" :
+        index === 3 ? "<h2>Un coureur habitué aux longues distances</h2>" :
+        index === 4 ? "<h2>Un rendez-vous sportif à Sablé-sur-Sarthe</h2>" : "";
+      return heading + "<p>" + esc(p) + "</p>";
+    }).join("");
+    const content = '<article class="story-card jeremy-story"><div class="story-meta"><span>Portrait · Défi d’endurance</span><span>Sarthe (72)</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
+      '<div class="jeremy-feature" role="img" aria-label="Illustration du défi de 250 tours de stade, soit 100 kilomètres"><div class="jeremy-feature-kicker">LE DÉFI DE PITCH RUN RUN</div><div class="jeremy-feature-number">250</div><div class="jeremy-feature-label">TOURS DE STADE</div><div class="jeremy-feature-distance">100 KM · SABLÉ-SUR-SARTHE</div><div class="jeremy-feature-date">DIMANCHE 13 DÉCEMBRE 2026</div></div>' +
+      '<p class="jeremy-lead">250 tours, 100 kilomètres et une journée placée sous le signe de l’endurance et du partage : Jérémy Brévard prépare un nouveau défi à Sablé-sur-Sarthe.</p>' +
+      '<div class="jeremy-stats"><div><strong>250</strong><span>tours de piste</span></div><div><strong>100 km</strong><span>distance annoncée</span></div><div><strong>13 déc.</strong><span>rendez-vous 2026</span></div></div>' +
+      '<div class="story-body jeremy-body">' + sections + '</div>' +
+      '<div class="jeremy-invite"><strong>Envie de l’encourager ?</strong><p>Les habitants de Sablé et des environs sont invités à venir partager quelques tours avec Jérémy, chacun à son rythme.</p></div>' +
+      '<div class="jeremy-practical"><strong>Informations pratiques</strong><div><span>Date annoncée</span><b>Dimanche 13 décembre 2026</b></div><div><span>Lieu</span><b>Sablé-sur-Sarthe (Sarthe)</b></div><div><span>Défi</span><b>250 tours · 100 km</b></div><p>Les horaires et le point précis de rendez-vous ne figurent pas dans les informations actuellement disponibles. Il est préférable de les vérifier auprès de Jérémy ou de l’organisateur avant de se déplacer.</p></div>' +
+      '<section class="story-sources"><h2>Pour aller plus loin</h2><ul>' + sources + '</ul></section>' +
+      '<div class="story-actions"><a class="story-button" href="/actualites">Toutes les actualités</a><a class="story-button secondary" href="/courses-a-venir">Courses à venir</a></div></article>';
+    return newsSubpageShell({eyebrow:"À la une · Running en Sarthe",title:item.title,subtitle:item.description,meta:"Sablé-sur-Sarthe · Sarthe (72)",content,asideTitle:"Le défi en bref",asideText:"Jérémy Brévard, alias Pitch Run Run, annonce 250 tours de stade, soit 100 km, le dimanche 13 décembre 2026 à Sablé-sur-Sarthe."});
+  }
   const paragraphs = item.paragraphs.map(p => "<p>" + esc(p) + "</p>").join("");
-  const sources = item.sources.map(s => "<li><a class=\"source-preview-link\" href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\"><span>" + esc(s.label) + "</span><span class=\"source-hover-card\" role=\"tooltip\"><strong>Aperçu de la source</strong><span>" + esc(item.description || "Consulter cette source externe pour les informations complémentaires.") + "</span><small>La page complète s’ouvre uniquement si vous cliquez sur le lien.</small></span></a></li>").join("");
   const content = '<article class="story-card"><div class="story-meta"><span>Compte rendu</span><span>' + esc(item.department) + '</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
     '<div class="story-body">' + paragraphs + '</div><section class="story-sources"><h2>Sources et informations complémentaires</h2><ul>' + sources + '</ul></section>' +
     '<div class="story-actions"><a class="story-button" href="/actualites">Toutes les actualités</a><a class="story-button secondary" href="/rubrique/classement">Classement ELO</a></div></article>';
@@ -527,7 +549,7 @@ async function routeSEO(request, env) {
       description:editorialItem.description,
       canonical:SITE+editorialNewsPath(editorialItem),
       body:editorialNewsArticle(editorialItem),
-      extraHead:NEWS_SUBPAGE_CSS
+      extraHead:NEWS_SUBPAGE_CSS + (editorialItem.slug === "sable-jeremy-brevard-defi-250-tours-decembre-2026" ? '<style>.jeremy-feature{position:relative;overflow:hidden;margin:4px 0 22px;padding:26px 22px 22px;border:1px solid #a96520;border-radius:18px;text-align:center;background:radial-gradient(circle at 50% 40%,#5a3a1c 0,#182d47 52%,#0b1a2e 100%);box-shadow:inset 0 0 35px #f59e0b12}.jeremy-feature:before,.jeremy-feature:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #f59e0b33;border-radius:50%;left:50%;top:48%;transform:translate(-50%,-50%);pointer-events:none}.jeremy-feature:after{width:280px;height:280px;border-style:dashed;opacity:.5}.jeremy-feature>*{position:relative;z-index:1}.jeremy-feature-kicker{color:#ffd08c;font-size:.72rem;font-weight:900;letter-spacing:.14em}.jeremy-feature-number{margin:4px 0 -12px;color:#fff;font-size:clamp(5rem,16vw,8.5rem);font-weight:950;line-height:1;letter-spacing:-.07em;text-shadow:0 7px 25px #0008}.jeremy-feature-label{color:#fbbf24;font-size:clamp(1rem,3vw,1.35rem);font-weight:950;letter-spacing:.2em}.jeremy-feature-distance{margin-top:16px;color:#e5edf6;font-size:.82rem;font-weight:800}.jeremy-feature-date{display:inline-block;margin-top:14px;padding:7px 12px;border:1px solid #f59e0b66;border-radius:30px;background:#f59e0b18;color:#ffdb9c;font-size:.75rem;font-weight:900}.jeremy-lead{margin:0 0 20px;color:#fff;font-size:1.13rem;line-height:1.65;font-weight:650}.jeremy-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:20px 0 26px}.jeremy-stats div{padding:14px 8px;border:1px solid #385575;border-radius:12px;background:#0b1a2e;text-align:center}.jeremy-stats strong,.jeremy-stats span{display:block}.jeremy-stats strong{color:#fbbf24;font-size:1.55rem;font-weight:950}.jeremy-stats span{margin-top:3px;color:#b9c9d9;font-size:.72rem}.jeremy-body h2{margin:26px 0 9px;color:#fff;font-size:1.25rem}.jeremy-body h2:first-child{margin-top:0}.jeremy-invite{margin-top:24px;padding:18px;border-left:4px solid #f59e0b;border-radius:0 12px 12px 0;background:#3a2a17;color:#ffe1b4}.jeremy-invite strong{font-size:1rem}.jeremy-invite p{margin:6px 0 0;color:#f5d9b2}.jeremy-practical{margin-top:16px;padding:18px;border:1px solid #385575;border-radius:13px;background:#0b1a2e}.jeremy-practical>strong{display:block;margin-bottom:12px;color:#fbbf24;font-size:1.05rem}.jeremy-practical div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #29415e}.jeremy-practical div span{color:#aebfd1}.jeremy-practical div b{text-align:right;color:#fff}.jeremy-practical p{margin:12px 0 0;color:#aebfd1;font-size:.82rem}@media(max-width:520px){.jeremy-feature{padding:22px 12px}.jeremy-stats{gap:6px}.jeremy-stats div{padding:11px 4px}.jeremy-stats strong{font-size:1.25rem}.jeremy-stats span{font-size:.66rem}.jeremy-practical div{align-items:flex-start;flex-direction:column;gap:3px}.jeremy-practical div b{text-align:left}}</style>' : '') + '<script type="application/ld+json">' + JSON.stringify({"@context":"https://schema.org","@type":"NewsArticle","headline":editorialItem.title,"description":editorialItem.description,"datePublished":editorialItem.date+"T09:00:00+01:00","dateModified":editorialItem.date+"T09:00:00+01:00","mainEntityOfPage":{"@type":"WebPage","@id":SITE+editorialNewsPath(editorialItem)},"author":{"@type":"Organization","name":"ELO COURSE"},"publisher":{"@type":"Organization","name":"ELO COURSE","url":SITE+"/"},"articleSection":"Actualités running","inLanguage":"fr-FR"}).replace(/</g,"\\u003c") + '</script>'
     }),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
   }
   if (path === "/actualites" || path === "/actualites/") {
