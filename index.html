@@ -1000,6 +1000,11 @@ header.brand{width:calc(100% - 178px);max-width:1100px;margin:0 0 0 178px;paddin
     var match=location.hash.match(/^#ghost=([a-z-]+)$/);
     if(!match)return;
     var tab=match[1],map={"duel":"duel","toi-vs-toi":"toivstoi","course-virtuelle":"virtual","calculateur-allure":"allure","parcours-records":"records"};
+    var ghostView=document.getElementById("v-ghost");
+    if(ghostView&&!ghostView.classList.contains("on")){
+      var ghostNav=document.querySelector('[data-act="view"][data-v="ghost"]');
+      if(ghostNav)ghostNav.click();
+    }
     if(map[tab]&&frame.contentWindow)frame.contentWindow.postMessage({type:"elo-ghost-set-tab",tab:map[tab]},"*");
   }
   window.addEventListener("message",function(event){
@@ -1010,6 +1015,7 @@ header.brand{width:calc(100% - 178px);max-width:1100px;margin:0 0 0 178px;paddin
     history.pushState({ghostTab:tab},"","#ghost="+reverse[tab]);
   });
   frame.addEventListener("load",tabFromHash);
+  window.addEventListener("DOMContentLoaded",tabFromHash,{once:true});
   window.addEventListener("hashchange",tabFromHash);
   window.addEventListener("popstate",tabFromHash);
 })();
