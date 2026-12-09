@@ -189,14 +189,15 @@ const EDITORIAL_NEWS = [
     date:"2026-11-28",
     department:"Sarthe",
     title:"À Guécélard, la première édition du Guécé’yard rassemble plus de 400 participants",
-    description:"La nouvelle course de 6,7 km organisée à Guécélard a attiré plus de 400 inscrits lors de sa première édition, le 28 novembre 2026.",
+    description:"Pour sa première édition, le Guécé’yard a enregistré 403 inscrits et 277 coureurs au départ à Guécélard, le 28 novembre 2026.",
     paragraphs:[
       "La Sarthe a accueilli un nouveau rendez-vous de course à pied le samedi 28 novembre 2026 : le Guécé’yard, organisé à Guécélard sur une distance de 6,7 km.",
-      "Pour cette première édition, plus de 400 personnes étaient inscrites. Ce lancement réussi témoigne de l’intérêt pour les épreuves locales à taille humaine, où la convivialité compte autant que le chronomètre.",
-      "Une nouvelle édition pourrait être organisée l’année suivante. ELO COURSE continuera de suivre les courses sur route et les courses nature du département."
+      "Le comité organisateur annonce 403 inscrits au total. À 9 h, 277 athlètes se sont élancés. La course proposait plusieurs formules : un défi en solo, des équipes de deux ou trois, et des équipes de quatre à six.",
+      "Le suivi de la journée montre l’endurance demandée par le format : 245 concurrents étaient encore sur le circuit à 14 h, puis 182 à 18 h. Le Guécé’yard a ainsi lancé un nouveau rendez-vous solidaire dans le calendrier sarthois."
     ],
     sources:[
-      {label:"Ouest-France – la première édition du Guécé’yard à Guécélard",url:"https://www.ouest-france.fr/sport/running/"}
+      {label:"Comité des Fêtes de Guécélard – bilan officiel du Guécé’yard",url:"https://guecelardenfetes.com/5-decembre-2026-le-gueceyard-67/"},
+      {label:"Comité des Fêtes de Guécélard – galerie photos et vidéos",url:"https://guecelardenfetes.com/photos/"}
     ]
   },
   {
@@ -300,6 +301,91 @@ const EDITORIAL_NEWS = [
     ]
   },
   {
+    slug:"maine-et-loire-corrida-tim-muco-meo-bouzille-decembre-2026",
+    date:"2026-12-09",
+    department:"Maine-et-Loire",
+    title:"À Bouzillé, une première corrida solidaire pour Timéo et la recherche contre la mucoviscidose",
+    description:"La Corrida de la Tim Muco Méo se tient samedi 12 décembre à Bouzillé : 8,4 km pour les adultes et courses jeunes, au cœur du marché de Noël.",
+    paragraphs:[
+      "Bouzillé accueillera samedi 12 décembre la première Corrida de la Tim Muco Méo. L’association Tous ensemble avec la Tim Muco Méo ajoute ce rendez-vous sportif à la troisième édition de son marché de Noël, dans une journée placée sous le signe de la convivialité et de la solidarité.",
+      "Les enfants prendront le départ à 17 h pour 700 mètres. Les adolescents disposeront d’un parcours de 2,1 km, tandis que la course adultes proposera deux boucles de 4,2 km, soit 8,4 km au total, avec un départ à 18 h. L’épreuve adulte n’est pas chronométrée : l’objectif est de courir ensemble et de soutenir la cause.",
+      "Deux euros sur chaque dossard adulte seront reversés à l’association Grégory Lemarchal. Le marché de Noël, les animations, la restauration et les stands permettront de prolonger la soirée. Les inscriptions sont obligatoires pour la course adulte et la billetterie annonce une clôture le 10 décembre à 19 h."
+    ],
+    sources:[
+      {label:"Organisateur – Tous ensemble avec la Tim Muco Méo",url:"https://tousensembleaveclatimmucomeo.fr/"},
+      {label:"Inscriptions et programme – Klikego",url:"https://www.klikego.com/inscription/corrida-de-la-tim-muco-meo-2026/running-course-a-pied/1786942826595-1"},
+      {label:"Commune d’Orée-d’Anjou – marché et corrida de Noël",url:"https://www.oreedanjou.fr/events/event/marche-de-noel-tim-muco-meo/"}
+    ]
+  },
+  {
+    slug:"sarthe-cross-houssay-spay-decembre-2026",
+    date:"2026-12-09",
+    department:"Sarthe",
+    title:"Le Cross du Houssay revient à Spay le 20 décembre avec quatre formats",
+    description:"La 15e édition du Cross du Houssay est annoncée dimanche 20 décembre au Domaine du Houssay, à Spay, avec des courses pour les jeunes, les adultes et une boucle familiale.",
+    paragraphs:[
+      "Le Domaine du Houssay accueillera dimanche 20 décembre la 15e édition de son cross. Le rendez-vous est annoncé à partir de 10 h par la commune de Spay et le Comité Sarthe Athlétisme.",
+      "Le programme comprend quatre formats : un cross court, une épreuve pour les benjamins et minimes, un cross long et une boucle des familles. Cette dernière est ouverte aux adultes et aux enfants, sans dossard ni classement : il suffit de se présenter au départ.",
+      "Les inscriptions aux épreuves compétitives sont annoncées sur Klikego. Pour la boucle familiale, aucune inscription n’est nécessaire. Le rendez-vous offre une occasion de retrouver les clubs et les coureurs du département avant les fêtes."
+    ],
+    sources:[
+      {label:"Comité Sarthe Athlétisme – programme officiel du Cross du Houssay",url:"https://comite72athletisme.sportsregions.fr/evenements/2026/12/20/cross-du-houssay-spay-2565636"},
+      {label:"Commune de Spay – annonce de l’événement",url:"https://spay.fr/event/cross-du-houssay/"}
+    ]
+  },
+  {
+    slug:"mayenne-corrida-chateau-gontier-decembre-2026",
+    date:"2026-12-09",
+    department:"Mayenne",
+    title:"La Corrida de Château-Gontier affiche complet pour ses 5 et 10 km du 27 décembre",
+    description:"La 39e Corrida de Château-Gontier se déroulera dimanche 27 décembre. Les deux courses de 5 et 10 km sont annoncées complètes, avec une bourse d’échange de dossards.",
+    paragraphs:[
+      "La Corrida de Château-Gontier retrouvera les rues du centre-ville dimanche 27 décembre 2026 pour sa 39e édition. Le rendez-vous fait partie des grands classiques de fin d’année en Mayenne et attire habituellement un peloton important.",
+      "Deux courses mesurées et qualificatives sont au programme : le 5 km à 14 h et le 10 km Serge et Brigitte Heuvelinne à 15 h 15. La plateforme officielle d’inscription indique que les deux formats sont complets. Une bourse d’échange de dossards est proposée pour les coureurs qui souhaitent céder ou récupérer une place.",
+      "Le retrait des dossards est prévu à la salle des fêtes, avenue Carnot, le jour de la course entre 9 h 30 et 14 h 30. Les coureurs doivent consulter la page de l’organisateur pour les dernières consignes et les disponibilités de la bourse."
+    ],
+    sources:[
+      {label:"Inscriptions officielles – Klikego / UPAC",url:"https://www.klikego.com/inscription/corrida-chateau-gontier-2026/running-course-a-pied/1789369836432-1"},
+      {label:"UPAC – site du club organisateur",url:"https://upac.asso.fr/"}
+    ]
+  },
+  {
+    slug:"sarthe-corrida-arnage-janvier-2027",
+    date:"2026-12-09",
+    department:"Sarthe",
+    title:"La Corrida d’Arnage ouvrira l’année running sarthoise le 3 janvier 2027",
+    description:"La Corrida d’Arnage est programmée dimanche 3 janvier 2027 avec des courses de 5 et 10 km au cœur de la commune.",
+    paragraphs:[
+      "Après les fêtes, les coureurs sarthois retrouveront rapidement un rendez-vous bien installé : la Corrida d’Arnage, programmée dimanche 3 janvier 2027. La compétition est inscrite au calendrier de la Fédération Française d’Athlétisme.",
+      "Le programme annonce un 5 km et un 10 km sur route. La fiche FFA confirme notamment le départ du 5 km à 13 h 30 et précise que le parcours effectue un tour en ville. Les informations détaillées du 10 km et les dernières modalités sont à vérifier auprès de l’organisateur.",
+      "La Corrida d’Arnage constitue l’un des premiers rendez-vous de la nouvelle année dans la Sarthe. Les coureurs peuvent retrouver le règlement et les informations pratiques sur le site officiel de l’épreuve."
+    ],
+    sources:[
+      {label:"Fédération Française d’Athlétisme – fiche compétition",url:"https://www.athle.fr/competitions/742846904843688846609831380831270840"},
+      {label:"Site officiel de la Corrida d’Arnage",url:"https://www.arnagecorrida.com/"}
+    ]
+  },
+  {
+    slug:"sarthe-cross-ouest-france-44e-edition-janvier-2027",
+    date:"2026-12-09",
+    department:"Sarthe",
+    title:"Le Cross Ouest-France prépare sa 44e édition à l’Arche de la Nature au Mans",
+    description:"Du 15 au 17 janvier 2027, le Cross Ouest-France revient pour trois jours au Mans. L’organisation annonce 27 courses et un programme ouvert aux clubs, aux familles et aux scolaires.",
+    image:"https://www.cross-ouestfrance.fr/media/uploaded/sites/26482/kcupload/images/%C2%A9REMI_BLOMME-258.jpg",
+    imageAlt:"Photo d’archive du Cross Ouest-France : deux coureurs disputent un cross dans la boue",
+    imageCredit:"Photo d’archive du Cross Ouest-France — © Rémi Blomme.",
+    paragraphs:[
+      "Le Cross Ouest-France retrouvera l’Arche de la Nature, au Mans, du vendredi 15 au dimanche 17 janvier 2027. Cette 44e édition s’annonce comme l’un des grands rendez-vous de l’hiver sportif dans la Sarthe.",
+      "L’organisation annonce trois jours de compétition, 27 courses et près de 10 000 participants attendus. Le programme s’adresse à plusieurs publics : cross, courses nature, courses scolaires, marche nordique, relais Open et entreprises, ainsi qu’une boucle des familles.",
+      "Les inscriptions sont ouvertes sur le site officiel. Les clubs peuvent également consulter les documents d’engagement et le règlement de l’édition 2027. Les horaires précis et les formats sont à vérifier dans le programme actualisé avant le déplacement."
+    ],
+    sources:[
+      {label:"Site officiel du Cross Ouest-France – édition 2027",url:"https://www.cross-ouestfrance.fr/"},
+      {label:"Inscriptions et informations pratiques",url:"https://www.cross-ouestfrance.fr/en-savoir-plus/inscriptions-166941"},
+      {label:"Annonce officielle de la 44e édition",url:"https://www.cross-ouestfrance.fr/saison-2026/actualites-du-club/rendez-vous-en-2027-1205697"}
+    ]
+  },
+  {
     slug:"sable-christmas-run-course-nocturne-decembre-2026",
     date:"2026-12-09",
     department:"Sarthe",
@@ -320,6 +406,17 @@ const EDITORIAL_NEWS = [
       {label:"Inscriptions – Christmas Run 2026 sur Klikego",url:"https://www.klikego.com/inscription/christmas-run-2026/running-course-a-pied/1768267476778-1"}
     ]
   }];
+function editorialVisual(item) {
+  const title = String(item && item.title || "Actualité locale").replace(/[<>]/g," ").trim();
+  const first = title.slice(0,38);
+  const second = title.slice(38,76);
+  const department = String(item && item.department || "");
+  const accent = /Sarthe/i.test(department) ? "#f5b544" : /Mayenne/i.test(department) ? "#4dd4a4" : /Maine-et-Loire/i.test(department) ? "#65c7f0" : "#c4a7ff";
+  const label = /agenda|corrida|cross|course|run|foul/i.test(title) ? "ACTUALITÉ RUNNING" : "VIE LOCALE & RUNNING";
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142d4b"/><stop offset="1" stop-color="#071321"/></linearGradient><linearGradient id="a"><stop stop-color="' + accent + '"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><rect width="1200" height="560" fill="url(#g)"/><circle cx="1010" cy="145" r="220" fill="' + accent + '" opacity=".11"/><circle cx="1060" cy="455" r="190" fill="#fff" opacity=".04"/><path d="M0 440 Q250 350 470 440 T920 420 T1200 390 V560 H0Z" fill="#0b2036"/><path d="M730 400l85-145 45 67 44-105 92 183" fill="none" stroke="url(#a)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="910" cy="170" r="58" fill="' + accent + '" opacity=".95"/><path d="M900 235l-38 105 85 35 42-91-49-49z" fill="#f3f6fa"/><path d="M872 340l-56 95m132-60 65 75m-100-122-55 80" stroke="' + accent + '" stroke-width="24" stroke-linecap="round"/><text x="58" y="82" fill="' + accent + '" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">' + label + '</text><text x="58" y="178" fill="#fff" font-family="Arial,sans-serif" font-size="44" font-weight="800">' + esc(first) + '</text><text x="58" y="238" fill="#fff" font-family="Arial,sans-serif" font-size="40" font-weight="800">' + esc(second) + '</text><text x="58" y="500" fill="#a9bfd2" font-family="Arial,sans-serif" font-size="24" font-weight="700">ELO COURSE · 49 / 53 / 72</text><rect x="58" y="275" width="170" height="8" rx="4" fill="' + accent + '"/></svg>';
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
 const EDITORIAL_NEWS_LATEST = [...EDITORIAL_NEWS]
   .filter(item => !/\btrail\b/i.test(item.title || ""))
   .sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
@@ -373,9 +470,10 @@ function editorialNewsArticle(item) {
       '<div class="story-actions"><a class="story-button" href="/actualites">Toutes les actualités</a><a class="story-button secondary" href="/courses-a-venir">Courses à venir</a></div></article>';
     return newsSubpageShell({eyebrow:"Portrait · Running en Sarthe",title:item.title,subtitle:item.description,meta:"Sablé-sur-Sarthe · Sarthe (72)",content,asideTitle:"Le défi en bref",asideText:"Jérémy Brévard, alias Pitch Run Run, annonce 250 tours de stade, soit 100 km, le dimanche 13 décembre 2026 à Sablé-sur-Sarthe."});
   }
-  const imageFigure = item.image
-    ? '<figure class="story-hero-image"><img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || item.title) + '" loading="eager"><figcaption>' + esc(item.imageCredit || "Visuel de l’événement") + '</figcaption></figure>'
-    : "";
+  const storyImage = item.image || editorialVisual(item);
+  const storyAlt = item.imageAlt || (item.image ? item.title : "Illustration éditoriale ELO COURSE : " + item.title);
+  const storyCredit = item.imageCredit || "Illustration éditoriale ELO COURSE — visuel de synthèse, pas une photographie de l’épreuve.";
+  const imageFigure = '<figure class="story-hero-image"><img src="' + esc(storyImage) + '" alt="' + esc(storyAlt) + '" loading="eager"><figcaption>' + esc(storyCredit) + '</figcaption></figure>';
   const paragraphs = item.paragraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
   const content = '<article class="story-card"><div class="story-meta"><span>Compte rendu</span><span>' + esc(item.department) + '</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
     imageFigure + '<div class="story-body">' + paragraphs + '</div><section class="story-sources"><h2>Sources et informations complémentaires</h2><ul>' + sources + '</ul></section>' +
@@ -651,7 +749,9 @@ async function routeSEO(request, env) {
       const editorialCards = editorialNews.map(item => {
         const dept = deptCode(item.department);
         const search = [item.title,item.description,item.department].join(" ");
-        const image = item.image ? '<img class="news-card-image" src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || item.title) + '" loading="lazy">' : "";
+        const cardImage = item.image || editorialVisual(item);
+        const cardAlt = item.imageAlt || (item.image ? item.title : "Illustration éditoriale ELO COURSE : " + item.title);
+        const image = '<img class="news-card-image" src="' + esc(cardImage) + '" alt="' + esc(cardAlt) + '" loading="lazy">';
         return '<article class="news-card" data-dept="' + dept + '" data-cat="local" data-month="' + esc(String(item.date || "").slice(0,7)) + '" data-search="' + esc(search) + '">' +
           image + '<div><div class="card-meta"><div><span class="badge-dept ' + deptClass(dept) + '">' + esc(deptLabel(dept)) + '</span><span class="badge-type">Actualité locale</span></div><time>' + esc(dateFR(item.date)) + '</time></div>' +
           '<h3><a href="' + esc(editorialNewsPath(item)) + '">' + esc(item.title) + '</a></h3><p>' + esc(item.description) + '</p></div>' +
