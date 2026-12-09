@@ -1181,7 +1181,7 @@ function testPreviewHTML(){
 }
 function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle("elo-profile-view",S.view==="me"||(S.view==="rank"&&!!S.publicProfile));setTimeout(arrows,30);MINR=1;
   if(S.view==="races"&&!raceCitiesLoaded&&!raceCitiesLoading)ensureRaceCitiesLoaded();
-  if(S.view==="ghost"){if(eloCache.all)sendGhostRaceTitles();}
+  if(S.view==="ghost"){sendGhostVirtualRaceTitles();if(eloCache.all)sendGhostRaceTitles();}
   // Le calcul ELO reste partagé, mais seule la rubrique visible est reconstruite.
   var needsStats=S.view==="rank"||S.view==="me"||S.view==="accueil";
   var st=needsStats?compute(undefined,S.rankClass||"all"):(eloCache[String(S.rankClass||"all")]||ALL||{});if(needsStats)ALL=st;
