@@ -24,8 +24,9 @@ var S={runners:[],races:[],chronos:[],me:null,view:"rank",dist:"Semi-marathon",g
 try{var sharedCourseParam=new URLSearchParams(window.location.search).get("course");if(sharedCourseParam){S.open=sharedCourseParam;S.view="races";}}catch(ignoreSharedCourse){}
 S.chronos=S.chronos||[];
 var adminLoginRequested=false;try{adminLoginRequested=new URLSearchParams(window.location.search).get("admin")==="1";}catch(ignoreAdminParam){}
+var newsAdminRoute=false;try{newsAdminRoute=new URLSearchParams(window.location.search).get("newsadmin")==="1";}catch(ignoreNewsAdminParam){}
 var s=null; // Les données de référence sont chargées depuis Supabase, pas recopiées dans le stockage du navigateur.
-if(!s)S.dist="all";S.test=false;S.rankMode=S.rankMode||"all";S.rankClass=S.rankClass||"all";S.catSel=S.catSel||"";S.view=sharedCourseParam?"races":"accueil";S.admin=false;S.trash=Array.isArray(S.trash)?S.trash:[];S.q="";S.rankPage=Math.max(1,Number(S.rankPage)||1);S.raceResultsPage=1;S.raceResultsQuery="";S.open=sharedCourseParam||null;S.publicProfile=S.publicProfile||null;S.likes=S.likes||{};S.liked=S.liked||{};try{var sharedProfileParam=new URLSearchParams(String(window.location.hash||'').replace(/^#/,'')).get('profil');if(sharedProfileParam){S.publicProfile=sharedProfileParam;S.view='rank';}}catch(ignoreSharedProfile){}
+if(!s)S.dist="all";S.test=false;S.rankMode=S.rankMode||"all";S.rankClass=S.rankClass||"all";S.catSel=S.catSel||"";S.view=newsAdminRoute?"newsadmin":(sharedCourseParam?"races":"accueil");S.admin=false;S.trash=Array.isArray(S.trash)?S.trash:[];S.q="";S.rankPage=Math.max(1,Number(S.rankPage)||1);S.raceResultsPage=1;S.raceResultsQuery="";S.open=sharedCourseParam||null;S.publicProfile=S.publicProfile||null;S.likes=S.likes||{};S.liked=S.liked||{};try{var sharedProfileParam=new URLSearchParams(String(window.location.hash||'').replace(/^#/,'')).get('profil');if(sharedProfileParam){S.publicProfile=sharedProfileParam;S.view='rank';}}catch(ignoreSharedProfile){}
 if(!S.gsex&&!S.gcat&&S.group&&S.group!=="all"){var oldGroup=S.group.split("|");if(oldGroup.length===1)S.gsex=oldGroup[0];else{S.gsex=oldGroup[0]==="*"?"all":oldGroup[0];S.gcat=oldGroup[1];}}
 try{var savedUi=JSON.parse(localStorage.getItem(UI_KEY)||"null");if(savedUi){if(typeof savedUi.rankClass==="string")S.rankClass=savedUi.rankClass;if(typeof savedUi.rankMode==="string")S.rankMode=savedUi.rankMode;if(typeof savedUi.group==="string")S.group=savedUi.group;if(typeof savedUi.dist==="string")S.dist=savedUi.dist;if(typeof savedUi.catSel==="string")S.catSel=savedUi.catSel;if(typeof savedUi.gsex==="string")S.gsex=savedUi.gsex;if(typeof savedUi.gcat==="string")S.gcat=savedUi.gcat;}}catch(ignoreUiPrefs){}
 function normalizeStoredRankFilters(){
@@ -1027,7 +1028,7 @@ function raceResultsBody(c,by,formatRaceTime){
   return html;
 }
 function adminGate(){
-  return '<h2 style="margin-top:20px">Administration</h2><p class="meta">Connecte-toi avec ton compte administrateur ELO COURSE.</p><label for="admemail">Adresse e-mail</label><input id="admemail" type="email" autocomplete="username" value="mickaellamy@yahoo.fr"><label for="adm">Mot de passe Supabase</label><input id="adm" type="password" autocomplete="current-password"><p class="msg" role="alert" style="color:var(--down)">'+esc(msg.adm||"")+'</p><button class="btn" data-act="login">Se connecter</button>';
+  return '<h2 style="margin-top:20px">Administration</h2><p class="meta">Connecte-toi avec ton compte administrateur ELO COURSE.</p><label for="admemail">Adresse e-mail</label><input id="admemail" type="email" autocomplete="username" placeholder="Adresse e-mail administrateur"><label for="adm">Mot de passe Supabase</label><input id="adm" type="password" autocomplete="current-password"><p class="msg" role="alert" style="color:var(--down)">'+esc(msg.adm||"")+'</p><button class="btn" data-act="login">Se connecter</button>';
 }
 function helpHTML(){
   return '<h2>Règlement du site ELO COURSE</h2><p><a href="reglement.html" target="_blank" rel="noopener" class="btn">Ouvrir le règlement complet — 10 articles</a></p>'+
@@ -1185,6 +1186,7 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   if(S.view==="accueil")$("#v-accueil").innerHTML=accueilHTML(st);
   if(S.view==="rank"){if(S.publicProfile&&!eloCache.all){compute(undefined,"all");$("#v-rank").innerHTML='<p class="empty">Préparation du profil…</p>';}else $("#v-rank").innerHTML=S.testPreview?testPreviewHTML():(S.publicProfile?publicProfileHTML(S.publicProfile):rankHTML(st));}
   if(S.view==="races")$("#v-races").innerHTML=racesHTML();
+  if(S.view==="newsadmin")$("#v-newsadmin").innerHTML='<div class="courses-head"><div class="gem-eyebrow">ELO COURSE · ESPACE PRIVÉ</div><h2>Administration des actualités</h2><p>Gère les articles, leurs textes, leurs photos et leur publication.</p><a class="ghost" href="/actualites">← Retour aux actualités publiques</a></div>'+(S.admin?newsAdminHTML():adminGate());
   else if(S.view==="me")$("#v-me").innerHTML=meHTML(st);
   else if(S.view==="help")$("#v-help").innerHTML=helpHTML();
   else if(S.view==="chrono")$("#v-chrono").innerHTML=chronoHTML();
@@ -1192,10 +1194,10 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   else if(S.view==="upcoming")$("#v-upcoming").innerHTML=upcomingHTML();
   var styleRunnerId=S.publicProfile||(S.view==="me"?S.me:null);
   if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"))loadPublicRunnerStyle(styleRunnerId);
-  ["accueil","rank","races","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
+  ["accueil","rank","races","newsadmin","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
   var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner&&!S.admin);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent="Connexion administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
   document.querySelectorAll(".nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===S.view?"true":"false")});
-  var activeProfile=S.publicProfile||(S.view==="me"?S.me:null);if(activeProfile)loadSocial(activeProfile);if(S.admin&&S.view==="races"&&!editorialNewsAdminLoading&&!editorialNewsAdminCache.length){editorialNewsAdminLoading=true;fetch("/api/editorial-news").then(function(r){if(!r.ok)throw new Error("Chargement des articles impossible");return r.json();}).then(function(items){editorialNewsAdminCache=Array.isArray(items)?items:[];render();}).catch(function(err){console.warn(err);}).finally(function(){editorialNewsAdminLoading=false;});}if(S.admin&&S.view==="races"){var pendingBox=document.getElementById("pendingaccounts");if(pendingBox&&pendingAccountsLoaded&&pendingAccountsHtml)pendingBox.innerHTML=pendingAccountsHtml;else if(!pendingAccountsLoaded)loadPendingAccounts();}
+  var activeProfile=S.publicProfile||(S.view==="me"?S.me:null);if(activeProfile)loadSocial(activeProfile);if(S.admin&&(S.view==="races"||S.view==="newsadmin")&&!editorialNewsAdminLoading&&!editorialNewsAdminCache.length){editorialNewsAdminLoading=true;fetch("/api/editorial-news").then(function(r){if(!r.ok)throw new Error("Chargement des articles impossible");return r.json();}).then(function(items){editorialNewsAdminCache=Array.isArray(items)?items:[];render();}).catch(function(err){console.warn(err);}).finally(function(){editorialNewsAdminLoading=false;});}if(S.admin&&S.view==="races"){var pendingBox=document.getElementById("pendingaccounts");if(pendingBox&&pendingAccountsLoaded&&pendingAccountsHtml)pendingBox.innerHTML=pendingAccountsHtml;else if(!pendingAccountsLoaded)loadPendingAccounts();}
 }
 function demo(){
   var names=["Le Goff Gwenaël","Rault Maëlle","Cottin Yann","Hamon Soazig","Pichon Erwan","Brard Lucie","Morel Tanguy","Gaudin Nolwenn"],base=[4700,4950,5100,5300,5450,5600,5750,6000],seed=7;
@@ -1979,7 +1981,7 @@ document.addEventListener("click",function(e){
   if(!navButton)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   var destination=navButton.dataset.v;
-  if(["accueil","rank","races","me","help","chrono","organizer","upcoming","live","ghost"].indexOf(destination)<0)return;
+  if(["accueil","rank","races","newsadmin","me","help","chrono","organizer","upcoming","live","ghost"].indexOf(destination)<0)return;
   S.testPreview=null;S.publicProfile=null;
   // Basculer immédiatement la vue : le menu ne doit jamais laisser
   // l'utilisateur prisonnier du classement si un rendu secondaire échoue.
