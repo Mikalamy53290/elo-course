@@ -2932,7 +2932,11 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
       if(match){
         event.preventDefault();
         var reverse={"duel":"duel","toi-vs-toi":"toivstoi","course-virtuelle":"virtual","calculateur-allure":"allure","parcours-records":"records"};
-        window.parent.postMessage({type:"elo-ghost-navigate",tab:reverse[match[1]]},"*");
+        var target=reverse[match[1]];
+        // La carte doit ouvrir sa rubrique dans l'iframe, pas seulement modifier l'adresse du parent.
+        var button=document.querySelector('[data-tab="'+target+'"]');
+        if(button)button.click();
+        window.parent.postMessage({type:"elo-ghost-navigate",tab:target},"*");
         return;
       }
     }
