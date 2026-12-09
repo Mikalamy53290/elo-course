@@ -571,8 +571,8 @@ async function routeSEO(request, env) {
       return new Response("Actualité momentanément indisponible.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","retry-after":"60"}});
     }
   }
-  const editorialData = await getData(env);
-  const editorialNews = Array.isArray(editorialData.editorialNews) ? editorialData.editorialNews.filter(item => item && item.published !== false) : EDITORIAL_NEWS_LATEST;
+  const editorialData = path.startsWith("/actualites/") ? await getData(env) : null;
+  const editorialNews = editorialData && Array.isArray(editorialData.editorialNews) ? editorialData.editorialNews.filter(item => item && item.published !== false) : EDITORIAL_NEWS_LATEST;
   const editorialItem = editorialNews.find(item => path === editorialNewsPath(item));
   if (editorialItem) {
     return new Response(layout({
