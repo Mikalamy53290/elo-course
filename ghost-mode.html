@@ -2928,30 +2928,9 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 <script>
 (function(){
   var slugs={duel:"duel",toivstoi:"toi-vs-toi",virtual:"course-virtuelle",allure:"calculateur-allure",records:"parcours-records"};
+  // Les cartes sont de vrais liens vers des pages autonomes : ne pas intercepter
+  // leur clic, afin que target="_top" ouvre bien la page dédiée.
   document.addEventListener("click",function(event){
-    var card=event.target.closest(".ghost-home-card");
-    if(card){
-      var href=card.getAttribute("href")||"";
-      var match=href.match(/ghost-(duel|toi-vs-toi|course-virtuelle|calculateur-allure|parcours-records)\.html/);
-      if(match){
-        event.preventDefault();
-        var reverse={"duel":"duel","toi-vs-toi":"toivstoi","course-virtuelle":"virtual","calculateur-allure":"allure","parcours-records":"records"};
-        var target=reverse[match[1]];
-        // Les anciens boutons d'onglets ne sont plus présents dans le HTML :
-        // activer directement le panneau correspondant depuis la carte.
-        if(typeof window.eloGhostSwitchTab==="function"){
-          window.eloGhostSwitchTab(target);
-        }else{
-          document.querySelectorAll(".tab-panel").forEach(function(panel){
-            panel.classList.toggle("active",panel.id==="tab-"+target);
-          });
-        }
-        var panel=document.getElementById("tab-"+target);
-        if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
-        window.parent.postMessage({type:"elo-ghost-navigate",tab:target},"*");
-        return;
-      }
-    }
     var tab=event.target.closest("[data-tab]");
     if(tab&&slugs[tab.dataset.tab]) window.parent.postMessage({type:"elo-ghost-navigate",tab:tab.dataset.tab},"*");
   });
