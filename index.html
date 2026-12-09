@@ -990,5 +990,36 @@ header.brand{width:calc(100% - 178px);max-width:1100px;margin:0 0 0 178px;paddin
 .gem-result-page-link:hover{background:rgba(231,196,116,.24);border-color:#e7c474}
 @media(max-width:560px){.gem-result-page-link{width:100%;min-height:43px}}
 </style>
+
+<script>
+(function(){
+  var frame=document.getElementById("ghost-frame");
+  if(!frame)return;
+  var valid=["duel","toivstoi","virtual","allure","records"];
+  function tabFromHash(){
+    var match=location.hash.match(/^#ghost=([a-z-]+)$/);
+    if(!match)return;
+    var tab=match[1],map={"duel":"duel","toi-vs-toi":"toivstoi","course-virtuelle":"virtual","calculateur-allure":"allure","parcours-records":"records"};
+    var ghostView=document.getElementById("v-ghost");
+    if(ghostView&&!ghostView.classList.contains("on")){
+      var ghostNav=document.querySelector('[data-act="view"][data-v="ghost"]');
+      if(ghostNav)ghostNav.click();
+    }
+    if(map[tab]&&frame.contentWindow)frame.contentWindow.postMessage({type:"elo-ghost-set-tab",tab:map[tab]},"*");
+  }
+  window.addEventListener("message",function(event){
+    if(event.source!==frame.contentWindow||!event.data||event.data.type!=="elo-ghost-navigate")return;
+    var tab=String(event.data.tab||"");
+    var reverse={duel:"duel",toivstoi:"toi-vs-toi",virtual:"course-virtuelle",allure:"calculateur-allure",records:"parcours-records"};
+    if(!reverse[tab])return;
+    history.pushState({ghostTab:tab},"","#ghost="+reverse[tab]);
+  });
+  frame.addEventListener("load",tabFromHash);
+  window.addEventListener("DOMContentLoaded",tabFromHash,{once:true});
+  window.addEventListener("hashchange",tabFromHash);
+  window.addEventListener("popstate",tabFromHash);
+})();
+</script>
+
 </body>
 </html>
