@@ -203,8 +203,6 @@ const EDITORIAL_NEWS = [
   {
     slug:"sable-jeremy-brevard-defi-250-tours-decembre-2026",
     date:"2026-12-09",
-    image:"https://upload.wikimedia.org/wikipedia/commons/8/87/Abbaye_Solesmes.jpg",
-    imageAlt:"Abbaye Saint-Pierre de Solesmes dans la vallée de la Sarthe",
     department:"Sarthe",
     title:"Jérémy Brévard vise 100 km à Sablé-sur-Sarthe : 250 tours de stade le 13 décembre",
     description:"Jérémy Brévard, alias Pitch Run Run, se lance dans 100 km, soit 250 tours de piste au stade Rémy-Lambert à Sablé-sur-Sarthe, le dimanche 13 décembre 2026 à partir de 5 h. Chacun peut venir partager quelques tours à son allure, dans un esprit convivial.",
@@ -336,7 +334,6 @@ function editorialNewsArticle(item) {
       return heading + "<p>" + esc(p) + "</p>";
     }).join("");
     const content = '<article class="story-card jeremy-story"><div class="story-meta"><span>Portrait · Défi d’endurance</span><span>Sarthe (72)</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
-      '<figure style="margin:0 0 22px"><img src="https://upload.wikimedia.org/wikipedia/commons/8/87/Abbaye_Solesmes.jpg" alt="L’abbaye Saint-Pierre de Solesmes, monument emblématique visible depuis les coteaux de la vallée de la Sarthe" loading="lazy" style="display:block;width:100%;height:auto;max-height:430px;object-fit:cover;border-radius:16px"><figcaption style="margin-top:7px;color:#aebdcd;font-size:.78rem">L’abbaye Saint-Pierre de Solesmes, dans la vallée de la Sarthe. Photo : Cliatop / Wikimedia Commons (domaine public).</figcaption></figure>' +
       '<div class="jeremy-feature" role="img" aria-label="Illustration du défi de 250 tours de stade, soit 100 kilomètres"><div class="jeremy-feature-kicker">LE DÉFI DE PITCH RUN RUN</div><div class="jeremy-feature-number">250</div><div class="jeremy-feature-label">TOURS DE STADE</div><div class="jeremy-feature-distance">100 KM · SABLÉ-SUR-SARTHE</div><div class="jeremy-feature-date">DIMANCHE 13 DÉCEMBRE 2026</div></div>' +
       '<p class="jeremy-lead">250 tours, 100 kilomètres et une journée placée sous le signe de l’endurance et du partage : Jérémy Brévard prépare un nouveau défi à Sablé-sur-Sarthe.</p>' +
       '<div class="jeremy-stats"><div><strong>250</strong><span>tours de piste</span></div><div><strong>100 km</strong><span>distance annoncée</span></div><div><strong>13 déc.</strong><span>rendez-vous 2026</span></div></div>' +
