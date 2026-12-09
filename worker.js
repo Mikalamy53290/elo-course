@@ -292,6 +292,7 @@ const EDITORIAL_NEWS = [
     description:"La Christmas Run organisée par Sablé Jog 72 se déroulera le samedi 26 décembre 2026 à Sablé-sur-Sarthe. Au programme : un parcours semi-urbain de 8 km, une marche de 8 km et une course de 16 km en deux boucles.",
     image:"https://www.payssabolien.fr/wp-content/uploads/2026/07/christmas-run-trail-semi-urbain-et-marche-en-nocturne.png",
     imageAlt:"Affiche officielle de la Christmas Run de Sablé-sur-Sarthe, première édition du 26 décembre 2026",
+    imageCredit:"Affiche officielle publiée par la Communauté de communes du Pays sabolien.",
     headings:["Une première édition organisée par Sablé Jog 72","Trois formats pour participer","Horaires et inscriptions"],
     paragraphs:[
       "La Christmas Run fera sa première apparition dans le calendrier sportif de Sablé-sur-Sarthe le samedi 26 décembre 2026. Organisée par Sablé Jog 72, cette soirée de course et de marche proposera des parcours semi-urbains dans une ambiance de fêtes.",
@@ -342,7 +343,7 @@ function editorialNewsArticle(item) {
       '<div class="jeremy-practical"><strong>Informations pratiques</strong><div><span>Date annoncée</span><b>Dimanche 13 décembre 2026</b></div><div><span>Adresse</span><b>Stade Rémy-Lambert, Sablé-sur-Sarthe (Sarthe)</b></div><div><span>Départ</span><b>5 h du matin</b></div><div><span>Défi</span><b>250 tours · 100 km</b></div><p>Le rendez-vous est annoncé au stade Rémy-Lambert à Sablé-sur-Sarthe. Pensez à vérifier les dernières consignes publiées par Jérémy avant de vous déplacer.</p></div>' +
       '<section class="story-sources"><h2>Pour aller plus loin</h2><ul>' + sources + '</ul></section>' +
       '<div class="story-actions"><a class="story-button" href="/actualites">Toutes les actualités</a><a class="story-button secondary" href="/courses-a-venir">Courses à venir</a></div></article>';
-    return newsSubpageShell({eyebrow:"À la une · Running en Sarthe",title:item.title,subtitle:item.description,meta:"Sablé-sur-Sarthe · Sarthe (72)",content,asideTitle:"Le défi en bref",asideText:"Jérémy Brévard, alias Pitch Run Run, annonce 250 tours de stade, soit 100 km, le dimanche 13 décembre 2026 à Sablé-sur-Sarthe."});
+    return newsSubpageShell({eyebrow:"Portrait · Running en Sarthe",title:item.title,subtitle:item.description,meta:"Sablé-sur-Sarthe · Sarthe (72)",content,asideTitle:"Le défi en bref",asideText:"Jérémy Brévard, alias Pitch Run Run, annonce 250 tours de stade, soit 100 km, le dimanche 13 décembre 2026 à Sablé-sur-Sarthe."});
   }
   const imageFigure = item.image
     ? '<figure class="story-hero-image"><img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || item.title) + '" loading="eager"><figcaption>' + esc(item.imageCredit || "Visuel de l’événement") + '</figcaption></figure>'
