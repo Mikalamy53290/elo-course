@@ -551,8 +551,7 @@ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{
 var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='elo-course-resultat.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1500);alert('Fiche résultat téléchargée.');}
 async function shareRace(c){
   if(!c)return;
-  var base=window.location.href.split('#')[0].split('?')[0];
-  var url=base+'?course='+encodeURIComponent(c.id);
+  var url=window.location.origin+publicRacePath(c);
   var title=String(c.name||'Course ELO COURSE')+(c.dist?' · '+c.dist:'');
   var date=c.date?new Date(c.date+'T12:00:00').toLocaleDateString('fr-FR'):'Date à confirmer';
   var sorted=(c.results||[]).filter(function(x){return !x.pending;}).slice().sort(function(a,b){return Number(a.rk||999999)-Number(b.rk||999999)||Number(a.time||0)-Number(b.time||0);});
