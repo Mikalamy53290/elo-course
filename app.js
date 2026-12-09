@@ -2208,7 +2208,48 @@ document.addEventListener("click",function(e){
   }
   else if(a==="reassignresult"){
     if(!S.admin){alert("Action réservée à l’administrateur.");return;}
-    (async function(){var courseId=b.dataset.course,resultId=b.dataset.result,course=S.races.filter(function(c){return c.id===courseId})[0],result=course&&course.results.filter(function(x){return x.id===resultId})[0];if(!result)return;var current=S.runners.filter(function(x){return x.id===resultId})[0];var query=prompt("Réattribuer ce résultat actuellement lié à « "+(current?current.name:resultId)+" ».\n\nTape le nom ou le prénom du bon coureur :",current?current.name:"");if(!query)return;var terms=norm(query).trim().split(/\s+/).filter(Boolean),found=S.runners.filter(function(r){var words=norm(r.name).trim().split(/\s+/).filter(Boolean);return terms.every(function(t){return words.some(function(w){return w.indexOf(t)>=0;});});});if(!found.length){alert("Aucun profil trouvé. Aucun changement effectué.");return;}var cities=await loadCitiesFor(found.map(function(x){return x.id;}));found=found.slice(0,30);var duplicateGroups={};found.forEach(function(r){var key=norm(r.name||"").trim()+"|"+norm(r.cat||"").trim();duplicateGroups[key]=(duplicateGroups[key]||0)+1;});var duplicateIndexes={};var choices=found.map(function(r,i){var key=norm(r.name||"").trim()+"|"+norm(r.cat||"").trim(),city=cities[r.id]||((runnerDetails[r.id]||{}).city)||"ville non renseignée",label=(i+1)+". "+r.name+" · "+(r.cat||"catégorie ?");if(duplicateGroups[key]>1){duplicateIndexes[key]=(duplicateIndexes[key]||0)+1;label+=" · PROFIL "+duplicateIndexes[key]+"/"+duplicateGroups[key]+" · ID "+String(r.id).slice(-6);}return label+" · "+city;}).join("\n");var choice=prompt("Choisis la bonne fiche. Les homonymes de même catégorie sont distingués par PROFIL 1/2 et un identifiant interne ; le nom public n'est pas modifié :\n\n"+choices,"1");var index=Number(choice)-1;if(choice===null||!Number.isInteger(index)||index<0||index>=found.length){alert("Réattribution annulée. Le résultat n’a pas changé.");return;}var selected=found[index];if(selected.id!==resultId&&course.results.some(function(x){return x.id===selected.id;})){alert("Cette fiche possède déjà un résultat dans cette course. Aucun doublon créé.");return;}result.id=selected.id;save(true);msg.race="Résultat réattribué vers "+selected.name+((duplicateGroups[norm(selected.name||"").trim()+"|"+norm(selected.cat||"").trim()]>1)?" (profil interne …"+String(selected.id).slice(-6)+")":"")+". Le temps et le classement de course sont conservés.";render();})();
+    (function(){
+      var courseId=b.dataset.course,resultId=b.dataset.result;
+      var course=S.races.find(function(c){return String(c.id)===String(courseId);});
+      var result=course&&(course.results||[]).find(function(x){return String(x.id)===String(resultId);});
+      if(!result)return;
+      var current=S.runners.find(function(x){return String(x.id)===String(resultId);});
+      var old=document.getElementById("elo-reassign-picker");if(old)old.remove();
+      var modal=document.createElement("div");modal.id="elo-reassign-picker";
+      modal.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px";
+      modal.innerHTML='<section style="width:min(560px,100%);max-height:85vh;overflow:auto;background:#102033;color:#f4f7fa;border:1px solid #456078;border-radius:16px;padding:18px;box-shadow:0 20px 70px #0009"><h2 style="margin:0 0 6px;font-size:20px">Réattribuer ce résultat</h2><p style="margin:0 0 12px;color:#b8c7d5">Actuellement attribué à : <strong>'+esc(current?runnerDisplayName(current):resultId)+'</strong></p><label for="elo-reassign-search" style="display:block;margin-bottom:6px;font-weight:700">Rechercher le coureur par nom ou prénom</label><input id="elo-reassign-search" type="search" autocomplete="off" placeholder="Ex. Mickaël Lamy" style="display:block;width:100%;box-sizing:border-box;padding:13px;border:1px solid #607b92;border-radius:9px;background:#071522;color:#fff;font-size:16px"><p id="elo-reassign-count" style="color:#b8c7d5;font-size:12px;margin:8px 0">Commence à taper pour afficher les fiches correspondantes.</p><div id="elo-reassign-results" style="display:grid;gap:7px"></div><button type="button" id="elo-reassign-cancel" class="ghost" style="margin-top:14px;width:100%;padding:11px">Annuler</button></section>';
+      document.body.appendChild(modal);
+      var input=modal.querySelector("#elo-reassign-search"),list=modal.querySelector("#elo-reassign-results"),count=modal.querySelector("#elo-reassign-count");
+      function close(){modal.remove();}
+      modal.querySelector("#elo-reassign-cancel").addEventListener("click",close);
+      modal.addEventListener("click",function(ev){if(ev.target===modal)close();});
+      function showMatches(){
+        var terms=norm(input.value).trim().split(/\s+/).filter(Boolean);
+        list.innerHTML="";
+        if(!terms.length){count.textContent="Commence à taper pour afficher les fiches correspondantes.";return;}
+        if(terms.join("").length<2){count.textContent="Tape au moins 2 caractères.";return;}
+        var found=S.runners.filter(function(r){
+          if(!r||r.id==null||isAnonymousRunnerName(r.name))return false;
+          var words=norm(runnerDisplayName(r)).trim().split(/\s+/).filter(Boolean);
+          return terms.every(function(t){return words.some(function(word){return word.indexOf(t)>=0;});});
+        }).sort(function(x,y){return runnerDisplayName(x).localeCompare(runnerDisplayName(y),"fr");}).slice(0,40);
+        count.textContent=found.length?found.length+" fiche(s) trouvée(s) — vérifie le club et la catégorie.":"Aucun coureur trouvé.";
+        found.forEach(function(r){
+          var city=(runnerDetails[r.id]||{}).city||"";
+          var label=[runnerDisplayName(r),r.club||r.team||"Club non renseigné",r.cat||"Catégorie inconnue",city].filter(Boolean).join(" · ");
+          var button=document.createElement("button");button.type="button";button.className="ghost";button.style.cssText="display:block;width:100%;text-align:left;white-space:normal;writing-mode:horizontal-tb;padding:11px;border:1px solid #38536a;border-radius:9px";
+          button.textContent=label;
+          button.addEventListener("click",function(){
+            if(String(r.id)!==String(resultId)&&(course.results||[]).some(function(x){return String(x.id)===String(r.id);})){alert("Cette fiche possède déjà un résultat dans cette course. Aucun doublon créé.");return;}
+            if(!confirm("Réattribuer le résultat à "+label+" ? Le temps et le classement seront conservés."))return;
+            result.id=r.id;save(true);msg.race="Résultat réattribué vers "+runnerDisplayName(r)+". Le temps et le classement de course sont conservés.";close();render();
+          });
+          list.appendChild(button);
+        });
+      }
+      input.addEventListener("input",showMatches);
+      input.focus();
+    })();
   }
   else if(a==="deleteimportbatch"){
     if(!S.admin){alert("Action réservée à l’administrateur.");return;}
