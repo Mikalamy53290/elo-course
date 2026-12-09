@@ -485,6 +485,10 @@ async function sitemap(data, consentedIds, sections) {
 }
 async function routeSEO(request, env) {
   const url = new URL(request.url), path = decodeURI(url.pathname);
+  if (path === "/api/editorial-news" && request.method === "GET") {
+    try { const data = await getData(env); return new Response(JSON.stringify(getEditorialNews(data)),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60","access-control-allow-origin":SITE}}); }
+    catch (_) { return new Response(JSON.stringify({error:"Actualités indisponibles"}),{status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}}); }
+  }
   // Les URL propres /boutique et /training sont résolues par ASSETS.fetch(request).
   // Ne pas demander directement les fichiers .html : html_handling les redirige
   // vers leur URL propre, ce qui créerait une boucle avec le Worker.
