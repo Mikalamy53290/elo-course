@@ -938,5 +938,28 @@ header.brand{width:calc(100% - 178px);max-width:1100px;margin:0 0 0 178px;paddin
 
 
 
+<style id="elo-mobile-horizontal-fixes">
+/* Les libellés de réattribution restent toujours horizontaux, y compris sur téléphone. */
+#v-me .pf-excluded-actions,
+#v-me .pf-excluded-actions button,
+#v-me .pf-excluded-actions select,
+#elo-reassign-picker,
+#elo-reassign-picker button,
+#elo-reassign-picker input {
+  writing-mode: horizontal-tb !important;
+  text-orientation: mixed !important;
+  word-break: normal !important;
+}
+#v-me .pf-excluded-actions { display:flex !important; flex-direction:row !important; align-items:center; flex-wrap:wrap !important; justify-content:flex-start !important; }
+#v-me .pf-excluded-actions button,
+#v-me .pf-excluded-actions select { display:inline-flex !important; flex:0 1 auto; min-height:40px; white-space:normal !important; line-height:1.25; max-width:100%; }
+#v-me .pf-excluded-actions .pf-reassign-select { min-width:150px; max-width:100%; }
+@media(max-width:520px){
+  #v-me .pf-race-right.pf-excluded-right { width:100% !important; max-width:100% !important; flex:1 1 100% !important; text-align:left !important; }
+  #v-me .pf-excluded-actions { gap:8px !important; }
+  #v-me .pf-excluded-actions button,
+  #v-me .pf-excluded-actions select { min-width:0; flex:1 1 auto; }
+}
+</style>
 </body>
 </html>
