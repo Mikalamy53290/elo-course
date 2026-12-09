@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ELO COURSE — Mode Ghost (Sarthe 72, Mayenne 53, Maine-et-Loire 49)</title>
+  <title>Mode Ghost : simulations et outils de course | ELO COURSE</title>
+  <meta name="description" content="Découvre les cinq outils du Mode Ghost ELO COURSE : duel ELO V2, Toi vs Toi, course virtuelle, calculateur d'allure et parcours et records des courses du 49, 53 et 72.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://elo-course.eu/ghost-mode.html">
   <style>
     /* ==========================================================================
        1. CHARTE GRAPHIQUE STRICTE ELO COURSE & VARIABLES CSS
@@ -811,7 +814,8 @@
 #ghost-virtual .btn-primary{background:#278A50!important;color:#071B14!important;border-color:#278A50!important}
 #ghost-virtual .btn-secondary{background:#1B3348!important;color:#D5E1EC!important;border:1px solid #456176!important;border-radius:8px;padding:9px 13px}
 
-</style>
+.tabs-nav{display:none!important}
+  </style>
 </head>
 <body>
 
@@ -840,378 +844,28 @@
     </div>
 
     <!-- BARRE DES 4 RUBRIQUES (CHARGEMENT LÉGER PAR ONGLET) -->
-    <nav class="tabs-nav" role="tablist" aria-label="Rubriques du Mode Ghost">
-      <button id="tab-duel-button" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="duel" aria-controls="tab-duel">
-        <span class="tab-title">⚔️ Ghost Duel</span>
-        <span class="tab-desc">Défi rétroactif ELO V2</span>
-      </button>
-      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="toivstoi">
-        <span class="tab-title">🏃 Toi vs Toi</span>
-        <span class="tab-desc">Piste 2D animée</span>
-      </button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="virtual">
-        <span class="tab-title">🏁 Course virtuelle</span>
-        <span class="tab-desc">Choix des coureurs &amp; simulation</span>
-      </button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="allure">
-        <span class="tab-title">⏱️ Calculateur d’allure</span>
-        <span class="tab-desc">Préparation &amp; temps de passage</span>
-      </button>
-      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="records" aria-controls="tab-records">
-        <span class="tab-title">🗺️ Parcours &amp; records</span>
-        <span class="tab-desc">Carte régionale &amp; courses réelles</span>
-      </button>
-    </nav>
+    <section class="ghost-home-grid" aria-label="Les rubriques du Mode Ghost">
+  <style>
+    .ghost-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+    .ghost-home-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid #294155;border-radius:16px;background:#172B3D;color:#F1F5F9;text-decoration:none;min-width:0;transition:transform .18s,border-color .18s}
+    .ghost-home-card:hover{transform:translateY(-3px);border-color:#4ADE80}
+    .ghost-home-card img{display:block;width:100%;height:145px;object-fit:cover;background:#0B1724}
+    .ghost-home-copy{padding:12px;display:flex;flex-direction:column;gap:5px}
+    .ghost-home-copy strong{font-size:1rem}
+    .ghost-home-copy span{font-size:.82rem;color:#CBD5E1;line-height:1.4}
+    .ghost-home-copy em{font-size:.76rem;color:#4ADE80;font-style:normal;font-weight:800;margin-top:3px}
+    @media(max-width:560px){.ghost-home-grid{grid-template-columns:1fr;gap:11px}.ghost-home-card{display:grid;grid-template-columns:116px minmax(0,1fr);min-height:112px}.ghost-home-card img{height:100%;min-height:112px}.ghost-home-copy{justify-content:center;padding:10px}.ghost-home-copy strong{font-size:.94rem}}
+  </style>
+  <a class="ghost-home-card" href="/ghost-duel.html"><img src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=82" alt="Duel de course sur piste" loading="lazy"><span class="ghost-home-copy"><strong>⚔️ Ghost Duel</strong><span>Simulation rétroactive ELO V2 et rang virtuel.</span><em>Ouvrir la rubrique →</em></span></a>
+  <a class="ghost-home-card" href="/ghost-toi-vs-toi.html"><img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=900&q=82" alt="Coureur sur une piste" loading="lazy"><span class="ghost-home-copy"><strong>🏃 Toi vs Toi</strong><span>Deux performances, une piste animée en 2D.</span><em>Ouvrir la rubrique →</em></span></a>
+  <a class="ghost-home-card" href="/ghost-course-virtuelle.html"><img src="https://images.unsplash.com/photo-1533561052604-c3beb6d55b8d?auto=format&fit=crop&w=900&q=82" alt="Course à pied et participants" loading="lazy"><span class="ghost-home-copy"><strong>🏁 Course virtuelle</strong><span>Choisis les coureurs des résultats réels et lance la simulation.</span><em>Ouvrir la rubrique →</em></span></a>
+  <a class="ghost-home-card" href="/ghost-calculateur-allure.html"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=82" alt="Préparation et entraînement de course" loading="lazy"><span class="ghost-home-copy"><strong>⏱️ Calculateur d’allure</strong><span>Objectifs, vitesse moyenne et temps de passage.</span><em>Ouvrir la rubrique →</em></span></a>
+  <a class="ghost-home-card" href="/ghost-parcours-records.html"><img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=82" alt="Compétition de course à pied" loading="lazy"><span class="ghost-home-copy"><strong>🗺️ Parcours &amp; records</strong><span>Meilleurs chronos et courbes des courses régionales.</span><em>Ouvrir la rubrique →</em></span></a>
+</section>
 
 
     <!-- RUBRIQUE 5 : COURBES ET RECORDS DES COURSES RÉELLES -->
-    <section id="tab-records" class="tab-panel" role="tabpanel" aria-label="Courbes et records des courses">
-      <div class="nr-hero">
-        <div class="nr-kicker">ELO COURSE · PERFORMANCES RÉGIONALES</div>
-        <h2>Les meilleurs temps Hommes &amp; Femmes</h2>
-        <p>Compare les performances des courses intégrées à ELO COURSE. Les chronos et les coureurs proviennent des résultats réels enregistrés sur le site, pour la Sarthe, la Mayenne et le Maine-et-Loire.</p>
-        <div class="nr-chips"><span class="nr-chip">72 · Sarthe</span><span class="nr-chip">53 · Mayenne</span><span class="nr-chip">49 · Maine-et-Loire</span><span class="nr-chip">Route &amp; course nature</span></div>
-      </div>
-      <div class="nr-stats">
-        <div class="nr-stat"><small>Épreuves avec résultats</small><strong id="nr-total">—</strong><span>Après filtres</span></div>
-        <div class="nr-stat"><small>Résultats coureurs reliés</small><strong id="nr-runners">—</strong><span>Dans les épreuves affichées</span></div>
-        <div class="nr-stat"><small>Départements</small><strong>03</strong><span>49 · 53 · 72</span></div>
-      </div>
-      <div class="nr-tools" id="nr-filters">
-        <input id="nr-search" class="nr-search" type="search" placeholder="Rechercher une course, commune ou coureur…" aria-label="Rechercher une course, commune ou coureur">
-        <button type="button" class="nr-filter active" data-nr-filter="all">Toutes</button>
-        <button type="button" class="nr-filter" data-nr-filter="route">Route</button>
-        <button type="button" class="nr-filter" data-nr-filter="nature">Course nature</button>
-        <button type="button" class="nr-filter active" data-nr-dept="all">49 · 53 · 72</button>
-        <button type="button" class="nr-filter" data-nr-dept="49">49</button>
-        <button type="button" class="nr-filter" data-nr-dept="53">53</button>
-        <button type="button" class="nr-filter" data-nr-dept="72">72</button>
-        <span class="nr-distance-label">Distance :</span>
-        <button type="button" class="nr-filter active" data-nr-distance="all">Toutes</button>
-        <button type="button" class="nr-filter" data-nr-distance="5">5 km</button>
-        <button type="button" class="nr-filter" data-nr-distance="10">10 km</button>
-        <button type="button" class="nr-filter" data-nr-distance="21">21 km</button>
-        <button type="button" class="nr-filter" data-nr-distance="42">42 km</button>
-        <button type="button" class="nr-filter" data-nr-distance="custom">Autre distance</button>
-        <input id="nr-custom-distance" class="nr-search" type="number" min="0.1" max="200" step="0.1" inputmode="decimal" placeholder="Ex. 8 km" aria-label="Distance personnalisée en kilomètres" style="display:none;flex:0 1 115px">
-      </div>
-      <div class="nr-grid">
-        <section class="nr-panel" aria-live="polite">
-          <div class="nr-panel-head"><h3>Épreuve sélectionnée</h3><p>Les deux meilleurs chronos enregistrés dans la base ELO COURSE.</p></div>
-          <div id="nr-spotlight" class="nr-spotlight"><div class="nr-empty">Chargement des résultats réels…</div></div>
-        </section>
-        <section class="nr-panel">
-          <div class="nr-chart-head"><div class="nr-chart-title" id="nr-chart-title">Courbe des performances — vitesse moyenne</div>
-            <div class="nr-switch"><button type="button" class="active" data-nr-chart="speed">Vitesse</button><button type="button" data-nr-chart="pace">Allure</button></div>
-          </div>
-          <div class="nr-legend"><span><i style="background:#38bdf8"></i>Meilleur Hommes</span><span><i style="background:#2dd4bf"></i>Meilleur Femmes</span></div>
-          <div class="nr-chart-wrap"><svg id="nr-chart" class="nr-chart" viewBox="0 0 960 310" role="img" aria-label="Courbe comparant les meilleurs temps hommes et femmes par course"></svg></div>
-        </section>
-      </div>
-      <section style="margin-top:16px">
-        <div class="nr-panel-head" style="padding:0 2px 10px;border:0"><h3 id="nr-list-title">Toutes les épreuves et leurs records</h3></div>
-        <div id="nr-races" class="nr-races"><div class="nr-empty">En attente des données ELO COURSE…</div></div>
-      </section>
-      <div class="nr-note"><strong>À savoir :</strong> les chronos affichés sont les meilleurs temps calculés à partir des résultats présents dans ELO COURSE. Ils ne sont pas présentés comme des records officiels certifiés. Aucune donnée fictive n’est ajoutée.</div>
-    </section>
-
-    <!-- ========================================================================
-         ONGLET 1 : GHOST DUEL (SIMULATION RÉTROACTIVE ELO V2)
-         ======================================================================== -->
-    <section id="tab-duel" class="tab-panel" role="tabpanel" aria-labelledby="tab-duel-button">
-      <div class="panel">
-        <div class="panel-header">
-          <h2>1. Ghost Duel — Simulation rétroactive ELO V2</h2>
-          <span class="pill-tag cyan">Écart relatif de temps g</span>
-        </div>
-
-        <form id="form-duel" class="form-grid cols-4">
-          <div class="field" style="grid-column: span 2;">
-            <label for="duel-race">Course officielle (72 / 53 / 49)</label>
-            <select id="duel-race"></select>
-          </div>
-          <div class="field" style="grid-column: span 2; min-width: 150px;">
-            <label for="duel-elo">Ton ELO actuel</label>
-            <input type="number" id="duel-elo" min="800" max="2600" value="" placeholder="ELO officiel du compte" required style="width:100%;min-width:0;font-size:1.05rem;padding-left:14px;padding-right:14px;" />
-          </div>
-          <div class="field">
-            <label for="duel-k">Coefficient K</label>
-            <select id="duel-k">
-              <option value="40">K = 40 (5 premières courses)</option>
-              <option value="24" selected>K = 24 (Coureur confirmé)</option>
-            </select>
-          </div>
-          <div class="field" style="grid-column: span 2;">
-            <label for="duel-custom-distance">Distance personnalisée (km, facultatif)</label>
-            <input type="number" id="duel-custom-distance" min="0.1" max="500" step="0.01" placeholder="Distance officielle si vide" />
-          </div>
-          <div class="field" style="grid-column: span 2;">
-            <label for="duel-time">Ton chrono à simuler (mm:ss ou hh:mm:ss)</label>
-            <input type="text" id="duel-time" value="39:45" placeholder="Ex: 39:45 ou 01:24:10" required />
-          </div>
-          <div class="field" style="grid-column: span 2; justify-content: flex-end;">
-            <button type="submit" class="btn-primary">⚡ Simuler mon Ghost Duel ELO V2</button>
-          </div>
-        </form>
-      </div>
-
-      <div id="duel-results" class="panel">
-        <div id="duel-status" class="formula-note" role="status" aria-live="polite" hidden></div>
-        <div class="panel-header">
-          <h2 id="duel-race-title">Résultats de la simulation</h2>
-          <span class="pill-tag green" id="duel-race-meta">Route • 10 km</span>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Rang virtuel</span>
-            <span class="kpi-value cyan" id="kpi-duel-rank">-</span>
-            <span class="kpi-sub" id="kpi-duel-beaten">-</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Variation ELO V2</span>
-            <span class="kpi-value pos" id="kpi-duel-delta">-</span>
-            <span class="kpi-sub" id="kpi-duel-newelo">-</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Multiplicateur moyen</span>
-            <span class="kpi-value" id="kpi-duel-mult">-</span>
-            <span class="kpi-sub">Plafond V2 : ×1,50</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Allure simulée</span>
-            <span class="kpi-value" id="kpi-duel-pace">-</span>
-            <span class="kpi-sub" id="kpi-duel-speed">-</span>
-          </div>
-        </div>
-
-        <div class="duel-neighbors" id="duel-neighbors"></div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Rang</th>
-                <th>Coureur</th>
-                <th>Club / Dép.</th>
-                <th>ELO</th>
-                <th>Chrono</th>
-                <th>Écart relatif g</th>
-                <th>Mult. V2</th>
-                <th>Gain / Perte</th>
-              </tr>
-            </thead>
-            <tbody id="duel-tbody"></tbody>
-          </table>
-        </div>
-
-        <div class="formula-note">
-          <strong>Formule ELO V2 appliquée :</strong> écart relatif <code>g = |t_joueur − t_adv| / min(t_joueur, t_adv)</code>, multiplicateur d'intensité <code>m = min(1,5 ; 1 + 0,5 × (g / 0,01))</code>. Plus l'écart de chrono est net, plus la confrontation pèse (jusqu'à ×1,5).
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         ONGLET 2 : TOI VS TOI (PISTE 2D ANIMÉE AVEC COUREURS STYLISÉS)
-         ======================================================================== -->
-    <section id="tab-toivstoi" class="tab-panel active" role="tabpanel">
-      <div class="panel">
-        <div class="panel-header">
-          <h2>2. Toi vs Toi — Duel visuel 2D sur piste nocturne</h2>
-          <span class="pill-tag cyan" id="tvt-status-badge">Prêt au départ</span>
-        </div>
-
-        <!-- Scénarios rapides -->
-        <div class="scenarios-bar">
-          <span class="scenarios-label">Scénarios rapides :</span>
-          <button type="button" class="btn-secondary active-chip" data-scenario="pr">🏆 Record personnel battu</button>
-          <button type="button" class="btn-secondary" data-scenario="sprint">🔥 Arrivée au sprint</button>
-          <button type="button" class="btn-secondary" data-scenario="offday">😮‍💨 Coup de moins bien</button>
-        </div>
-
-        <!-- Paramètres du duel Toi vs Toi -->
-        <div class="form-grid cols-4" style="margin-bottom: 14px;">
-          <div class="field">
-            <label for="tvt-distance">Distance</label>
-            <select id="tvt-distance">
-              <option value="5">5 km (Route)</option>
-              <option value="10" selected>10 km (Route)</option>
-              <option value="15">15 km (Course nature)</option>
-              <option value="21">Semi-Marathon (21 km)</option>
-              <option value="42">Marathon (42 km)</option>
-              <option value="custom">Autre distance</option>
-            </select>
-            <input type="number" id="tvt-custom-distance" min="0.1" max="500" step="0.01" placeholder="Distance personnalisée (km)" aria-label="Distance personnalisée en kilomètres" style="margin-top:6px">
-          </div>
-          <div class="field">
-            <label for="tvt-time-ref">Ghost Réf. (Cyan) — mm:ss</label>
-            <input type="text" id="tvt-time-ref" value="41:30" />
-          </div>
-          <div class="field">
-            <label for="tvt-time-cur">Défi Actuel (Vert) — mm:ss</label>
-            <input type="text" id="tvt-time-cur" value="39:50" />
-          </div>
-          <div class="field" style="grid-column: span 2; min-width: 150px;">
-            <label for="tvt-elo">ELO de référence</label>
-            <input type="number" id="tvt-elo" value="" placeholder="ELO officiel du compte" min="800" max="2600" style="width:100%;min-width:0;font-size:1.05rem;padding-left:14px;padding-right:14px;" />
-          </div>
-        </div>
-
-        <!-- PISTE 2D ANIMÉE -->
-        <div class="canvas-container">
-          <canvas id="raceCanvas"></canvas>
-        </div>
-
-        <!-- BANDEAU D'ARRIVÉE FIGÉ (RESTE AFFICHÉ À LA FIN DE LA COURSE) -->
-        <div id="tvt-finish-banner" class="finish-banner" role="status">
-          <div class="finish-banner-title">🏁 Course terminée — Écarts finaux conservés</div>
-          <div class="finish-banner-detail" id="tvt-finish-summary">-</div>
-        </div>
-
-        <!-- CONTRÔLES LECTURE / PAUSE / RESET / VITESSE / BARRE DE PROGRESSION -->
-        <div class="player-controls">
-          <div class="control-group">
-            <button type="button" id="btn-play-pause" class="btn-secondary" style="background-color: var(--accent-green); border-color: rgba(74,222,128,0.4); color: #fff;">
-              ▶ Lancer
-            </button>
-            <button type="button" id="btn-reset" class="btn-secondary">↺ Recommencer</button>
-          </div>
-
-          <div class="scrubber-wrap">
-            <input type="range" id="tvt-scrubber" min="0" max="1000" value="0" aria-label="Progression de la course" />
-            <span class="scrubber-time" id="tvt-clock">00:00</span>
-          </div>
-
-          <div class="control-group" aria-label="Vitesse de simulation">
-            <button type="button" class="btn-secondary speed-btn active-chip" data-speed="1">1×</button>
-            <button type="button" class="btn-secondary speed-btn" data-speed="2">2×</button>
-            <button type="button" class="btn-secondary speed-btn" data-speed="4">4×</button>
-          </div>
-        </div>
-
-        <!-- COMPTEURS EN DIRECT (RESTENT FIGÉS SUR LES VALEURS FINALES À L'ARRIVÉE) -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Distance parcourue</span>
-            <span class="kpi-value" id="tvt-kpi-dist">0,00 / 0,00 km</span>
-            <span class="kpi-sub">Vert (Défi) vs Cyan (Réf.)</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Écart en mètres</span>
-            <span class="kpi-value pos" id="tvt-kpi-meters">0 m</span>
-            <span class="kpi-sub" id="tvt-kpi-meters-sub">Au passage sur la ligne</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Écart chrono</span>
-            <span class="kpi-value cyan" id="tvt-kpi-seconds">0 s</span>
-            <span class="kpi-sub" id="tvt-kpi-paces">-</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Impact ELO V2 simulé</span>
-            <span class="kpi-value pos" id="tvt-kpi-elo">-</span>
-            <span class="kpi-sub" id="tvt-kpi-v2-detail">-</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         ONGLET 3 : CALCULATEUR D'ALLURE & TEMPS DE PASSAGE
-         ======================================================================== -->
-    <section id="tab-virtual" class="tab-panel" role="tabpanel">
-      <div id="ghost-virtual" class="gv">
-        <div class="gv-head">
-          <div><div class="gv-kicker">ELO COURSE · DONNÉES RÉELLES</div><h2>3. Course virtuelle — choisis tes coureurs</h2>
-          <p>Choisis une course du site, puis les participants réels à faire courir. Les noms et chronos ne sont demandés qu'après le choix de la course.</p></div><span class="gv-tag">Simulation</span>
-        </div>
-        <div class="gv-panel"><label for="gv-race">1. Choisir une course</label><select id="gv-race"><option value="">Clique ici pour charger les courses ELO COURSE…</option></select><div id="gv-race-info" class="gv-muted" aria-live="polite">Aucune course chargée.</div><div id="gv-custom-distance-wrap" hidden><label for="gv-custom-distance">Distance de cette course (km)</label><input id="gv-custom-distance" type="number" min="0.1" max="200" step="0.1" placeholder="Ex. 10,5"></div></div>
-        <div class="gv-panel"><label for="gv-search">2. Rechercher un coureur de cette course</label><input id="gv-search" type="search" placeholder="Tape un nom ou un prénom…" autocomplete="off" disabled><div id="gv-search-info" class="gv-muted">Sélectionne d'abord une course.</div><div id="gv-results" class="gv-results" aria-live="polite"><div class="gv-empty">Les participants apparaîtront ici après le choix d'une course.</div></div><div class="gv-muted">Tu peux sélectionner jusqu'à 6 coureurs présents dans les résultats officiels de la course.</div></div>
-        <div class="gv-panel"><div class="gv-selected-head"><strong>3. Participants sélectionnés</strong><span id="gv-selected-count" class="gv-count">0 / 5</span></div><div id="gv-selected" class="gv-selected"><span class="gv-muted">Aucun coureur sélectionné.</span></div><div class="gv-actions"><button type="button" id="gv-start" class="btn-primary" disabled>Lancer la course virtuelle</button><button type="button" id="gv-clear" class="btn-secondary">Tout effacer</button></div><div id="gv-status" class="gv-status" aria-live="polite">Choisis une course puis au moins un coureur.</div></div>
-        <div class="gv-panel gv-race-panel"><div class="gv-race-title"><div><span class="gv-kicker">PARCOURS DE SIMULATION</span><h3 id="gv-canvas-title">En attente d'une course</h3></div><span id="gv-distance-label" class="gv-distance">— km</span></div><canvas id="gv-canvas" width="900" height="390" aria-label="Circuit schématique de la course virtuelle"></canvas><div class="gv-controls"><button type="button" id="gv-play" class="btn-primary" disabled>▶ Démarrer</button><button type="button" id="gv-reset" class="btn-secondary" disabled>↺ Réinitialiser</button><div class="gv-speeds" aria-label="Vitesse de simulation"><button type="button" data-gv-speed="1" class="active">x1</button><button type="button" data-gv-speed="5">x5</button><button type="button" data-gv-speed="10">x10</button><button type="button" data-gv-speed="25">x25</button><button type="button" data-gv-speed="50">x50</button><button type="button" data-gv-speed="100">x100</button></div></div><input type="range" id="gv-timeline" min="0" max="1" value="0" step="1" disabled aria-label="Chronologie de la simulation"><div class="gv-time-row"><span id="gv-clock">00:00</span><span id="gv-progress">En attente</span><span id="gv-duration">—</span></div></div>
-        <div class="gv-panel"><div class="gv-selected-head"><strong>Classement de la simulation</strong><span class="gv-muted">Chronos réels de la course choisie</span></div><div id="gv-ranking" class="gv-ranking"><div class="gv-empty">Le classement apparaîtra ici.</div></div></div>
-        <p class="gv-footnote">Les participants et leurs chronos proviennent des résultats enregistrés sur ELO COURSE. Le 10 km Maine Libre, le 10 km et le semi-marathon des Ecluses de la Mayenne utilisent leurs traces GPS réelles (109, 45 et 85 points ; semi : 21,20 km et D+ 199 m). Le 10 km de La Flèche utilise également son tracé GPS fourni. Les autres courses utilisent un circuit schématique de simulation. Cette simulation ne modifie jamais les résultats ni les ELO officiels.</p>
-      </div>
-
-    </section>
-
-    <section id="tab-allure" class="tab-panel" role="tabpanel">
-      <div class="panel">
-        <div class="panel-header">
-          <h2>Calculateur d’allure — Préparation &amp; temps de passage</h2>
-          <span class="pill-tag green">Route &amp; Course nature</span>
-        </div>
-
-        <form id="form-pace" class="form-grid cols-3">
-          <div class="field">
-            <label for="pace-distance">Distance de l'épreuve</label>
-            <select id="pace-distance">
-              <option value="5">5 km (Route)</option>
-              <option value="10" selected>10 km (Route)</option>
-              <option value="15">15 km (Course nature)</option>
-              <option value="21">Semi-Marathon (21 km)</option>
-              <option value="42">Marathon (42 km)</option>
-              <option value="custom">Autre distance</option>
-            </select>
-            <input type="number" id="pace-custom-distance" min="0.1" max="500" step="0.01" placeholder="Distance personnalisée (km)" aria-label="Distance personnalisée en kilomètres" style="margin-top:6px">
-          </div>
-          <div class="field">
-            <label for="pace-target-time">Temps objectif (mm:ss ou hh:mm:ss)</label>
-            <input type="text" id="pace-target-time" value="42:00" placeholder="Ex: 42:00 ou 01:32:00" required />
-          </div>
-          <div class="field" style="justify-content: flex-end;">
-            <button type="submit" class="btn-primary">⏱️ Générer mon plan de passage</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="panel">
-        <div class="panel-header">
-          <h2>Feuille de route &amp; Estimation ELO V2</h2>
-          <span class="pill-tag cyan">Allure régulière</span>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Allure cible</span>
-            <span class="kpi-value cyan" id="kpi-pace-minkm">4'12" /km</span>
-            <span class="kpi-sub">Rythme moyen au km</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Vitesse moyenne</span>
-            <span class="kpi-value" id="kpi-pace-kmh">14,29 km/h</span>
-            <span class="kpi-sub">Vitesse de course</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">ELO V2 équivalent</span>
-            <span class="kpi-value pos" id="kpi-pace-elo">~1585 pts</span>
-            <span class="kpi-sub">Base peloton 72 / 53 / 49</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Temps au 5e km</span>
-            <span class="kpi-value" id="kpi-pace-5k">21:00</span>
-            <span class="kpi-sub">Repère intermédiaire</span>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Point de passage</th>
-                <th>Distance</th>
-                <th>Temps cumulé</th>
-                <th>Temps intermédiaire</th>
-              </tr>
-            </thead>
-            <tbody id="pace-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- PIED DE PAGE -->
+    <div style="display:none" aria-hidden="true"><section id="tab-records"></section></div>
   <footer>
     ELO COURSE — Sarthe (72), Mayenne (53) et Maine-et-Loire (49) • Route &amp; Course Nature.<br />
     Les simulations du Mode Ghost utilisent la formule ELO V2 à titre indicatif et n'impactent jamais les notes officielles.
