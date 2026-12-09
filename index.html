@@ -820,6 +820,26 @@ header.brand{width:calc(100% - 178px);max-width:1100px;margin:0 0 0 178px;paddin
   #topinfo:empty::before{animation:none}
 }
 
+
+/* Présentation publique des résultats : distincte des outils d'administration */
+.gem-result-card{position:relative;background:linear-gradient(145deg,#172d3a 0%,#203d49 100%)!important;border:1px solid rgba(226,190,112,.28)!important;border-radius:18px!important;padding:18px!important;margin:14px 0!important;box-shadow:0 10px 26px rgba(0,0,0,.16)!important;overflow:hidden}
+.gem-result-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#e9c879,#b88b43)}
+.gem-result-card .gem-result-title{align-items:center;padding-left:4px}
+.gem-result-card .gem-result-title button{font-size:clamp(17px,2.4vw,21px);font-weight:850;line-height:1.25;color:#fff7e6!important;letter-spacing:.1px}
+.gem-result-open-label{flex:0 0 auto;color:#f0d18a;border:1px solid rgba(240,209,138,.42);background:rgba(240,209,138,.09);padding:5px 10px;border-radius:20px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px}
+.gem-result-meta{padding-left:4px;gap:6px;margin:10px 0 12px}
+.gem-result-pill{background:rgba(255,255,255,.07);border-color:rgba(210,225,225,.18);color:#d8e4e6;padding:5px 10px;font-size:11px}
+.gem-result-pill.dept{background:rgba(67,154,112,.16);border-color:rgba(105,195,145,.38);color:#aee8c5}
+.gem-result-podium{gap:9px;margin:13px 0 4px}
+.gem-podium-item{background:rgba(255,255,255,.065);border:1px solid rgba(220,205,166,.18);border-radius:13px;padding:11px 8px}
+.gem-podium-item:first-child{background:linear-gradient(145deg,rgba(212,169,82,.2),rgba(255,255,255,.055));border-color:rgba(231,196,116,.5)}
+.gem-podium-rank{font-size:20px!important;color:#f2d48e!important}
+.gem-podium-item strong{font-size:12px;color:#fff}
+.gem-podium-item span{font-size:12px;color:#d0dcdf}
+.gem-result-card #race-runner-search{border-radius:11px!important}
+.gem-result-card #race-result-list .row{padding:9px 7px;border-bottom:1px solid rgba(220,235,235,.1)}
+@media(max-width:560px){.gem-result-card{padding:14px!important}.gem-result-card .gem-result-title{gap:7px}.gem-result-open-label{font-size:9px;padding:4px 7px}.gem-result-podium{gap:5px}.gem-podium-item{padding:9px 4px}}
+
 </style>
 <meta name="elo-course-build" content="2026-11-20-corrections-selection-profil-duel-v2">
 </head>
