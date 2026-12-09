@@ -386,6 +386,71 @@ const EDITORIAL_NEWS = [
     ]
   },
   {
+    slug:"mayenne-kangoucourse-martigne-janvier-2027",
+    date:"2026-12-09",
+    department:"Mayenne",
+    title:"La Kangoucourse de Martigné-sur-Mayenne attend les coureurs le 23 janvier",
+    description:"La Kangoucourse revient samedi 23 janvier 2027 avec un 10 km en soirée et plusieurs courses pour les jeunes.",
+    paragraphs:[
+      "Martigné-sur-Mayenne accueillera la Kangoucourse samedi 23 janvier 2027. L’épreuve propose un rendez-vous en soirée qui associe course adulte et courses pour les jeunes catégories.",
+      "Le 10 km est annoncé à 18 h. Le parcours se compose de trois boucles et alterne route et sentiers. Les courses enfants et jeunes débuteront à 17 h 30 et 17 h 45, sur des distances adaptées aux catégories.",
+      "Les inscriptions sont ouvertes sur la plateforme Espace Compétition. Une lampe frontale ou ventrale est nécessaire pour le 10 km, qui se déroule à la tombée de la nuit. L’organisateur annonce également la possibilité de s’inscrire sur place, sous réserve des conditions précisées dans le règlement."
+    ],
+    sources:[
+      {label:"Inscriptions, horaires et règlement – Espace Compétition",url:"https://www.espace-competition.com/index.php?comp=3252&module=inscription"},
+      {label:"Club organisateur – Martigné Running",url:"http://martignerunning.fr"}
+    ]
+  },
+  {
+    slug:"mayenne-semi-marathon-laval-foulees-viaduc-mars-2027",
+    date:"2026-12-09",
+    department:"Mayenne",
+    title:"Le Semi-marathon de Laval donne rendez-vous le 7 mars 2027 à l’Espace Mayenne",
+    description:"La 48e édition du Semi-marathon de Laval proposera 21,1 km et les Foulées du Viaduc sur 6 km, au départ de l’Espace Mayenne.",
+    paragraphs:[
+      "Le Semi-marathon de Laval est programmé dimanche 7 mars 2027. Organisée par l’association Cross Corporatif 53, cette 48e édition partira de l’Espace Mayenne, rue Joséphine Baker, à Laval.",
+      "L’épreuve principale couvre 21,1 km sur une boucle vallonnée qui traverse les vallées de la Mayenne et de l’Ernée. Le parcours présente environ 280 mètres de dénivelé positif et sa distance est certifiée par les officiels de la Fédération Française d’Athlétisme.",
+      "Les Foulées du Viaduc proposeront en complément un format d’environ 6 km, ouvert à un public plus large. L’organisateur annonce l’ouverture des inscriptions le 4 janvier 2027 pour les licenciés FFA, puis le 11 janvier pour tous les participants."
+    ],
+    sources:[
+      {label:"Organisateur – Cross Corporatif 53 : informations du semi-marathon",url:"https://www.crosscorpo53.fr/le-semi-marathon/"},
+      {label:"Fiche de l’épreuve – Le Sportif",url:"https://www.le-sportif.ca/calendrier/234490/semi-marathon-de-laval-foulees-du-viaduc-2027/course-a-pied-sur-route/"}
+    ]
+  },
+  {
+    slug:"maine-et-loire-semi-dix-sylvanais-mars-2027",
+    date:"2026-12-09",
+    department:"Maine-et-Loire",
+    title:"Le Semi Sylvanais se tiendra le 7 mars avec un semi et un 10,3 km",
+    description:"À Verrières-en-Anjou, le Semi Sylvanais revient dimanche 7 mars 2027. Le semi-marathon est complet et le Dix Sylvanais propose un format de 10,3 km.",
+    paragraphs:[
+      "Le Semi Sylvanais a confirmé son retour dimanche 7 mars 2027 à Verrières-en-Anjou. La 17e édition sera organisée par l’Association Sportive Saint-Sylvain Athlétisme, avec départ et arrivée au complexe sportif du Bois de la Salle.",
+      "Deux distances sont au programme : le semi-marathon de 21,1 km, prévu à 9 h 15, et le Dix Sylvanais de 10,3 km, dont le départ est annoncé à 10 h 15. Le semi se court sur deux boucles et bénéficie du label FFA Bronze, avec une qualification possible pour les championnats de France.",
+      "La plateforme d’inscription indique que le semi-marathon est complet. Le Dix Sylvanais reste proposé aux coureurs éligibles, dans la limite des places disponibles. Les organisateurs prévoient une bourse d’échange pour les dossards et invitent les participants à consulter le règlement avant la course."
+    ],
+    sources:[
+      {label:"Organisateur – ASSSA : annonce du Semi Sylvanais 2027",url:"https://athletisme-asssa.com/en-savoir-plus/le-semi-sylvanais-126788"},
+      {label:"Inscriptions et état des places – Espace Compétition",url:"https://www.espace-competition.com/index.php?comp=3243&module=inscription"},
+      {label:"Ville de Verrières-en-Anjou – agenda officiel",url:"https://www.verrieresenanjou.fr/agenda/semi-marathon-le-sylvanais/"}
+    ]
+  },
+  {
+    slug:"mayenne-ekiden-laval-relais-equipe-six-mars-2027",
+    date:"2026-12-09",
+    department:"Mayenne",
+    title:"L’Ekiden de Laval revient le 14 mars 2027 avec un marathon en relais à six",
+    description:"L’US Laval Athlétisme prépare le retour de l’Ekiden dimanche 14 mars 2027 au Square de Boston. Les équipes de six coureurs parcourront ensemble 42,195 km.",
+    paragraphs:[
+      "L’Ekiden de Laval fera son retour dimanche 14 mars 2027 au Square de Boston. L’US Laval Athlétisme invite les coureurs à constituer une équipe de six, entre amis, en famille, avec leur club, leur association ou leur entreprise.",
+      "Le format retenu est celui du marathon en relais : les six équipiers se répartissent les 42,195 km. Le départ est annoncé à 9 h. Cette formule permet de vivre une distance mythique en équipe, avec une préparation collective et des relais successifs.",
+      "Les inscriptions sont déjà ouvertes sur Klikego. Les informations de retrait des dossards et le règlement sont disponibles sur le site de l’US Laval Athlétisme et sur la page officielle d’inscription."
+    ],
+    sources:[
+      {label:"US Laval Athlétisme – annonce officielle de l’Ekiden 2027",url:"https://athletisme.uslaval.fr/"},
+      {label:"Inscriptions et règlement – Klikego",url:"https://www.klikego.com/inscription/ekiden-de-laval-2027/running-course-a-pied/1731830941286-3"}
+    ]
+  },
+  {
     slug:"sable-christmas-run-course-nocturne-decembre-2026",
     date:"2026-12-09",
     department:"Sarthe",
