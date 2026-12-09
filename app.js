@@ -441,7 +441,7 @@ function runnerProfile(id,isMine){
   var compareOptions=S.runners.filter(function(x){return x.id!==id&&!isAnonymousRunnerName(x.name);}).slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"fr");}).map(function(x){return '<option value="'+escapeAttr(duelRunnerLabel(x))+'"></option>';}).join("");
   var p=personalAllState[id+"|X"];
   // Un seul tri construit les rangs général, sexe et catégorie ; le résultat est réutilisé entre profils.
-  var rankIndex=profileRankIndex(allState),idx=(rankIndex.global[id]||0)-1,allRankedCount=rankIndex.total;
+  var rankIndex=profileRankIndex(personalAllState),idx=(rankIndex.global[id]||0)-1,allRankedCount=rankIndex.total;
   var mine=S.races.filter(function(c){return !isProfileResultExcluded(id,c.id)&&c.results.some(function(a){return a.id===id})});
   var excludedMine=S.races.filter(function(c){return isProfileResultExcluded(id,c.id)&&c.results.some(function(a){return a.id===id})});
   var total=mine.length,liked=!!S.liked[id],eloMax=p&&p.n?Math.max.apply(null,p.hist):0,since=p&&p.n?p.elo-1500:0;
