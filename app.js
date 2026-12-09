@@ -300,7 +300,7 @@ function profileRankIndex(st){
   profileRankCacheValue={global:global,total:rows.length,sexRanks:sexRanks,sexTotals:sexTotals,categoryRanks:categoryRanks,categoryTotals:categoryTotals};
   return profileRankCacheValue;
 }
-function formatElo(v){var n=Number(v);return Number.isFinite(n)?String(Math.round(n)):'—';}
+function formatElo(v){var n=Number(v);return Number.isFinite(n)?n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';}
 function parseBirthDate(value){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||''));if(!m)return null;var y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),dt=new Date(y,mo-1,d,12,0,0,0);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;var now=new Date();var today=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);if(dt>today)return null;var age=now.getFullYear()-y;if(now.getMonth()<mo-1||(now.getMonth()===mo-1&&now.getDate()<d))age--;return {date:value,age:age};}
 function delta(p){var d=Math.round(p.hist[p.hist.length-1]-p.hist[p.hist.length-2]);return d?'<span class="dl '+(d>0?'up':'down')+'">'+(d>0?'+':'−')+Math.abs(d)+'</span>':''}
 function groupPred(g){
