@@ -205,13 +205,13 @@ const EDITORIAL_NEWS = [
     date:"2026-12-09",
     department:"Sarthe",
     title:"Jérémy Brévard vise 100 km à Sablé-sur-Sarthe : 250 tours de stade le 13 décembre",
-    description:"À 46 ans, Jérémy Brévard, connu sous le surnom de Pitch Run Run, prépare un défi de 100 km sur piste à Sablé-sur-Sarthe. Les habitants sont invités à partager quelques tours avec lui le dimanche 13 décembre 2026.",
+    description:"Jérémy Brévard, alias Pitch Run Run, se lance dans 100 km, soit 250 tours de piste au stade Rémy-Lambert à Sablé-sur-Sarthe, le dimanche 13 décembre 2026 à partir de 5 h. Chacun peut venir partager quelques tours à son allure, dans un esprit convivial.",
     paragraphs:[
-      "À Sablé-sur-Sarthe, Jérémy Brévard prépare un défi d’endurance impressionnant : parcourir 250 tours de stade, soit 100 kilomètres sur piste. Le rendez-vous est annoncé pour le dimanche 13 décembre 2026.",
+      "À Sablé-sur-Sarthe, Jérémy Brévard prépare un défi d’endurance de 100 kilomètres : 250 tours de piste au stade Rémy-Lambert. Dans un message adressé à sa communauté, il confirme le rendez-vous au dimanche 13 décembre 2026, avec un départ prévu à 5 h du matin.",
       "Âgé de 46 ans et connu dans le monde du running sous le surnom de Pitch Run Run, le coureur sabolien s’attaque à une distance qui demande de la patience, de la régularité et une solide détermination. Sur une piste, les 250 tours représentent un effort aussi bien physique que mental.",
-      "Ce défi ne se veut pas seulement individuel. Jérémy invite les habitants de Sablé-sur-Sarthe et des environs à venir partager quelques tours avec lui, chacun à son rythme. Les personnes qui le souhaitent pourront ainsi l’encourager et prendre part à leur manière à cette journée sportive.",
+      "Ce défi ne se veut pas seulement individuel. Jérémy invite les habitants de Sablé-sur-Sarthe et des environs à venir partager quelques tours avec lui, chacun à son allure. « Le but est le partage et de prendre plaisir », explique-t-il. Pour évaluer le nombre de participants, il demande aux personnes intéressées de laisser simplement un commentaire « présent » sous son message.",
       "Le 100 km est une distance que Jérémy connaît déjà. Son profil de résultats auprès de la Fédération Française d’Athlétisme recense notamment un 100 km bouclé en 12 h 32 à Crevin en 2025, puis une performance de 12 h 19 min 19 s à Steenwerck en 2026. Ce nouveau défi sur piste s’inscrit donc dans la continuité de son expérience des longues distances.",
-      "À quelques jours du rendez-vous, ELO COURSE met en lumière cette initiative locale qui associe endurance et partage. Les habitants qui souhaitent venir soutenir Jérémy pourront se renseigner auprès de lui ou de l’organisateur avant de se déplacer."
+      "Pour accueillir les participants, Jérémy prévoit de l’eau, de l’eau gazeuse et quelques petites choses à grignoter, ainsi qu’une petite table. Chacun pourra également apporter ce qu’il souhaite. Une poubelle sera mise à disposition et il demande à tous de respecter la piste et de ne laisser aucun déchet. Les Nouvelles de Sablé seront également présentes pour couvrir ce défi. Une belle matinée sportive placée sous le signe de la convivialité et du partage."
     ],
     sources:[
       {label:"Fédération Française d’Athlétisme – profil et résultats de Jérémie Brévard",url:"https://www.athle.fr/athletes/2439521/resultats"},
