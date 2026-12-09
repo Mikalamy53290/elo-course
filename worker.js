@@ -479,7 +479,8 @@ function editorialVisual(item) {
   const accent = /Sarthe/i.test(department) ? "#f5b544" : /Mayenne/i.test(department) ? "#4dd4a4" : /Maine-et-Loire/i.test(department) ? "#65c7f0" : "#c4a7ff";
   const label = /agenda|corrida|cross|course|run|foul/i.test(title) ? "ACTUALITÉ RUNNING" : "VIE LOCALE & RUNNING";
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142d4b"/><stop offset="1" stop-color="#071321"/></linearGradient><linearGradient id="a"><stop stop-color="' + accent + '"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><rect width="1200" height="560" fill="url(#g)"/><circle cx="1010" cy="145" r="220" fill="' + accent + '" opacity=".11"/><circle cx="1060" cy="455" r="190" fill="#fff" opacity=".04"/><path d="M0 440 Q250 350 470 440 T920 420 T1200 390 V560 H0Z" fill="#0b2036"/><path d="M730 400l85-145 45 67 44-105 92 183" fill="none" stroke="url(#a)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="910" cy="170" r="58" fill="' + accent + '" opacity=".95"/><path d="M900 235l-38 105 85 35 42-91-49-49z" fill="#f3f6fa"/><path d="M872 340l-56 95m132-60 65 75m-100-122-55 80" stroke="' + accent + '" stroke-width="24" stroke-linecap="round"/><text x="58" y="82" fill="' + accent + '" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5">' + label + '</text><text x="58" y="178" fill="#fff" font-family="Arial,sans-serif" font-size="44" font-weight="800">' + esc(first) + '</text><text x="58" y="238" fill="#fff" font-family="Arial,sans-serif" font-size="40" font-weight="800">' + esc(second) + '</text><text x="58" y="500" fill="#a9bfd2" font-family="Arial,sans-serif" font-size="24" font-weight="700">ELO COURSE · 49 / 53 / 72</text><rect x="58" y="275" width="170" height="8" rx="4" fill="' + accent + '"/></svg>';
-  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  // Photo d’illustration photographique libre d’utilisation (Unsplash), jamais présentée comme une photo de l’épreuve.
+  return "https://images.unsplash.com/photo-1613937574892-25f441264a09?auto=format&fit=crop&w=1400&q=82";
 }
 
 const EDITORIAL_NEWS_LATEST = [...EDITORIAL_NEWS]
@@ -536,8 +537,8 @@ function editorialNewsArticle(item) {
     return newsSubpageShell({eyebrow:"Portrait · Running en Sarthe",title:item.title,subtitle:item.description,meta:"Sablé-sur-Sarthe · Sarthe (72)",content,asideTitle:"Le défi en bref",asideText:"Jérémy Brévard, alias Pitch Run Run, annonce 250 tours de stade, soit 100 km, le dimanche 13 décembre 2026 à Sablé-sur-Sarthe."});
   }
   const storyImage = item.image || editorialVisual(item);
-  const storyAlt = item.imageAlt || (item.image ? item.title : "Illustration éditoriale ELO COURSE : " + item.title);
-  const storyCredit = item.imageCredit || "Illustration éditoriale ELO COURSE — visuel de synthèse, pas une photographie de l’épreuve.";
+  const storyAlt = item.imageAlt || (item.image ? item.title : "Photographie d’illustration : groupe de coureurs sur une course sur route");
+  const storyCredit = item.imageCredit || "Photo d’illustration — Miguel A. Amutio / Unsplash. Cette photo illustre la course à pied et ne représente pas l’événement cité.";
   const imageFigure = '<figure class="story-hero-image"><img src="' + esc(storyImage) + '" alt="' + esc(storyAlt) + '" loading="eager"><figcaption>' + esc(storyCredit) + '</figcaption></figure>';
   const paragraphs = item.paragraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
   const content = '<article class="story-card"><div class="story-meta"><span>Compte rendu</span><span>' + esc(item.department) + '</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
@@ -815,7 +816,7 @@ async function routeSEO(request, env) {
         const dept = deptCode(item.department);
         const search = [item.title,item.description,item.department].join(" ");
         const cardImage = item.image || editorialVisual(item);
-        const cardAlt = item.imageAlt || (item.image ? item.title : "Illustration éditoriale ELO COURSE : " + item.title);
+        const cardAlt = item.imageAlt || (item.image ? item.title : "Photographie d’illustration : groupe de coureurs sur une course sur route");
         const image = '<img class="news-card-image" src="' + esc(cardImage) + '" alt="' + esc(cardAlt) + '" loading="lazy">';
         return '<article class="news-card" data-dept="' + dept + '" data-cat="local" data-month="' + esc(String(item.date || "").slice(0,7)) + '" data-search="' + esc(search) + '">' +
           image + '<div><div class="card-meta"><div><span class="badge-dept ' + deptClass(dept) + '">' + esc(deptLabel(dept)) + '</span><span class="badge-type">Actualité locale</span></div><time>' + esc(dateFR(item.date)) + '</time></div>' +
