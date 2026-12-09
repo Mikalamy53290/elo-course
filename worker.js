@@ -489,6 +489,42 @@ const EDITORIAL_NEWS = [
       {label:"Corrida de Noël – fiche événement et distances 5 km / 10 km",url:"https://fr.milesrepublic.com/event/corrida-de-noel-4071"},
       {label:"Calendrier Chronoplace – Corrida de Noël à Saint-Saturnin",url:"https://www.chronoplace.fr/calendrier"}
     ]
+  },
+  {
+    slug:"mayenne-foulees-gorronnaises-mars-2027",
+    date:"2026-12-09",
+    department:"Mayenne",
+    title:"Les Foulées Gorronnaises reviennent le 13 mars 2027 avec un 10 km",
+    description:"Rendez-vous à Gorron le samedi 13 mars 2027 : les Foulées Gorronnaises proposeront notamment un 10 km sur route et une course de 6 km.",
+    headings:["Un rendez-vous de printemps à Gorron","Des courses pour plusieurs catégories","Le programme annoncé"],
+    paragraphs:[
+      "Le calendrier mayennais se tourne déjà vers le printemps 2027. Les Foulées Gorronnaises sont annoncées le samedi 13 mars à Gorron, avec plusieurs courses destinées aux jeunes et aux adultes.",
+      "Le programme référencé comprend notamment un 10 km sur route et une course de 6 km. Des épreuves pour les jeunes catégories sont également prévues, avec des distances adaptées aux âges.",
+      "Les départs adultes sont annoncés à 15 h pour le 6 km et le 10 km. Les courses jeunes doivent se dérouler dans l’après-midi. Les horaires et conditions d’inscription restent à confirmer auprès de l’organisateur, le CA Nord-Ouest Mayenne.",
+      "Cette épreuve donnera une nouvelle occasion aux coureurs du Nord-Mayenne de se retrouver sur route à la sortie de l’hiver. ELO COURSE suivra les informations officielles et les résultats dès leur publication."
+    ],
+    sources:[
+      {label:"Fiche des Foulées Gorronnaises 2027 – programme et horaires",url:"https://fr.milesrepublic.com/event/foulees-gorronnaises-4722"},
+      {label:"Calendrier et descriptif des épreuves – Le-Sportif.com",url:"https://www.le-sportif.com/calendrier/234493/foulees-gorronnaises-2027/course-a-pied-sur-route/"}
+    ]
+  },
+  {
+    slug:"sarthe-10km-sarge-mars-2027",
+    date:"2026-12-09",
+    department:"Sarthe",
+    title:"Le 10 km de Sargé programmé le 14 mars 2027 avec deux courses sur route",
+    description:"Le dimanche 14 mars 2027, Sargé-lès-le-Mans accueillera deux épreuves labellisées : un 5 km à 10 h et un 10 km à 10 h 45.",
+    headings:["Deux départs le dimanche matin","Un 10 km labellisé en Sarthe","Les informations à suivre"],
+    paragraphs:[
+      "Les coureurs sarthois peuvent déjà noter la date du dimanche 14 mars 2027. Le 10 km de Sargé, organisé à Sargé-lès-le-Mans, proposera deux distances sur route : 5 kilomètres et 10 kilomètres.",
+      "Le programme publié prévoit un départ à 10 h pour le 5 km, puis à 10 h 45 pour le 10 km. Les deux épreuves sont annoncées avec un label FFA bronze dans le calendrier de la course.",
+      "Le rendez-vous est organisé par l’UA Sargé. Les informations concernant les inscriptions, le parcours et le retrait des dossards devront être suivies auprès du club à mesure de leur publication.",
+      "Avec cette date de mars, le calendrier sarthois propose un nouveau 10 km sur route après les corridas de fin d’année et les rendez-vous de janvier. ELO COURSE continuera de relayer les courses des départements 72, 53 et 49."
+    ],
+    sources:[
+      {label:"Fiche 10 km de Sargé 2027 – distances et horaires",url:"https://www.le-sportif.com/calendrier/232510/10-km-de-sarge-2027-sarge-les-le-mans/course-a-pied-sur-route/"},
+      {label:"Calendrier du 10 km de Sargé – UA Sargé",url:"https://twende.fr/courses/4fa664b6-bf6a-48d8-ace0-be177b9e55f2"}
+    ]
   }];
 const EDITORIAL_RUNNING_PHOTOS = [
   {url:"https://images.unsplash.com/photo-1667791275929-5701d83734c1?auto=format&fit=crop&w=1400&q=82",credit:"Photo d’illustration : coureurs en peloton sur route — Unsplash."},
