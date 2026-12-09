@@ -448,7 +448,7 @@ function runnerProfile(id,isMine){
   var initials=String(r.name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase()||'?';
   var top=isMine?'':'<div class="pf-top"><button class="ghost" data-act="backrank">← Retour au classement</button></div>';
   var avatar=avatarMap[id]||'',profileCat=normalizeCategory(r.cat),profileSex=normalizeSex(r.sex);var hero='<div class="pf-hero"><div class="pf-hero-head"><div class="pf-avatar" aria-hidden="true">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de '+esc(r.name)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':esc(initials))+'</div><div class="pf-id"><div class="pf-name">'+esc(r.name)+'</div><div class="pf-badges">'+(profileCat?'<span class="pf-badge">'+esc(profileCat)+'</span>':'<span class="pf-badge">Catégorie d’âge non renseignée</span>')+(profileSex?'<span class="pf-badge">'+(profileSex==='F'?'Femme':'Homme')+'</span>':'<span class="pf-badge">Sexe non renseigné</span>')+'</div></div></div>';
-  var acts='<div class="pf-actions"><button class="ghost" data-act="shareProfile" data-v="'+esc(id)+'">↗ Partager ce profil</button>'+(isMine?'':'<button class="'+(liked?'btn':'ghost')+'" data-act="togglelike" data-v="'+esc(id)+'" aria-label="Aimer ce profil">'+(liked?'❤️ Profil aimé':'♡ J’aime')+' · '+(S.likes[id]||0)+'</button>')+'</div>';
+  var acts='<div class="pf-actions"><button class="ghost" data-act="shareProfile" data-v="'+esc(id)+'">↗ Partager ce profil</button><button class="btn" data-act="shareStory" data-v="'+esc(id)+'">▣ Créer ma Story ELO</button>'+(isMine?'':'<button class="'+(liked?'btn':'ghost')+'" data-act="togglelike" data-v="'+esc(id)+'" aria-label="Aimer ce profil">'+(liked?'❤️ Profil aimé':'♡ J’aime')+' · '+(S.likes[id]||0)+'</button>')+'</div>';
   var quick='<div class="pf-quick"><div class="pf-q"><b>'+total+'</b><span class="pf-q-label"><i class="pf-q-icon">🏁</i>Courses</span></div><div class="pf-q"><b>'+(medals.gold+medals.silver+medals.bronze)+'</b><span class="pf-q-label"><i class="pf-q-icon">🏅</i>Podiums</span></div><div class="pf-q"><b>'+(p&&p.n?formatElo(eloMax):'–')+'</b><span class="pf-q-label"><i class="pf-q-icon">📊</i>ELO maximum</span></div><div class="pf-q"><b class="'+(since>0?'up':since<0?'down':'')+'">'+(p&&p.n?(since>0?'+':since<0?'−':'')+formatElo(Math.abs(since)):'–')+'</b><span class="pf-q-label"><i class="pf-q-icon">📈</i>Progression</span></div></div>';
   var chronological=mine.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''));}),formRows=[],histIndex=1;chronological.forEach(function(c){var validResults=c.results.filter(function(a){return !a.pending&&!!a.id;});if(validResults.length<2||!validResults.some(function(a){return a.id===id}))return;var before=p&&p.hist?Number(p.hist[histIndex-1]):1500,after=p&&p.hist?Number(p.hist[histIndex]):before;histIndex++;var diff=Math.round(after-before);formRows.push({diff:diff,dist:c.dist||'Course',name:c.name||''});});formRows=formRows.slice(-4).reverse();var recentForm='<div class="pf-form-recent"><div class="pf-form-title">📈 Forme récente</div>'+(formRows.length?'<div class="pf-form-list">'+formRows.map(function(x){var barHeight=Math.max(5,Math.min(52,Math.abs(x.diff)*1.25));return '<div class="pf-form-item"><strong class="'+(x.diff>=0?'up':'down')+'">'+(x.diff>0?'+':'')+x.diff+'</strong><i class="pf-form-bar '+(x.diff>=0?'up':'down')+'" style="height:'+barHeight+'px" aria-hidden="true"></i><span>'+esc(x.dist)+'</span></div>';}).join('')+'</div>':'<p class="pf-section-copy">La forme récente apparaîtra après les prochaines courses classées.</p>')+'</div>';
   var thisYear=String(new Date().getFullYear()),yearRaces=mine.filter(function(c){return String(c.date||'').slice(0,4)===thisYear;}),yearKm=0,yearPodiums=0;yearRaces.forEach(function(c){var d=norm(c.dist||''),m=d.match(/([0-9]+(?:[.,][0-9]+)?)\s*km/);if(m)yearKm+=Number(m[1].replace(',','.'));else if(d.indexOf('semi')>=0)yearKm+=21.0975;else if(d.indexOf('marathon')>=0)yearKm+=42.195;var pos=place(c);if(pos<=3)yearPodiums++;});var yearSummary='<div class="card" style="margin-top:10px"><strong>Bilan '+thisYear+'</strong><div class="pf-quick"><div class="pf-q"><b>'+yearRaces.length+'</b><span>Courses</span></div><div class="pf-q"><b>'+yearKm.toFixed(1).replace('.',',')+'</b><span>Km connus</span></div><div class="pf-q"><b>'+yearPodiums+'</b><span>Podiums</span></div></div><p class="meta">Les kilomètres sont calculés uniquement lorsque la distance est renseignée ou reconnue.</p></div>';
@@ -1976,6 +1976,57 @@ document.addEventListener("change",function(e){
   var by={};S.runners.forEach(function(r){by[r.id]=r;});function fmt(t){var h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=Math.round(t%60);if(sec===60){sec=0;m++;}return h+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0");}list.innerHTML=raceResultsBody(course,by,fmt);
 });
 
+function openEloStory(runnerId){
+  var runner=S.runners.filter(function(x){return String(x.id)===String(runnerId)})[0];
+  if(!runner){alert("Profil coureur introuvable.");return;}
+  var state=computeProfile(runnerId,"all"),stats=state&&state[runnerId+"|X"];
+  var rankData=profileRankIndex(compute(undefined,"all")),generalRank=rankData.global[runnerId]||0;
+  var races=S.races.filter(function(c){return !isProfileResultExcluded(runnerId,c.id)&&c.results.some(function(a){return String(a.id)===String(runnerId)&&!a.pending;})}).sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""));});
+  var last=races[0]||null,lastResult=last&&last.results.filter(function(a){return String(a.id)===String(runnerId)&&!a.pending;})[0];
+  var dept=last?String(last.department||last.departement||"").trim():"";
+  var deptCode={"Sarthe":"72","Mayenne":"53","Maine-et-Loire":"49"}[dept]||"";
+  var elo=stats&&stats.n?formatElo(stats.elo):"Non classé";
+  var delta=stats&&stats.n?Math.round(stats.elo-1500):null;
+  var raceLabel=last?(last.name||"Dernière course")+" · "+(last.dist||"")+(lastResult&&lastResult.time?" · "+formatTime(Number(lastResult.time)):""):"Aucune course enregistrée";
+  var modal=document.createElement("div");modal.id="elo-story-modal";
+  modal.style.cssText="position:fixed;inset:0;z-index:3000;background:rgba(2,8,18,.94);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto";
+  modal.innerHTML='<div style="width:min(100%,760px);max-height:96vh;overflow:auto;background:#122235;border:1px solid #355269;border-radius:16px;padding:16px;color:#f3f6fa;text-align:center"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><strong style="font-size:18px">Ma Story ELO COURSE</strong><button type="button" class="ghost" id="eloStoryClose">✕ Fermer</button></div><canvas id="eloStoryCanvas" width="1080" height="1920" style="display:block;width:min(100%,360px);height:auto;margin:0 auto 14px;border-radius:16px;border:1px solid #355269"></canvas><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn" id="eloStoryDownload">Télécharger la Story PNG</button><button type="button" class="ghost" id="eloStoryShare">Partager</button><button type="button" class="ghost" id="eloStoryCopy">Copier le texte</button></div><p id="eloStoryStatus" class="meta" aria-live="polite" style="margin:10px 0 0"></p></div>';
+  document.body.appendChild(modal);
+  var canvas=modal.querySelector("#eloStoryCanvas"),ctx=canvas.getContext("2d"),W=1080,H=1920;
+  function rr(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();}}
+  function fitText(text,x,y,max,font,color,align){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align||"left";var value=String(text||"");while(value.length>4&&ctx.measureText(value).width>max)value=value.slice(0,-2)+"…";ctx.fillText(value,x,y);}
+  var bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#07172d");bg.addColorStop(.52,"#12345c");bg.addColorStop(1,"#06101f");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  var glow=ctx.createRadialGradient(850,280,20,850,280,620);glow.addColorStop(0,"rgba(56,189,248,.34)");glow.addColorStop(1,"rgba(56,189,248,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
+  rr(42,42,996,1836,48,null,"rgba(125,211,252,.35)");
+  fitText("ELO COURSE",100,145,600,"800 38px system-ui","#38bdf8");
+  fitText(deptCode?"DÉPARTEMENT "+deptCode:"49 · 53 · 72",980,145,500,"700 28px system-ui","#c4d9ec","right");
+  fitText(runner.name,100,310,880,"800 68px system-ui","#ffffff");
+  rr(100,355,240,64,32,"rgba(56,189,248,.16)","rgba(56,189,248,.55)");
+  fitText("CAT. "+(normalizeCategory(runner.cat)||"—"),220,398,210,"700 28px system-ui","#7dd3fc","center");
+  rr(100,500,880,500,42,"rgba(13,32,62,.88)","rgba(56,189,248,.4)");
+  fitText("SCORE ELO ACTUEL",540,600,700,"700 30px system-ui","#a9bdd1","center");
+  fitText(elo,540,805,780,"700 150px system-ui","#ffffff","center");
+  var deltaLabel=delta===null?"Historique ELO en cours":(delta>0?"+":"")+delta+" ELO depuis les débuts";
+  rr(260,860,560,82,41,delta!==null&&delta>=0?"rgba(34,197,94,.16)":"rgba(249,115,22,.15)",delta!==null&&delta>=0?"#22c55e":"#f97316");
+  fitText(deltaLabel,540,913,520,"800 30px system-ui",delta!==null&&delta>=0?"#4ade80":"#fdba74","center");
+  rr(100,1050,880,250,34,"rgba(13,32,62,.8)","rgba(125,211,252,.25)");
+  fitText("CLASSEMENT GÉNÉRAL",540,1120,760,"700 27px system-ui","#a9bdd1","center");
+  fitText(generalRank?generalRank+"e / "+rankData.total:"Non classé",540,1225,760,"700 76px system-ui","#7dd3fc","center");
+  rr(100,1350,880,270,34,"rgba(13,32,62,.8)","rgba(125,211,252,.25)");
+  fitText("DERNIÈRE COURSE",150,1420,780,"700 27px system-ui","#a9bdd1");
+  fitText(raceLabel,150,1495,780,"700 32px system-ui","#ffffff");
+  fitText(last&&last.date?new Date(last.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"",150,1555,780,"500 25px system-ui","#a9bdd1");
+  fitText("elo-course.eu",540,1765,800,"800 40px system-ui","#ffffff","center");
+  fitText("COURSES SUR ROUTE & COURSES NATURE · 49 · 53 · 72",540,1815,900,"600 21px system-ui","#8da6bf","center");
+  var status=modal.querySelector("#eloStoryStatus");
+  function caption(){return "Mon profil ELO COURSE : "+elo+(delta!==null?" ("+(delta>0?"+":"")+delta+" ELO depuis mes débuts)":"")+". Classement général : "+(generalRank?generalRank+"e":"non classé")+". "+raceLabel+". https://elo-course.eu";}
+  function download(){var a=document.createElement("a");a.download="elo-course-story-"+String(runner.name||"cou reur").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png";a.href=canvas.toDataURL("image/png");a.click();status.textContent="Story PNG 1080 × 1920 téléchargée.";}
+  modal.querySelector("#eloStoryClose").addEventListener("click",function(){modal.remove();});
+  modal.addEventListener("click",function(e){if(e.target===modal)modal.remove();});
+  modal.querySelector("#eloStoryDownload").addEventListener("click",download);
+  modal.querySelector("#eloStoryCopy").addEventListener("click",function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(caption()).then(function(){status.textContent="Texte copié."}).catch(function(){status.textContent="Copie indisponible sur ce navigateur."});else status.textContent="Copie indisponible sur ce navigateur.";});
+  modal.querySelector("#eloStoryShare").addEventListener("click",function(){canvas.toBlob(async function(blob){if(!blob){status.textContent="Création de l’image impossible.";return;}var file=new File([blob],"elo-course-story.png",{type:"image/png"});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:"Ma Story ELO COURSE",text:caption(),files:[file]});status.textContent="Fenêtre de partage ouverte.";}else{download();status.textContent="Le partage d’image n’est pas disponible ici : le PNG a été téléchargé.";}}catch(err){if(err&&err.name!=="AbortError")status.textContent="Partage indisponible. Tu peux télécharger le PNG.";}},"image/png");});
+}
 document.addEventListener("click",function(e){
   var target=e.target;
   var navButton=target&&target.closest?target.closest(".nav button[data-act=\"view\"]"):null;
@@ -2187,6 +2238,7 @@ document.addEventListener("click",function(e){
   else if(a==="backrank"){S.publicProfile=null;S.view="rank";render();window.scrollTo(0,0)}
   else if(a==="duelRunner"){var profileId=v,searchBox=b.closest(".pf-compare-search"),field=searchBox?searchBox.querySelector("input"):null;if(!field){var candidates=document.querySelectorAll("#duelRunnerSearch");field=candidates.length?candidates[candidates.length-1]:null;}var typed=String(field&&field.value||"").trim(),normalized=norm(typed).replace(/\s+/g," ").trim(),matches=S.runners.filter(function(x){if(isAnonymousRunnerName(x.name))return false;var label=runnerSelectionLabel(x);return x.id!==profileId&&(norm(label).replace(/\s+/g," ").trim()===normalized||norm(runnerDisplayName(x)).replace(/\s+/g," ").trim()===normalized);});if(!typed){alert("Saisis le nom du coureur à comparer.");if(field)field.focus();return;}if(!matches.length){alert("Aucun coureur trouvé avec ce nom : "+typed+". Vérifie l’orthographe ou sélectionne une proposition.");if(field)field.focus();return;}if(matches.length>1){alert("Plusieurs coureurs portent ce nom. Affine la recherche.");if(field)field.focus();return;}S.profileDuelOpponentByRunner=S.profileDuelOpponentByRunner||{};S.profileDuelOpponentByRunner[profileId]=matches[0].id;S.profileTab="duel";render();}
   else if(a==="profiletab"){if(["overview","records","races","duel","infos"].indexOf(v)>=0){S.profileTab=v;render();}}
+  else if(a==="shareStory"){openEloStory(v);}
   else if(a==="shareProfile"){var runnerToShare=S.runners.filter(function(x){return x.id===v})[0];if(runnerToShare){var profileUrl=window.location.href.split("#")[0]+"#profil="+encodeURIComponent(v),shareText="Découvre le profil de "+runnerToShare.name+" sur ELO COURSE.";if(navigator.share){navigator.share({title:"Profil ELO COURSE — "+runnerToShare.name,text:shareText,url:profileUrl}).catch(function(err){if(err&&err.name!=="AbortError")alert("Le partage n’a pas pu être ouvert. Tu peux copier ce lien : "+profileUrl);});}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(profileUrl).then(function(){alert("Lien du profil copié. Tu peux le partager !");}).catch(function(){prompt("Copie le lien du profil :",profileUrl);});}else{prompt("Copie le lien du profil :",profileUrl);}}}
   else if(a==="togglelike"){
     (async function(){
