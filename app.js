@@ -23,7 +23,7 @@ var DISTS=["5 km","10 km","Semi-marathon","Marathon"],TRAIL=["Trail court","Trai
 var S={runners:[],races:[],chronos:[],me:null,view:"rank",dist:"Semi-marathon",group:"all",rankPage:1,rankMode:"all",catSel:""},msg={};
 try{var sharedCourseParam=new URLSearchParams(window.location.search).get("course");if(sharedCourseParam){S.open=sharedCourseParam;S.view="races";}}catch(ignoreSharedCourse){}
 S.chronos=S.chronos||[];
-var adminLoginRequested=false;try{adminLoginRequested=new URLSearchParams(window.location.search).get("admin")==="1";}catch(ignoreAdminParam){}
+var adminModeExplicit=false;var adminLoginRequested=false;try{adminLoginRequested=new URLSearchParams(window.location.search).get("admin")==="1";}catch(ignoreAdminParam){}
 var newsAdminRoute=false;try{newsAdminRoute=new URLSearchParams(window.location.search).get("newsadmin")==="1";}catch(ignoreNewsAdminParam){}
 var s=null; // Les données de référence sont chargées depuis Supabase, pas recopiées dans le stockage du navigateur.
 if(!s)S.dist="all";S.test=false;S.rankMode=S.rankMode||"all";S.rankClass=S.rankClass||"all";S.catSel=S.catSel||"";S.view=newsAdminRoute?"newsadmin":(sharedCourseParam?"races":"accueil");S.admin=false;S.trash=Array.isArray(S.trash)?S.trash:[];S.q="";S.rankPage=Math.max(1,Number(S.rankPage)||1);S.raceResultsPage=1;S.raceResultsQuery="";S.open=sharedCourseParam||null;S.publicProfile=S.publicProfile||null;S.likes=S.likes||{};S.liked=S.liked||{};try{var sharedProfileParam=new URLSearchParams(String(window.location.hash||'').replace(/^#/,'')).get('profil');if(sharedProfileParam){S.publicProfile=sharedProfileParam;S.view='rank';}}catch(ignoreSharedProfile){}
@@ -1195,7 +1195,7 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   var styleRunnerId=S.publicProfile||(S.view==="me"?S.me:null);
   if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"))loadPublicRunnerStyle(styleRunnerId);
   ["accueil","rank","races","newsadmin","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
-  var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner&&!S.admin);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent="Connexion administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
+  var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent=S.admin?"Mode visiteur":"Espace administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
   document.querySelectorAll(".nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===S.view?"true":"false")});
   var activeProfile=S.publicProfile||(S.view==="me"?S.me:null);if(activeProfile)loadSocial(activeProfile);if(S.admin&&(S.view==="races"||S.view==="newsadmin")&&!editorialNewsAdminLoading&&!editorialNewsAdminCache.length){editorialNewsAdminLoading=true;fetch("/api/editorial-news").then(function(r){if(!r.ok)throw new Error("Chargement des articles impossible");return r.json();}).then(function(items){editorialNewsAdminCache=Array.isArray(items)?items:[];render();}).catch(function(err){console.warn(err);}).finally(function(){editorialNewsAdminLoading=false;});}if(S.admin&&S.view==="races"){var pendingBox=document.getElementById("pendingaccounts");if(pendingBox&&pendingAccountsLoaded&&pendingAccountsHtml)pendingBox.innerHTML=pendingAccountsHtml;else if(!pendingAccountsLoaded)loadPendingAccounts();}
 }
@@ -2095,8 +2095,8 @@ document.addEventListener("click",function(e){
   }
   if(a==='adminentry'){
     if(!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner)){return;}
-    if(S.admin){adminLoginRequested=false;S.view='races';render();window.scrollTo(0,0);}
-    else{adminLoginRequested=true;S.view='races';msg.adm='';render();window.scrollTo(0,0);setTimeout(function(){var field=document.getElementById('admemail');if(field)field.focus();},0);}
+    if(S.admin){adminModeExplicit=false;S.admin=false;adminLoginRequested=false;S.view='me';render();window.scrollTo(0,0);}
+    else if(authUser&&authUser.id===ADMIN_AUTH_USER_ID){adminModeExplicit=true;S.admin=true;adminLoginRequested=false;S.view='races';render();window.scrollTo(0,0);}else{adminLoginRequested=true;S.view='races';msg.adm='';render();window.scrollTo(0,0);setTimeout(function(){var field=document.getElementById('admemail');if(field)field.focus();},0);}
     return;
   }
   if(a==='upcomingdept'){window.upcomingDept=v;render();return;}
@@ -2512,12 +2512,12 @@ document.addEventListener("click",function(e){
   else if(a==="login"){
     (async function(){try{var email=$("#admemail").value.trim(),password=$("#adm").value;var result=await sb.auth.signInWithPassword({email:email,password:password});
       if(result.error){msg.adm="Connexion refusée : vérifie ton e-mail et ton mot de passe.";S.admin=false;render();return;}
-      S.admin=(result.data.user.id===ADMIN_AUTH_USER_ID);msg.adm=S.admin?"":"Ce compte n'est pas autorisé à administrer le site.";render();
+      S.admin=(result.data.user.id===ADMIN_AUTH_USER_ID);adminModeExplicit=S.admin;msg.adm=S.admin?"":"Ce compte n'est pas autorisé à administrer le site.";render();
     }catch(err){msg.adm="Connexion Supabase impossible.";render();}})();
   }
   else if(a==="openrace"){raceListScrollY=window.scrollY||0;raceListScrollOpen=v;if(S.open!==v){S.raceResultsPage=1;S.raceResultsQuery="";}S.open=(S.open===v?null:v);render();requestAnimationFrame(function(){window.scrollTo(0,raceListScrollY);});}
   else if(a==="cleandemo"){S.runners=S.runners.filter(function(r){return !r.demo});S.races=S.races.filter(function(c){return !c.demo});if(S.me&&!S.runners.some(function(r){return r.id===S.me}))S.me=null;save(true);render()}
-  else if(a==="adminoff"){S.admin=false;adminLoginRequested=false;msg.adm="";render()}
+  else if(a==="adminoff"){adminModeExplicit=false;S.admin=false;adminLoginRequested=false;msg.adm="";S.view="me";render();window.scrollTo(0,0)}
   else if(a==="export"){var t=$("#bk");t.value=JSON.stringify({runners:S.runners,races:S.races,chronos:S.chronos||[],trash:S.trash||[]});t.focus();t.select();$("#bkmsg").textContent=S.runners.length+" coureurs et "+S.races.length+" courses. Copie tout le texte ci-dessus."}
   else if(a==="restore"){try{var d=JSON.parse($("#bk").value);if(!d.runners||!d.races)throw 0;S.runners=d.runners;S.races=d.races;S.chronos=d.chronos||S.chronos||[];S.trash=d.trash||S.trash||[];save(true);msg.race="Sauvegarde restaurée : "+d.runners.length+" coureurs, "+d.races.length+" courses.";render2("races")}catch(x){$("#bkmsg").textContent="Texte de sauvegarde invalide. Colle-le en entier."}}
   else if(a==="logout"){S.me=null;save();render()}
@@ -2526,14 +2526,14 @@ document.addEventListener("click",function(e){
     else{b.dataset.arm=1;b.textContent="Confirmer : tout effacer ?"}
   }
 });
-sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();render();},0);});
+sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();render();},0);});
 // Lecture des données publiques et synchronisation des modifications réservée au compte administrateur.
 (async function(){
   try{
     var auth=await sb.auth.getSession();
     await refreshRunnerAuth();
     // Restaurer le mode administrateur uniquement si la session Supabase appartient au compte autorisé.
-    S.admin=!!(auth.data.session&&auth.data.session.user&&auth.data.session.user.id===ADMIN_AUTH_USER_ID);
+    S.admin=!!(adminModeExplicit&&auth.data.session&&auth.data.session.user&&auth.data.session.user.id===ADMIN_AUTH_USER_ID);
     var q=await sb.from("site_data").select("data,updated_at").eq("id",1).maybeSingle();
     if(q.error)throw q.error;
     if(q.data&&q.data.data){var d=q.data.data;if(!q.data.updated_at)throw new Error("Version de sauvegarde absente dans site_data. Aucune sauvegarde automatique ne sera autorisée.");siteDataRevision=q.data.updated_at;if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides. Aucune donnée locale ou distante ne sera remplacée.");siteDataExtra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)siteDataExtra[k]=d[k];});S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];}else{throw new Error("Aucune ligne de données trouvée dans site_data (id=1). Aucune sauvegarde automatique effectuée.");}
