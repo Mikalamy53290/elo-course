@@ -1304,8 +1304,6 @@
 
       function switchTab(targetId) {
         activeTabId = targetId;
-        // Expose le changement d'onglet aux cartes de navigation du Mode Ghost.
-        window.eloGhostSwitchTab = switchTab;
         tabButtons.forEach((btn) => {
           const isTarget = btn.dataset.tab === targetId;
           btn.classList.toggle("active", isTarget);
@@ -1322,6 +1320,8 @@
           pauseRaceAnimation();
         }
       }
+      // Expose le changement d'onglet aux cartes de navigation du Mode Ghost.
+      window.eloGhostSwitchTab = switchTab;
 
       tabButtons.forEach((btn) => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
