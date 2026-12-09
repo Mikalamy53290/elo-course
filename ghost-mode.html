@@ -1320,6 +1320,8 @@
           pauseRaceAnimation();
         }
       }
+      // Expose le changement d'onglet aux cartes de navigation du Mode Ghost.
+      window.eloGhostSwitchTab = switchTab;
 
       tabButtons.forEach((btn) => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -2933,9 +2935,17 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
         event.preventDefault();
         var reverse={"duel":"duel","toi-vs-toi":"toivstoi","course-virtuelle":"virtual","calculateur-allure":"allure","parcours-records":"records"};
         var target=reverse[match[1]];
-        // La carte doit ouvrir sa rubrique dans l'iframe, pas seulement modifier l'adresse du parent.
-        var button=document.querySelector('[data-tab="'+target+'"]');
-        if(button)button.click();
+        // Les anciens boutons d'onglets ne sont plus présents dans le HTML :
+        // activer directement le panneau correspondant depuis la carte.
+        if(typeof window.eloGhostSwitchTab==="function"){
+          window.eloGhostSwitchTab(target);
+        }else{
+          document.querySelectorAll(".tab-panel").forEach(function(panel){
+            panel.classList.toggle("active",panel.id==="tab-"+target);
+          });
+        }
+        var panel=document.getElementById("tab-"+target);
+        if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
         window.parent.postMessage({type:"elo-ghost-navigate",tab:target},"*");
         return;
       }
