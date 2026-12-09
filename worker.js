@@ -470,6 +470,25 @@ const EDITORIAL_NEWS = [
       {label:"Communauté de communes du Pays sabolien – affiche officielle de la Christmas Run",url:"https://www.payssabolien.fr/wp-content/uploads/2026/07/christmas-run-trail-semi-urbain-et-marche-en-nocturne.png"},
       {label:"Inscriptions – Christmas Run 2026 sur Klikego",url:"https://www.klikego.com/inscription/christmas-run-2026/running-course-a-pied/1768267476778-1"}
     ]
+  },
+  {
+    slug:"sarthe-corrida-saint-saturnin-decembre-2026",
+    date:"2026-12-09",
+    department:"Sarthe",
+    title:"La Corrida de Saint-Saturnin donne rendez-vous aux coureurs le 12 décembre",
+    description:"La Corrida de Saint-Saturnin est annoncée le samedi 12 décembre 2026 avec deux distances sur route : 5 km et 10 km.",
+    headings:["Deux distances au programme","Un rendez-vous du calendrier sarthois","Les informations pratiques"],
+    paragraphs:[
+      "La Corrida de Saint-Saturnin figure parmi les prochains rendez-vous du calendrier sarthois. Le Comité départemental d’athlétisme annonce l’épreuve le samedi 12 décembre 2026, à Saint-Saturnin, au nord du Mans.",
+      "Deux formats sont proposés aux coureurs : un parcours de 5 kilomètres et une course de 10 kilomètres. Les deux distances permettent de réunir aussi bien les amateurs de courses courtes que les habitués du 10 km.",
+      "L’événement est référencé comme une course sur route par les calendriers spécialisés. Les horaires précis et les dernières modalités doivent être vérifiés auprès de l’organisateur, SLA 72, avant le déplacement.",
+      "Avec cette corrida, la Sarthe poursuit son calendrier de fin d’année avant le Cross du Houssay à Spay, puis la Christmas Run de Sablé-sur-Sarthe le 26 décembre. ELO COURSE continue de mettre en avant les rendez-vous des trois départements suivis : Sarthe, Mayenne et Maine-et-Loire."
+    ],
+    sources:[
+      {label:"Comité Sarthe Athlétisme – événement Corrida de Saint-Saturnin",url:"https://comite72athletisme.sportsregions.fr/running-s16041/course-sur-route-d4852/evenements?type_id=1"},
+      {label:"Corrida de Noël – fiche événement et distances 5 km / 10 km",url:"https://fr.milesrepublic.com/event/corrida-de-noel-4071"},
+      {label:"Calendrier Chronoplace – Corrida de Noël à Saint-Saturnin",url:"https://www.chronoplace.fr/calendrier"}
+    ]
   }];
 const EDITORIAL_RUNNING_PHOTOS = [
   {url:"https://images.unsplash.com/photo-1667791275929-5701d83734c1?auto=format&fit=crop&w=1400&q=82",credit:"Photo d’illustration : coureurs en peloton sur route — Unsplash."},
