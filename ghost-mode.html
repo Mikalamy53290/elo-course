@@ -2920,5 +2920,32 @@ if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded"
 })();
 </script>
 
+
+<script>
+(function(){
+  var slugs={duel:"duel",toivstoi:"toi-vs-toi",virtual:"course-virtuelle",allure:"calculateur-allure",records:"parcours-records"};
+  document.addEventListener("click",function(event){
+    var card=event.target.closest(".ghost-home-card");
+    if(card){
+      var href=card.getAttribute("href")||"";
+      var match=href.match(/ghost-(duel|toi-vs-toi|course-virtuelle|calculateur-allure|parcours-records)\.html/);
+      if(match){
+        event.preventDefault();
+        var reverse={"duel":"duel","toi-vs-toi":"toivstoi","course-virtuelle":"virtual","calculateur-allure":"allure","parcours-records":"records"};
+        window.parent.postMessage({type:"elo-ghost-navigate",tab:reverse[match[1]]},"*");
+        return;
+      }
+    }
+    var tab=event.target.closest("[data-tab]");
+    if(tab&&slugs[tab.dataset.tab]) window.parent.postMessage({type:"elo-ghost-navigate",tab:tab.dataset.tab},"*");
+  });
+  window.addEventListener("message",function(event){
+    if(event.source!==window.parent||!event.data||event.data.type!=="elo-ghost-set-tab")return;
+    var button=document.querySelector('[data-tab="'+String(event.data.tab).replace(/[^a-z]/g,"")+'"]');
+    if(button)button.click();
+  });
+})();
+</script>
+
 </body>
 </html>
