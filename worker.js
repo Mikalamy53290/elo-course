@@ -341,7 +341,7 @@ const NEWS_SUBPAGE_CSS = '<style>' +
 
 function newsSubpageShell({eyebrow,title,subtitle,meta,content,asideTitle="Explorer ELO COURSE",asideText="Retrouvez les actualités, les résultats et les prochaines courses dans les trois départements suivis par ELO COURSE."}) {
   return '<div class="news-subpage">' +
-    '<nav class="news-nav" aria-label="Navigation ELO COURSE"><a class="news-brand" href="/">ELO <b>COURSE</b></a><div><a href="/">Classement ELO</a><a href="/courses-a-venir">Courses à venir</a><a class="active" href="/actualites">Actualités</a><a href="/boutique">Boutique</a><a id="news-admin-entry" href="/?newsadmin=1" hidden>Administration</a></div></nav>' +
+    '<nav class="news-nav" aria-label="Navigation ELO COURSE"><a class="news-brand" href="/">ELO <b>COURSE</b></a><div><a href="/">Accueil</a><a href="/rubrique/classement">Classement ELO</a><a href="/courses-a-venir">Courses à venir</a><a class="active" href="/actualites">Actualités</a><a href="/boutique">Boutique</a><a id="news-admin-entry" href="/?newsadmin=1" hidden>Administration</a></div></nav>' +
     '<header class="news-subhero"><div><span class="news-kicker">'+esc(eyebrow||"ELO COURSE")+'</span><h1>'+esc(title)+'</h1><p>'+esc(subtitle||"")+'</p></div><div class="news-subhero-aside"><strong>'+esc(meta||"49 · 53 · 72")+'</strong><span>Les courses et les performances de la Sarthe, de la Mayenne et du Maine-et-Loire.</span></div></header>' +
     '<div class="news-subcontent"><main>'+content+'</main><aside class="story-aside"><h2>'+esc(asideTitle)+'</h2><p>'+esc(asideText)+'</p><a href="/actualites">← Toutes les actualités</a><a href="/courses-a-venir">Voir le calendrier complet →</a><a href="/rubrique/classement">Consulter les classements ELO →</a></aside></div>' +
     '<div class="news-subfooter">ELO COURSE · Courses sur route et courses nature en Sarthe (72), Mayenne (53) et Maine-et-Loire (49).</div></div>';
@@ -689,7 +689,7 @@ async function routeSEO(request, env) {
       }).join("");
 
       const body = '<div class="news-portal">' +
-        '<nav class="news-nav" aria-label="Navigation actualités"><a class="news-brand" href="/">ELO <b>COURSE</b></a><div><a href="/">Classement ELO</a><a href="/courses-a-venir">Courses à venir</a><a class="active" href="/actualites">Actualités</a><a href="/boutique">Boutique</a></div></nav>' +
+        '<nav class="news-nav" aria-label="Navigation actualités"><a class="news-brand" href="/">ELO <b>COURSE</b></a><div><a href="/">Accueil</a><a href="/rubrique/classement">Classement ELO</a><a href="/courses-a-venir">Courses à venir</a><a class="active" href="/actualites">Actualités</a><a href="/boutique">Boutique</a></div></nav>' +
         '<section class="news-hero"><div class="hero-main"><label>ACTUALITÉS RUNNING · 49 · 53 · 72</label><h1>Toute l’actualité running en Sarthe, Mayenne et Maine-et-Loire</h1>' +
         '<p>Comptes rendus des courses locales, résultats validés, performances des coureurs et calendrier des prochaines épreuves. Toutes les informations ELO COURSE réunies au même endroit.</p>' +
         '<div class="hero-stats"><div><b>3</b><small>départements</small></div><div><b>' + editorialNews.length + '</b><small>actualités locales</small></div><div><b>' + weeks.length + '</b><small>bilans de résultats</small></div></div></div>' +
