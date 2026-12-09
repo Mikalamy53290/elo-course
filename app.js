@@ -1983,8 +1983,11 @@ function openEloStory(runnerId){
   var rankData=profileRankIndex(compute(undefined,"all")),generalRank=rankData.global[runnerId]||0;
   var races=S.races.filter(function(c){return !isProfileResultExcluded(runnerId,c.id)&&c.results.some(function(a){return String(a.id)===String(runnerId)&&!a.pending;})}).sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""));});
   var last=races[0]||null,lastResult=last&&last.results.filter(function(a){return String(a.id)===String(runnerId)&&!a.pending;})[0];
-  var dept=last?String(last.department||last.departement||"").trim():"";
-  var deptCode={"Sarthe":"72","Mayenne":"53","Maine-et-Loire":"49"}[dept]||"";
+  // Le département de la Story vient de la fiche du coureur (inscription), jamais de sa dernière course.
+  var runnerProfileDetails=runnerDetails&&runnerDetails[runnerId]?runnerDetails[runnerId]:{};
+  var deptRaw=String(runner.department||runner.departement||runner.dept||runnerProfileDetails.department||runnerProfileDetails.departement||runnerProfileDetails.dept||"").trim();
+  var deptNorm=norm(deptRaw);
+  var deptCode=/\b49\b/.test(deptRaw)||deptNorm.indexOf("maine et loire")>=0?"49":/\b53\b/.test(deptRaw)||deptNorm.indexOf("mayenne")>=0?"53":/\b72\b/.test(deptRaw)||deptNorm.indexOf("sarthe")>=0?"72":"";
   var elo=stats&&stats.n?formatElo(stats.elo):"Non classé";
   var delta=stats&&stats.n?Math.round(stats.elo-1500):null;
   var raceLabel=last?(last.name||"Dernière course")+" · "+(last.dist||"")+(lastResult&&lastResult.time?" · "+formatTime(Number(lastResult.time)):""):"Aucune course enregistrée";
@@ -1999,7 +2002,7 @@ function openEloStory(runnerId){
   var glow=ctx.createRadialGradient(850,280,20,850,280,620);glow.addColorStop(0,"rgba(56,189,248,.34)");glow.addColorStop(1,"rgba(56,189,248,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
   rr(42,42,996,1836,48,null,"rgba(125,211,252,.35)");
   fitText("ELO COURSE",100,145,600,"800 38px system-ui","#38bdf8");
-  fitText(deptCode?"DÉPARTEMENT "+deptCode:"49 · 53 · 72",980,145,500,"700 28px system-ui","#c4d9ec","right");
+  fitText(deptCode?"DÉPARTEMENT "+deptCode:"DÉPARTEMENT NON RENSEIGNÉ",980,145,700,"700 25px system-ui","#c4d9ec","right");
   fitText(runner.name,100,310,880,"800 68px system-ui","#ffffff");
   rr(100,355,240,64,32,"rgba(56,189,248,.16)","rgba(56,189,248,.55)");
   fitText("CAT. "+(normalizeCategory(runner.cat)||"—"),220,398,210,"700 28px system-ui","#7dd3fc","center");
