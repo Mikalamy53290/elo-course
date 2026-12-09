@@ -1,7 +1,7 @@
 (function(){
 var TEST_BUILD=false; // Synchronisation Supabase activee.
 var SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co",SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
-var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),remoteReady=false,saveTimer=null,saveInFlight=false,siteDataExtra={},siteDataRevision=null;
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),remoteReady=false,saveTimer=null,saveInFlight=false,siteDataExtra={},siteDataRevision=null,editorialNewsAdminCache=[],editorialNewsAdminLoading=false;
 // Cache ELO : les calculs coûteux sont réutilisés tant que les résultats ne changent pas.
 var eloCache={},eloFingerprint=null,eloVersion=0,eloWorker=null,eloWorkerUrl=null,eloWorkerFailed=false,eloPending={},profileRankCacheState=null,profileRankCacheRunners=null,profileRankCacheValue=null,boardCacheState=null,boardCacheRunners=null,boardCacheValue={},fightMetricCacheState=null,fightMetricCache={},authUser=null,linkedRunner=null,pendingRunner=null,elocoinsBalance=0,referralCode='',referralUsageCount=0,avatarMap={},runnerDetails={},socialBusy=false;
 function invalidateEloCache(){
@@ -800,8 +800,8 @@ function rankHTML(st){
 
 function newsAdminHTML(){
   if(!S.admin)return '';
-  var items=Array.isArray(siteDataExtra.editorialNews)?siteDataExtra.editorialNews:[];
-  var rows=items.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));}).map(function(item){
+  var items=Array.isArray(siteDataExtra.editorialNews)?siteDataExtra.editorialNews:[];var combined=editorialNewsAdminCache.filter(function(base){return !items.some(function(custom){return custom.slug===base.slug;})&&!((siteDataExtra.editorialNewsDeleted||[]).indexOf(base.slug)>=0);}).concat(items);
+  var rows=combined.slice().sort(function(a,b){return String(b.date||'').localeCompare(String(a.date||''));}).map(function(item){
     return '<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0"><div style="flex:1;min-width:180px"><strong>'+esc(item.title||'Sans titre')+'</strong><div class="meta">'+esc(item.date||'')+' · '+esc(item.department||'')+' · '+(item.published===false?'Brouillon':'Publié')+'</div></div><button class="ghost" data-act="newsedit" data-v="'+esc(item.slug)+'">Modifier</button><button class="ghost danger" data-act="newsdelete" data-v="'+esc(item.slug)+'">Supprimer</button></div>';
   }).join('');
   return '<section class="card" id="admin-news-editor" style="margin:18px 0;border:1px solid #b7791f!important"><h2>📰 Gestion des actualités</h2><p class="meta">Créer, modifier, publier ou retirer un article. Les photos sont stockées dans l’espace public ELO COURSE.</p><div id="news-admin-list">'+(rows||'<p class="meta">Aucun article personnalisé pour le moment. Les articles historiques restent affichés.</p>')+'</div><h3 id="news-form-title">Ajouter une actualité</h3><input type="hidden" id="news-original-slug" value=""><label for="news-title">Titre</label><input id="news-title" maxlength="150" placeholder="Titre de l’actualité"><label for="news-slug">Adresse de l’article (slug)</label><input id="news-slug" maxlength="100" placeholder="mon-actualite-course"><label for="news-date">Date</label><input id="news-date" type="date" value="'+new Date().toISOString().slice(0,10)+'"><label for="news-dept">Département</label><select id="news-dept"><option>Sarthe</option><option>Mayenne</option><option>Maine-et-Loire</option></select><label for="news-description">Résumé affiché dans la liste</label><textarea id="news-description" rows="2" maxlength="350" placeholder="Résumé de l’article"></textarea><label for="news-paragraphs">Texte de l’article (un paragraphe par ligne vide)</label><textarea id="news-paragraphs" rows="7" placeholder="Premier paragraphe…&#10;&#10;Deuxième paragraphe…"></textarea><label for="news-image-file">Photo de l’article (JPG, PNG ou WebP, 5 Mo maximum)</label><input id="news-image-file" type="file" accept="image/jpeg,image/png,image/webp"><label for="news-image">Adresse de la photo (remplie automatiquement après l’envoi)</label><input id="news-image" type="url" placeholder="https://…"><label for="news-sources">Sources (une par ligne : libellé | URL)</label><textarea id="news-sources" rows="3" placeholder="Site officiel | https://…"></textarea><label style="display:flex;align-items:center;gap:8px"><input id="news-published" type="checkbox" checked style="width:auto"> Publier cet article</label><p class="msg" id="news-admin-status" role="status"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="newssave">Enregistrer l’article</button><button class="ghost" data-act="newsclear">Nouvel article / effacer le formulaire</button></div></section>';
@@ -1194,7 +1194,7 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   ["accueil","rank","races","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
   var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner&&!S.admin);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent="Connexion administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
   document.querySelectorAll(".nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===S.view?"true":"false")});
-  var activeProfile=S.publicProfile||(S.view==="me"?S.me:null);if(activeProfile)loadSocial(activeProfile);if(S.admin&&S.view==="races"){var pendingBox=document.getElementById("pendingaccounts");if(pendingBox&&pendingAccountsLoaded&&pendingAccountsHtml)pendingBox.innerHTML=pendingAccountsHtml;else if(!pendingAccountsLoaded)loadPendingAccounts();}
+  var activeProfile=S.publicProfile||(S.view==="me"?S.me:null);if(activeProfile)loadSocial(activeProfile);if(S.admin&&S.view==="races"&&!editorialNewsAdminLoading&&!editorialNewsAdminCache.length){editorialNewsAdminLoading=true;fetch("/api/editorial-news").then(function(r){if(!r.ok)throw new Error("Chargement des articles impossible");return r.json();}).then(function(items){editorialNewsAdminCache=Array.isArray(items)?items:[];render();}).catch(function(err){console.warn(err);}).finally(function(){editorialNewsAdminLoading=false;});}if(S.admin&&S.view==="races"){var pendingBox=document.getElementById("pendingaccounts");if(pendingBox&&pendingAccountsLoaded&&pendingAccountsHtml)pendingBox.innerHTML=pendingAccountsHtml;else if(!pendingAccountsLoaded)loadPendingAccounts();}
 }
 function demo(){
   var names=["Le Goff Gwenaël","Rault Maëlle","Cottin Yann","Hamon Soazig","Pichon Erwan","Brard Lucie","Morel Tanguy","Gaudin Nolwenn"],base=[4700,4950,5100,5300,5450,5600,5750,6000],seed=7;
@@ -2047,7 +2047,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,v=b.dataset.v;
 
   if(a==="newsedit"){
-    var item=(Array.isArray(siteDataExtra.editorialNews)?siteDataExtra.editorialNews:[]).find(function(x){return x.slug===v;});
+    var item=(Array.isArray(siteDataExtra.editorialNews)?siteDataExtra.editorialNews:[]).concat(editorialNewsAdminCache).find(function(x){return x.slug===v;});
     if(!item){alert("Article introuvable.");return;}
     document.getElementById("news-original-slug").value=item.slug||"";
     document.getElementById("news-title").value=item.title||"";
@@ -2068,7 +2068,7 @@ document.addEventListener("click",function(e){
   }
   if(a==="newsdelete"){
     if(!confirm("Supprimer définitivement cet article ?"))return;
-    siteDataExtra.editorialNews=(siteDataExtra.editorialNews||[]).filter(function(x){return x.slug!==v;});save();render();return;
+    siteDataExtra.editorialNews=(siteDataExtra.editorialNews||[]).filter(function(x){return x.slug!==v;});if(editorialNewsAdminCache.some(function(x){return x.slug===v;})){siteDataExtra.editorialNewsDeleted=Array.from(new Set((siteDataExtra.editorialNewsDeleted||[]).concat([v])));}save();render();return;
   }
   if(a==="newssave"){
     if(!S.admin||!authUser||authUser.id!==ADMIN_AUTH_USER_ID){alert("Action réservée à l’administrateur.");return;}
