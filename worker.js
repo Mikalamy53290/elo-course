@@ -345,6 +345,7 @@ function editorialNewsArticle(item) {
       return heading + "<p>" + esc(p) + "</p>";
     }).join("");
     const content = '<article class="story-card jeremy-story"><div class="story-meta"><span>Portrait · Défi d’endurance</span><span>Sarthe (72)</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
+      (item.image ? '<figure class="story-hero-image"><img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt || item.title) + '" loading="eager"></figure>' : "") +
       '<div class="jeremy-feature" role="img" aria-label="Illustration du défi de 250 tours de stade, soit 100 kilomètres"><div class="jeremy-feature-kicker">LE DÉFI DE PITCH RUN RUN</div><div class="jeremy-feature-number">250</div><div class="jeremy-feature-label">TOURS DE STADE</div><div class="jeremy-feature-distance">100 KM · SABLÉ-SUR-SARTHE</div><div class="jeremy-feature-date">DIMANCHE 13 DÉCEMBRE 2026</div></div>' +
       '<p class="jeremy-lead">250 tours, 100 kilomètres et une journée placée sous le signe de l’endurance et du partage : Jérémy Brévard prépare un nouveau défi à Sablé-sur-Sarthe.</p>' +
       '<div class="jeremy-stats"><div><strong>250</strong><span>tours de piste</span></div><div><strong>100 km</strong><span>distance annoncée</span></div><div><strong>13 déc.</strong><span>rendez-vous 2026</span></div></div>' +
