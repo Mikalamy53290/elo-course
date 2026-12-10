@@ -164,7 +164,7 @@ function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
     var raceExcluded=!!excludedRaceIds[String(c.id||"")];
-    var r=(c.results||[]).filter(function(a){return !a.pending&&!!a.id&&!(raceExcluded&&excludedRunnerId&&String(a.id)===excludedRunnerId)}),m=r.length;if(m<2)return;
+    var r=(c.results||[]).filter(function(a){return !a.pending&&!!a.id}),m=r.length;if(m<2)return;
     var rankMode=c.elo_mode==="rank";
     var players=new Array(m),times=new Array(m),dl=new Array(m);
     for(var i=0;i<m;i++){players[i]=g(r[i].id,"X");times[i]=rankMode?(Number(r[i].rk)||0):timeSec(r[i].time);dl[i]=0;}
@@ -176,7 +176,7 @@ function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"
       dl[i]+=k/(m-1)*mult*(sa-ea);
       dl[j]+=k/(m-1)*mult*((1-sa)-(1-ea));
     }
-    for(var i=0;i<m;i++){players[i].elo+=dl[i];players[i].n++;players[i].hist.push(players[i].elo);}
+    for(var i=0;i<m;i++){if(raceExcluded&&excludedRunnerId&&String(r[i].id)===excludedRunnerId)continue;players[i].elo+=dl[i];players[i].n++;players[i].hist.push(players[i].elo);}
   });
   return st;
 }
@@ -234,7 +234,7 @@ function compute(pred,scope,unused,excludedRaceIds,excludedRunnerId){
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   S.races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
     var raceExcluded=!!excludedMap[String(c.id||"")];
-    var r=c.results.filter(function(a){return !a.pending&&!!a.id&&validRunnerIds[a.id]&&pred(a.id)&&!(raceExcluded&&excludedRunnerId&&String(a.id)===String(excludedRunnerId))}),m=r.length;if(m<2)return;
+    var r=c.results.filter(function(a){return !a.pending&&!!a.id&&validRunnerIds[a.id]&&pred(a.id)}),m=r.length;if(m<2)return;
     var rankMode=c.elo_mode==="rank";
     var players=new Array(m),times=new Array(m),dl=new Array(m);
     for(var i=0;i<m;i++){players[i]=g(r[i].id,kd(c));times[i]=rankMode?(Number(r[i].rk)||0):timeSec(r[i].time);dl[i]=0;}
@@ -246,7 +246,7 @@ function compute(pred,scope,unused,excludedRaceIds,excludedRunnerId){
       dl[i]+=k/(m-1)*mult*(sa-ea);
       dl[j]+=k/(m-1)*mult*((1-sa)-(1-ea));
     }
-    for(var i=0;i<m;i++){players[i].elo+=dl[i];players[i].n++;players[i].hist.push(players[i].elo);}
+    for(var i=0;i<m;i++){if(raceExcluded&&excludedRunnerId&&String(r[i].id)===String(excludedRunnerId))continue;players[i].elo+=dl[i];players[i].n++;players[i].hist.push(players[i].elo);}
   });
   if(cacheable)eloCache[cacheKey]=st;
   return st;
