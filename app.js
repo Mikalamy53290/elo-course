@@ -1142,10 +1142,11 @@ function topInfoHTML(st){
     var runner=linkedRunner?S.runners.filter(function(r){return r.id===linkedRunner})[0]:null;
     html+='<div class="top-account-group">';
     if(runner){
-      var b=board(st,"X"),item=b.ranked.concat(b.prov).filter(function(x){return x.r.id===runner.id})[0];
+      var personalHeaderState=computeProfile(runner.id,"all");
+      var b=board(personalHeaderState,"X"),item=b.ranked.concat(b.prov).filter(function(x){return x.r.id===runner.id})[0];
       var rank=b.ranked.findIndex(function(x){return x.r.id===runner.id})+1;
-      var personalHeaderState=computeProfile(runner.id,"all"),personalHeader=personalHeaderState[runner.id+"|X"]||(item&&item.p);
-      var sexInfo=sexRankInfo(st,runner.id),catInfo=categoryRankInfo(st,runner.id);
+      var personalHeader=personalHeaderState[runner.id+"|X"]||(item&&item.p);
+      var sexInfo=sexRankInfo(personalHeaderState,runner.id),catInfo=categoryRankInfo(personalHeaderState,runner.id);
       var headerPhoto=avatarMap[runner.id]||'';html+='<div class="top-account-summary"><div class="top-account-identity">'+(headerPhoto&&/^https:\/\//i.test(headerPhoto)?'<img class="top-account-avatar" src="'+esc(headerPhoto)+'" alt="Photo de '+esc(runner.name)+'">':'<span class="top-account-avatar top-account-avatar-fallback">'+esc(runnerInitials(runner.name))+'</span>')+'<div class="top-account-identity-text"><span class="top-account-kicker">COMPTE CONNECTÉ</span><strong>'+esc(runner.name)+'</strong></div></div>';
       if(item)html+='<span class="top-account-elo"><span class="top-account-rank-label">CLASSEMENT GÉNÉRAL</span><strong class="top-account-rank-value">'+(rank>0?rank.toLocaleString('fr-FR')+'e / '+b.ranked.length.toLocaleString('fr-FR'):'PROVISOIRE')+'</strong></span>';
       if(sexInfo)html+='<span class="top-account-category top-account-sex">'+(sexInfo.sex==='F'?'Femmes':'Hommes')+' : <strong>'+(sexInfo.rank?sexInfo.rank+'e':'non classé')+'</strong> / '+sexInfo.total+'</span>';
