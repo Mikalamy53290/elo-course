@@ -1149,12 +1149,12 @@ async function getGhostDataCached(env) {
   return ghostDataCache.pending;
 }
 function ghostNormalize(value) {
-  return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 function ghostSeconds(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   const raw = String(value == null ? "" : value).trim();
-  if (/^\\d+(?:\\.\\d+)?$/.test(raw)) return Number(raw);
+  if (/^\d+(?:\.\d+)?$/.test(raw)) return Number(raw);
   if (raw.includes(":")) {
     const parts = raw.split(":").map(Number);
     if (parts.every(Number.isFinite)) return parts.reduce((total, part) => total * 60 + part, 0);
@@ -1168,9 +1168,9 @@ function ghostFormatTime(value) {
 function ghostDepartment(course) {
   const raw = String(course.department || course.departement || course.dept || course.location || course.city || course.commune || "");
   const n = ghostNormalize(raw);
-  if (/\\b49\\b/.test(raw) || n.includes("maine et loire")) return "49";
-  if (/\\b53\\b/.test(raw) || n.includes("mayenne")) return "53";
-  if (/\\b72\\b/.test(raw) || n.includes("sarthe")) return "72";
+  if (/\b49\b/.test(raw) || n.includes("maine et loire")) return "49";
+  if (/\b53\b/.test(raw) || n.includes("mayenne")) return "53";
+  if (/\b72\b/.test(raw) || n.includes("sarthe")) return "72";
   return "";
 }
 function ghostDiscipline(course) {
