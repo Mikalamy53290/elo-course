@@ -158,9 +158,9 @@ function workerRacePayload(scope){
 }
 function computeEloWorker(payload){
   var TRAIL=["Trail court","Trail moyen","Trail long"],scope=payload.scope||"all",races=payload.races||[],excludedRaceIds={},excludedRunnerId=String(payload.excludedRunnerId||"");(payload.excludedRaceIds||[]).forEach(function(id){excludedRaceIds[String(id)]=true;});var st={},profile=excludedRunnerId?{elo:1500,n:0,hist:[1500]}:null;
-  function raceDisciplineValue(c){var vals=[c&&c.discipline,c&&c.category,c&&c.type,c&&c.race_type,c&&c.kind].filter(Boolean).map(function(v){return String(v).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().trim()});if(vals.some(function(v){return /nature/.test(v)||v==="trail"}))return "nature";if(vals.some(function(v){return /route|road/.test(v)}))return "route";return TRAIL.indexOf(c&&(c.dist||c.distance))>=0?"nature":"route"}
+  function raceDisciplineValue(c){var vals=[c&&c.discipline,c&&c.category,c&&c.type,c&&c.race_type,c&&c.kind].filter(Boolean).map(function(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()});if(vals.some(function(v){return /nature/.test(v)||v==="trail"}))return "nature";if(vals.some(function(v){return /route|road/.test(v)}))return "route";return TRAIL.indexOf(c&&(c.dist||c.distance))>=0?"nature":"route"}
   function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"),disc=raceDisciplineValue(c);if(parts[0]!=="all"&&disc!==parts[0])return false;var dep=String(c&&(c.department||c.departement||c.dept)||"").trim();dep=dep==="44"?"Loire-Atlantique":dep==="49"?"Maine-et-Loire":dep==="53"?"Mayenne":dep==="72"?"Sarthe":dep==="85"?"Vendée":dep||"Non renseigné";return parts.length<2||dep===parts[1]}
-  function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\\d+(?:\\.\\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
+  function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
     var raceExcluded=!!excludedRaceIds[String(c.id||"")];
@@ -247,7 +247,7 @@ function compute(pred,scope,unused,excludedRaceIds,excludedRunnerId){
   pred=pred||function(){return true};var excludedMap={};(excludedRaceIds||[]).forEach(function(raceId){excludedMap[String(raceId)]=true;});function kd(c){return scope?"X":c.dist}
   var validRunnerIds={};S.runners.forEach(function(r){if(r&&r.id&&!isAnonymousRunnerName(r.name))validRunnerIds[r.id]=true;});
   var st={},profile=excludedRunnerId?{elo:1500,n:0,hist:[1500]}:null;
-  function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\\d+(?:\\.\\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
+  function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   S.races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
     var raceExcluded=!!excludedMap[String(c.id||"")];
