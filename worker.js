@@ -1097,7 +1097,7 @@ async function routeSEO(request, env) {
     ? descriptionSource.slice(0,157).replace(/\s+\S*$/,"")+"…"
     : descriptionSource;
   const relatedEditions=(data.races||[]).filter(other=>{
-    if(!other||String(other.id)===String(race.id)||slug(other.name)!==slug(race.name)||String(other.dist||"")!==String(race.dist||"")) return false;
+    if(!race.name||!other||!other.name||String(other.id)===String(race.id)||slug(other.name)!==slug(race.name)||String(other.dist||"")!==String(race.dist||"")) return false;
     const sameDepartment=raceDepartment&&String(other.department||other.departement||"")===raceDepartment;
     const sameLocation=race.location&&String(other.location||"")===String(race.location);
     return !!(sameDepartment||sameLocation);
