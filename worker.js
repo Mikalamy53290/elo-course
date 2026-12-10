@@ -1134,9 +1134,145 @@ async function addEloCourseAIWidget(response) {
   const headers=new Headers(response.headers);headers.delete("content-length");
   return new Response(updated,{status:response.status,statusText:response.statusText,headers});
 }
+
+let ghostDataCache = { at: 0, data: null, pending: null };
+async function getGhostDataCached(env) {
+  if (ghostDataCache.data && Date.now() - ghostDataCache.at < 20000) return ghostDataCache.data;
+  if (ghostDataCache.pending) return ghostDataCache.pending;
+  ghostDataCache.pending = getData(env).then(data => {
+    ghostDataCache = { at: Date.now(), data, pending: null };
+    return data;
+  }).catch(error => {
+    ghostDataCache.pending = null;
+    throw error;
+  });
+  return ghostDataCache.pending;
+}
+function ghostNormalize(value) {
+  return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function ghostSeconds(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  const raw = String(value == null ? "" : value).trim();
+  if (/^\\d+(?:\\.\\d+)?$/.test(raw)) return Number(raw);
+  if (raw.includes(":")) {
+    const parts = raw.split(":").map(Number);
+    if (parts.every(Number.isFinite)) return parts.reduce((total, part) => total * 60 + part, 0);
+  }
+  return 0;
+}
+function ghostFormatTime(value) {
+  const total = Math.round(value), h = Math.floor(total / 3600), m = Math.floor(total % 3600 / 60), s = total % 60;
+  return (h ? String(h).padStart(2, "0") + ":" : "") + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function ghostDepartment(course) {
+  const raw = String(course.department || course.departement || course.dept || course.location || course.city || course.commune || "");
+  const n = ghostNormalize(raw);
+  if (/\\b49\\b/.test(raw) || n.includes("maine et loire")) return "49";
+  if (/\\b53\\b/.test(raw) || n.includes("mayenne")) return "53";
+  if (/\\b72\\b/.test(raw) || n.includes("sarthe")) return "72";
+  return "";
+}
+function ghostDiscipline(course) {
+  const values = [course.discipline, course.category, course.type, course.race_type, course.kind].filter(Boolean).map(ghostNormalize);
+  if (values.some(value => value.includes("nature") || value === "trail")) return "nature";
+  if (values.some(value => value.includes("route") || value.includes("road"))) return "route";
+  const distance = ghostNormalize(course.dist || course.distance);
+  return /trail|nature/.test(distance) ? "nature" : "route";
+}
+function ghostDistance(course) {
+  return distanceKm(course.dist || course.distance) || 0;
+}
+function ghostSex(value) {
+  const v = String(value || "").trim().toUpperCase();
+  if (["H", "M", "HOMME", "HOMMES", "MASCULIN", "MALE"].includes(v)) return "H";
+  if (["F", "FEMME", "FEMMES", "FEMININ", "FÉMININ", "FEMALE"].includes(v)) return "F";
+  return "";
+}
+function ghostRaceSummaries(data) {
+  const runners = new Map((data.runners || []).filter(r => r && r.id != null).map(r => [String(r.id), r]));
+  return (data.races || []).filter(course => course && course.id != null &&
+    ["49", "53", "72"].includes(ghostDepartment(course)) &&
+    ["route", "nature"].includes(ghostDiscipline(course)) &&
+    Array.isArray(course.results) && course.results.some(result => result && !result.pending)
+  ).map(course => {
+    let count = 0, bestH = null, bestF = null;
+    const seen = new Set();
+    for (const result of course.results || []) {
+      if (!result || result.pending || result.id == null || seen.has(String(result.id))) continue;
+      const runner = runners.get(String(result.id));
+      const time = ghostSeconds(result.time);
+      if (!runner || !validName(runner.name) || !(time > 0)) continue;
+      seen.add(String(result.id)); count++;
+      const item = { time, timeText: ghostFormatTime(time), name: String(runner.name || "Coureur") };
+      const sex = ghostSex(runner.sex);
+      if (sex === "H" && (!bestH || time < bestH.time)) bestH = item;
+      if (sex === "F" && (!bestF || time < bestF.time)) bestF = item;
+    }
+    if (!count) return null;
+    return {
+      id: String(course.id), name: String(course.name || course.nom || "Course"),
+      date: String(course.date || ""), distance: ghostDistance(course),
+      type: ghostDiscipline(course), participantCount: count,
+      city: String(course.city || course.location || course.commune || ""),
+      department: ghostDepartment(course), bestH, bestF
+    };
+  }).filter(Boolean).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}
+async function handleGhostData(request, env) {
+  const url = new URL(request.url);
+  try {
+    const data = await getGhostDataCached(env);
+    const type = url.searchParams.get("type") || "races";
+    let payload;
+    if (type === "races") {
+      payload = { races: ghostRaceSummaries(data) };
+    } else if (type === "participants") {
+      const raceId = String(url.searchParams.get("raceId") || "");
+      const course = (data.races || []).find(item => String(item && item.id) === raceId);
+      if (!course) return Response.json({ error: "Cette course n'a pas été retrouvée dans les données ELO COURSE." }, { status: 404 });
+      const runners = new Map((data.runners || []).filter(r => r && r.id != null).map(r => [String(r.id), r]));
+      const all = [];
+      const seen = new Set();
+      for (const result of course.results || []) {
+        if (!result || result.pending || result.id == null || seen.has(String(result.id))) continue;
+        const runner = runners.get(String(result.id));
+        const name = String(runner && (runner.name || runner.nom) || result.name || result.nom || "").trim();
+        const time = ghostSeconds(result.time);
+        if (!runner || !validName(name) || !(time > 0)) continue;
+        seen.add(String(result.id));
+        const rankRaw = result.rk != null ? result.rk : (result.rank != null ? result.rank : result.position);
+        const rank = Number(rankRaw);
+        all.push({
+          id: String(runner.id), name,
+          club: String(runner.club || result.club || ""),
+          category: String(runner.cat || runner.category || ""),
+          rank: Number.isFinite(rank) && rank > 0 ? rank : null,
+          time, timeText: ghostFormatTime(time)
+        });
+      }
+      all.sort((a, b) => {
+        if (a.rank !== null && b.rank !== null && a.rank !== b.rank) return a.rank - b.rank;
+        if (a.rank !== null && b.rank === null) return -1;
+        if (a.rank === null && b.rank !== null) return 1;
+        return a.time - b.time;
+      });
+      const query = ghostNormalize(url.searchParams.get("query") || "");
+      const matches = query ? all.filter(r => ghostNormalize(r.name + " " + r.club).includes(query)) : all;
+      payload = { raceId, totalParticipants: all.length, matchingCount: matches.length, participants: matches.slice(0, query ? 40 : 60), distance: ghostDistance(course) };
+    } else {
+      return Response.json({ error: "Type de données Ghost inconnu." }, { status: 400 });
+    }
+    return Response.json(payload, { headers: { "cache-control": "public, max-age=15, stale-while-revalidate=30" } });
+  } catch (error) {
+    return Response.json({ error: "Les données des courses sont momentanément indisponibles." }, { status: 503, headers: { "cache-control": "no-store" } });
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
+    if(url.pathname==="/api/ghost-data" && request.method==="GET") return handleGhostData(request,env);
     if(url.pathname==="/api/elo-course-ai"){
       const origin=request.headers.get("origin")||"";
       const allowedOrigins=new Set(["https://elo-course.eu","https://www.elo-course.eu"]);
