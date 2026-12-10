@@ -648,13 +648,17 @@ function getRunnerResultNews(data, consentedIds) {
   return entries.slice(0,1000);
 }
 function runnerResultArticleSchema(entry) {
-  const {runner,race,path} = entry;
+  const {runner,race,result,path} = entry;
   const eventDate = String(race.date || "").slice(0,10);
+  const place = result.rk ? Number(result.rk) + "e" : "place non renseignée";
+  const time = fmtTime(result.time);
+  const title = runner.name + " : " + place + " à " + (race.name || "la course");
+  const description = runner.name + " termine " + place + " à " + (race.name || "la course") + (time ? " en " + time : "") + ". Résultat publié sur ELO COURSE.";
   const schema = {
     "@context":"https://schema.org",
     "@type":"Article",
-    "headline":runner.name + " : résultat à " + (race.name || "la course"),
-    "description":runner.name + " : classement et performance à " + (race.name || "la course") + ". Résultat publié sur ELO COURSE.",
+    "headline":title,
+    "description":description,
     "mainEntityOfPage":{"@type":"WebPage","@id":SITE+path},
     "author":{"@type":"Organization","name":"ELO COURSE"},
     "publisher":{"@type":"Organization","name":"ELO COURSE","url":SITE+"/"},
