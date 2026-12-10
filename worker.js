@@ -1090,7 +1090,7 @@ async function routeSEO(request, env) {
     ? "Course à venir : "+raceName+" · "+raceDistanceLabel+" · "+raceDateLabel+". Calendrier des courses en Sarthe, Mayenne et Maine-et-Loire sur ELO COURSE."
     : "Résultats "+raceName+" du "+raceDateLabel+" à "+raceCity+(raceDepartment?" ("+raceDepartment+")":"")+" : "+raceDistanceLabel+", "+results.length+" classés, chronos et classement ELO COURSE.";
   const description = descriptionSource.length>160
-    ? descriptionSource.slice(0,157).replace(/\\s+\\S*$/,"")+"…"
+    ? descriptionSource.slice(0,157).replace(/\s+\S*$/,"")+"…"
     : descriptionSource;
   const publicResultRows=results.map(x=>{const r=byId.get(String(x.id));if(!r)return "";const name=consentedIds.has(String(r.id))?'<a href="'+esc(SITE+profilePath(r))+'">'+esc(r.name)+'</a>':'<span>'+esc(r.name)+'</span>';const pace=racePace(x.time,raceDistanceKm),speed=raceSpeed(x.time,raceDistanceKm);return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+name+(fmtTime(x.time)?' · <span class="race-time">'+esc(fmtTime(x.time))+'</span>':'')+(pace?'<span class="race-pace">'+esc(pace)+'</span>':'')+(speed?'<span class="race-speed">'+esc(speed)+'</span>':'')+'</li>';}).filter(Boolean);
   const resultList=results.map(x=>{
