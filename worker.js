@@ -1324,6 +1324,11 @@ async function handleGhostData(request, env) {
 export default {
   async fetch(request, env) {
     const url=new URL(request.url);
+    // Canonicaliser www vers le domaine principal pour éviter deux versions indexables du site.
+    if ((request.method === "GET" || request.method === "HEAD") && url.hostname.toLowerCase() === "www.elo-course.eu") {
+      url.hostname = "elo-course.eu";
+      return new Response(null, { status: 301, headers: { "location": url.toString(), "cache-control": "public, max-age=86400" } });
+    }
     if(url.pathname==="/api/ghost-data" && request.method==="GET") return handleGhostData(request,env);
     if(url.pathname==="/api/elo-course-ai"){
       const origin=request.headers.get("origin")||"";
