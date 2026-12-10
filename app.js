@@ -157,14 +157,14 @@ function workerRacePayload(scope){
   });
 }
 function computeEloWorker(payload){
-  var TRAIL=["Trail court","Trail moyen","Trail long"],scope=payload.scope||"all",races=payload.races||[],excludedRaceIds={},excludedRunnerId=String(payload.excludedRunnerId||"");(payload.excludedRaceIds||[]).forEach(function(id){excludedRaceIds[String(id)]=true;});var st={};
+  var TRAIL=["Trail court","Trail moyen","Trail long"],scope=payload.scope||"all",races=payload.races||[],excludedRaceIds={},excludedRunnerId=String(payload.excludedRunnerId||"");(payload.excludedRaceIds||[]).forEach(function(id){excludedRaceIds[String(id)]=true;});var st={},profile=excludedRunnerId?{elo:1500,n:0,hist:[1500]}:null;
   function raceDisciplineValue(c){var vals=[c&&c.discipline,c&&c.category,c&&c.type,c&&c.race_type,c&&c.kind].filter(Boolean).map(function(v){return String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()});if(vals.some(function(v){return /nature/.test(v)||v==="trail"}))return "nature";if(vals.some(function(v){return /route|road/.test(v)}))return "route";return TRAIL.indexOf(c&&(c.dist||c.distance))>=0?"nature":"route"}
-function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"),disc=raceDisciplineValue(c);if(parts[0]!=="all"&&disc!==parts[0])return false;var dep=String(c&&(c.department||c.departement||c.dept)||"").trim();dep=dep==="44"?"Loire-Atlantique":dep==="49"?"Maine-et-Loire":dep==="53"?"Mayenne":dep==="72"?"Sarthe":dep==="85"?"Vendée":dep||"Non renseigné";return parts.length<2||dep===parts[1]}
+  function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"),disc=raceDisciplineValue(c);if(parts[0]!=="all"&&disc!==parts[0])return false;var dep=String(c&&(c.department||c.departement||c.dept)||"").trim();dep=dep==="44"?"Loire-Atlantique":dep==="49"?"Maine-et-Loire":dep==="53"?"Mayenne":dep==="72"?"Sarthe":dep==="85"?"Vendée":dep||"Non renseigné";return parts.length<2||dep===parts[1]}
   function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
     var raceExcluded=!!excludedRaceIds[String(c.id||"")];
-    var r=(c.results||[]).filter(function(a){return !a.pending&&!!a.id&&!(raceExcluded&&excludedRunnerId&&String(a.id)===excludedRunnerId)}),m=r.length;if(m<2)return;
+    var r=(c.results||[]).filter(function(a){return !a.pending&&!!a.id}),m=r.length;if(m<2)return;
     var rankMode=c.elo_mode==="rank";
     var players=new Array(m),times=new Array(m),dl=new Array(m);
     for(var i=0;i<m;i++){players[i]=g(r[i].id,"X");times[i]=rankMode?(Number(r[i].rk)||0):timeSec(r[i].time);dl[i]=0;}
@@ -176,8 +176,25 @@ function inScope(c,s){if(!s||s==="all")return true;var parts=String(s).split("|"
       dl[i]+=k/(m-1)*mult*(sa-ea);
       dl[j]+=k/(m-1)*mult*((1-sa)-(1-ea));
     }
+    if(profile){
+      var profileIndex=-1;
+      for(var pi=0;pi<m;pi++){if(String(r[pi].id)===excludedRunnerId){profileIndex=pi;break;}}
+      if(profileIndex>=0&&!raceExcluded){
+        var profileDelta=0,profileTime=times[profileIndex];
+        for(var pj=0;pj<m;pj++){
+          if(pj===profileIndex)continue;
+          var opponent=players[pj],expected=1/(1+Math.pow(10,(opponent.elo-profile.elo)/400));
+          var opponentTime=times[pj],score=profileTime<opponentTime?1:profileTime>opponentTime?0:.5,multiplier=1;
+          if(!rankMode&&profileTime>0&&opponentTime>0){var profileGap=Math.abs(profileTime-opponentTime)/Math.min(profileTime,opponentTime);multiplier=Math.min(1.5,1+0.5*Math.log(1+profileGap/0.01));}
+          var profileK=(profile.n<5||opponent.n<5)?40:24;
+          profileDelta+=profileK/(m-1)*multiplier*(score-expected);
+        }
+        profile.elo+=profileDelta;profile.n++;profile.hist.push(profile.elo);
+      }
+    }
     for(var i=0;i<m;i++){players[i].elo+=dl[i];players[i].n++;players[i].hist.push(players[i].elo);}
   });
+  if(profile)st[excludedRunnerId+"|X"]=profile;
   return st;
 }
 function requestEloCompute(scope,profileRunnerId){
@@ -229,12 +246,12 @@ function compute(pred,scope,unused,excludedRaceIds,excludedRunnerId){
   if(cacheable&&requestEloCompute(cacheKey))return {};
   pred=pred||function(){return true};var excludedMap={};(excludedRaceIds||[]).forEach(function(raceId){excludedMap[String(raceId)]=true;});function kd(c){return scope?"X":c.dist}
   var validRunnerIds={};S.runners.forEach(function(r){if(r&&r.id&&!isAnonymousRunnerName(r.name))validRunnerIds[r.id]=true;});
-  var st={};
+  var st={},profile=excludedRunnerId?{elo:1500,n:0,hist:[1500]}:null;
   function timeSec(v){if(typeof v==="number"&&isFinite(v))return v;var raw=String(v||"").trim();if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);if(raw.indexOf(":")>=0){var p=raw.split(":").map(Number);if(p.every(isFinite)){var n=0;p.forEach(function(x){n=n*60+x});return n}}return 0}
   function g(id,d){var k=id+"|"+d;return st[k]||(st[k]={elo:1500,n:0,hist:[1500]})}
   S.races.slice().sort(function(a,b){return String(a.date||"").localeCompare(String(b.date||""));}).filter(function(c){return inScope(c,scope)}).forEach(function(c){
     var raceExcluded=!!excludedMap[String(c.id||"")];
-    var r=c.results.filter(function(a){return !a.pending&&!!a.id&&validRunnerIds[a.id]&&pred(a.id)&&!(raceExcluded&&excludedRunnerId&&String(a.id)===String(excludedRunnerId))}),m=r.length;if(m<2)return;
+    var r=c.results.filter(function(a){return !a.pending&&!!a.id&&validRunnerIds[a.id]&&pred(a.id)}),m=r.length;if(m<2)return;
     var rankMode=c.elo_mode==="rank";
     var players=new Array(m),times=new Array(m),dl=new Array(m);
     for(var i=0;i<m;i++){players[i]=g(r[i].id,kd(c));times[i]=rankMode?(Number(r[i].rk)||0):timeSec(r[i].time);dl[i]=0;}
@@ -246,8 +263,25 @@ function compute(pred,scope,unused,excludedRaceIds,excludedRunnerId){
       dl[i]+=k/(m-1)*mult*(sa-ea);
       dl[j]+=k/(m-1)*mult*((1-sa)-(1-ea));
     }
+    if(profile){
+      var profileIndex=-1;
+      for(var pi=0;pi<m;pi++){if(String(r[pi].id)===String(excludedRunnerId)){profileIndex=pi;break;}}
+      if(profileIndex>=0&&!raceExcluded){
+        var profileDelta=0,profileTime=times[profileIndex];
+        for(var pj=0;pj<m;pj++){
+          if(pj===profileIndex)continue;
+          var opponent=players[pj],expected=1/(1+Math.pow(10,(opponent.elo-profile.elo)/400));
+          var opponentTime=times[pj],score=profileTime<opponentTime?1:profileTime>opponentTime?0:.5,multiplier=1;
+          if(!rankMode&&profileTime>0&&opponentTime>0){var profileGap=Math.abs(profileTime-opponentTime)/Math.min(profileTime,opponentTime);multiplier=Math.min(1.5,1+0.5*Math.log(1+profileGap/0.01));}
+          var profileK=(profile.n<5||opponent.n<5)?40:24;
+          profileDelta+=profileK/(m-1)*multiplier*(score-expected);
+        }
+        profile.elo+=profileDelta;profile.n++;profile.hist.push(profile.elo);
+      }
+    }
     for(var i=0;i<m;i++){players[i].elo+=dl[i];players[i].n++;players[i].hist.push(players[i].elo);}
   });
+  if(profile)st[String(excludedRunnerId)+"|"+(scope?"X":(S.races.length?((S.races[0]&&S.races[0].dist)||"undefined"):"undefined"))]=profile;
   if(cacheable)eloCache[cacheKey]=st;
   return st;
 }
