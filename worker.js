@@ -110,13 +110,21 @@ async function getSections(env) {
 }
 async function getUpcomingCourses() {
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
-  const endpoint = SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
-  const response = await fetch(endpoint,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-  if (!response.ok) throw new Error("Supabase upcoming courses HTTP " + response.status);
-  const rows = await response.json();
+  const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
+  const baseUrl=SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
+  const editorialUrl=SUPABASE_URL + "/rest/v1/elo_editorial_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url,date_status,source_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
+  const responses=await Promise.all([fetch(baseUrl,{headers}),fetch(editorialUrl,{headers})]);
+  if (!responses[0].ok) throw new Error("Supabase upcoming courses HTTP " + responses[0].status);
+  if (!responses[1].ok) throw new Error("Supabase editorial upcoming courses HTTP " + responses[1].status);
+  const rows=await responses[0].json();
+  const editorialRows=await responses[1].json();
   // Le calendrier public reste strictement limité aux trois départements ELO COURSE.
   const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
-  return Array.isArray(rows) ? rows.filter(row => allowedDepartments.has(String(row.department||"")) && ["route","nature"].includes(String(row.discipline||"").toLowerCase())) : [];
+  const allowed = row => allowedDepartments.has(String(row.department||"")) && ["route","nature"].includes(String(row.discipline||"").toLowerCase());
+  return [
+    ...(Array.isArray(rows)?rows.filter(allowed):[]),
+    ...(Array.isArray(editorialRows)?editorialRows.filter(allowed).map(row=>({...row,is_editorial:true})):[])
+  ].sort((a,b)=>String(a.race_date||"").localeCompare(String(b.race_date||"")));
 }
 
 
@@ -1015,9 +1023,11 @@ async function routeSEO(request, env) {
         const registration = c.registration_url && /^https:\/\//i.test(c.registration_url)
           ? '<a class="calendar-cta" href="' + esc(c.registration_url) + '" target="_blank" rel="noopener noreferrer">Inscription / informations</a>'
           : '<span class="calendar-card-footer"><small>Informations d’inscription à confirmer auprès de l’organisateur</small></span>';
+        const dateNote = c.is_editorial && c.date_status === "estimated" ? '<p class="calendar-date-note"><strong>Date prévisionnelle · à confirmer</strong></p>' : "";
+        const source = c.is_editorial && c.source_url && /^https:\/\//i.test(c.source_url) ? '<a class="calendar-source" href="' + esc(c.source_url) + '" target="_blank" rel="noopener noreferrer">Calendrier source ↗</a>' : "";
         const deptCode = c.department === "Sarthe" ? "72" : c.department === "Mayenne" ? "53" : c.department === "Maine-et-Loire" ? "49" : "";
-        return '<article class="calendar-card" data-calendar-department="' + esc(deptCode) + '"><div class="calendar-card-main"><div class="calendar-datebox"><b>' + esc(day) + '</b><small>' + esc(month) + '</small></div><div class="calendar-details"><h2><a href="' + esc(SITE+upcomingPath(c)) + '">' + esc(c.race_name || "Course à venir") + '</a></h2><p>' + esc(dateFR(c.race_date)) + ' · ' + esc(c.location || c.department || "") + '</p><p>' + esc(c.distance || "Distance à préciser") + '</p><div class="calendar-tags"><span>' + esc(c.department || "Pays de la Loire") + '</span><span>' + esc(c.discipline || "Course") + '</span></div></div></div>' + poster +
-          '<div class="calendar-card-footer"><small>Fiche événement ELO COURSE</small>' + registration + '</div></article>';
+        return '<article class="calendar-card" data-calendar-department="' + esc(deptCode) + '"><div class="calendar-card-main"><div class="calendar-datebox"><b>' + esc(day) + '</b><small>' + esc(month) + '</small></div><div class="calendar-details"><h2><a href="' + esc(SITE+upcomingPath(c)) + '">' + esc(c.race_name || "Course à venir") + '</a></h2><p>' + esc(dateFR(c.race_date)) + ' · ' + esc(c.location || c.department || "") + '</p>' + dateNote + '<p>' + esc(c.distance || "Distance à préciser") + '</p><div class="calendar-tags"><span>' + esc(c.department || "Pays de la Loire") + '</span><span>' + esc(c.discipline || "Course") + '</span></div></div></div>' + poster +
+          '<div class="calendar-card-footer"><small>Fiche événement ELO COURSE</small>' + registration + source + '</div></article>';
       }).join("");
       const intro = "Toutes les épreuves annoncées en Sarthe (72), Mayenne (53) et Maine-et-Loire (49), pour les courses sur route et les courses nature. Les informations sont celles communiquées publiquement par les organisateurs.";
       const filters = '<div class="calendar-department-filters" role="group" aria-label="Filtrer les épreuves par département"><button type="button" class="active" data-calendar-dept="all" aria-pressed="true">Toutes</button><button type="button" data-calendar-dept="72" aria-pressed="false">72 · Sarthe</button><button type="button" data-calendar-dept="53" aria-pressed="false">53 · Mayenne</button><button type="button" data-calendar-dept="49" aria-pressed="false">49 · Maine-et-Loire</button></div><p class="calendar-filter-count" id="calendar-filter-count" aria-live="polite">' + upcoming.length + ' épreuves affichées</p>';
@@ -1041,9 +1051,11 @@ async function routeSEO(request, env) {
       const description=(course.race_name||"Course à venir")+" : "+dateFR(course.race_date)+", "+(course.distance||"distance à préciser")+", "+(course.location||course.department||"Sarthe, Mayenne ou Maine-et-Loire")+". Informations publiques sur ELO COURSE.";
       const poster=course.poster_url&&/^https:\/\//i.test(course.poster_url)?"<p><img src=\""+esc(course.poster_url)+"\" alt=\"Affiche "+esc(course.race_name||"la course")+"\" style=\"max-width:100%;height:auto\"></p>":"";
       const registration=course.registration_url&&/^https:\/\//i.test(course.registration_url)?"<p><strong>Lien d’inscription :</strong><br><span style=\"display:block;overflow-wrap:anywhere;word-break:break-word;color:#f4f7fa\">"+esc(course.registration_url)+"</span><small class=\"muted\">Copiez ce lien et collez-le dans votre navigateur.</small></p>":"";
-      const eventSchema = {"@context":"https://schema.org","@type":"SportsEvent","name":course.race_name||"Course à venir","startDate":String(course.race_date||"").slice(0,10),"eventStatus":"https://schema.org/EventScheduled","url":SITE+upcomingPath(course),"description":course.description||("Course à venir en "+(course.department||"Sarthe, Mayenne ou Maine-et-Loire")),...(course.location?{location:{"@type":"Place","name":course.location}}:{}),...(course.poster_url&&/^https:\/\//i.test(course.poster_url)?{image:course.poster_url}:{})};
+      const dateNote=course.is_editorial&&course.date_status==="estimated"?"<p><strong>Date prévisionnelle · à confirmer auprès de l’organisateur.</strong></p>":"";
+      const source=course.is_editorial&&course.source_url&&/^https:\/\//i.test(course.source_url)?"<p><a href=\""+esc(course.source_url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Consulter le calendrier source ↗</a></p>":"";
+      const eventSchema = {"@context":"https://schema.org","@type":"SportsEvent","name":course.race_name||"Course à venir","startDate":String(course.race_date||"").slice(0,10),...(course.is_editorial&&course.date_status==="estimated"?{}:{eventStatus:"https://schema.org/EventScheduled"}),"url":SITE+upcomingPath(course),"description":(course.description||("Course à venir en "+(course.department||"Sarthe, Mayenne ou Maine-et-Loire")))+(course.is_editorial&&course.date_status==="estimated"?" Date prévisionnelle, à confirmer auprès de l’organisateur.":""),...(course.location?{location:{"@type":"Place","name":course.location}}:{}),...(course.poster_url&&/^https:\/\//i.test(course.poster_url)?{image:course.poster_url}:{})};
       const schemaScript = "<script type=\"application/ld+json\">"+JSON.stringify(eventSchema).replace(/</g,"\\u003c")+"</script>";
-      const body="<h1>"+esc(course.race_name||"Course à venir")+"</h1><p>"+esc(dateFR(course.race_date))+" · "+esc(course.distance||"Distance à préciser")+" · "+esc(course.department||"")+"</p><p>"+esc(course.location||"")+"</p>"+poster+"<p>"+esc(course.description||"Retrouvez les informations publiques de cette épreuve sur ELO COURSE.")+"</p>"+registration+"<p><a href=\"/courses-a-venir\">Retour au calendrier des courses à venir</a></p>"+schemaScript;
+      const body="<h1>"+esc(course.race_name||"Course à venir")+"</h1><p>"+esc(dateFR(course.race_date))+" · "+esc(course.distance||"Distance à préciser")+" · "+esc(course.department||"")+"</p><p>"+esc(course.location||"")+"</p>"+dateNote+poster+"<p>"+esc(course.description||"Retrouvez les informations publiques de cette épreuve sur ELO COURSE.")+"</p>"+registration+source+"<p><a href=\"/courses-a-venir\">Retour au calendrier des courses à venir</a></p>"+schemaScript;
       return new Response(layout({title,description,canonical:SITE+upcomingPath(course),body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
     } catch(e) {
       return new Response("Fiche de course momentanément indisponible.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","retry-after":"60"}});
