@@ -664,8 +664,7 @@ function runnerResultArticleSchema(entry) {
     "publisher":{"@type":"Organization","name":"ELO COURSE","url":SITE+"/"},
     "articleSection":"Résultats de course",
     "inLanguage":"fr-FR",
-    ...( /^\d{4}-\d{2}-\d{2}$/.test(eventDate) ? {"datePublished":eventDate,"dateModified":eventDate} : {}),
-    ...(race.name ? {"about":{"@type":"SportsEvent","name":race.name}} : {})
+    ...(race.name ? {"about":{"@type":"SportsEvent","name":race.name,...(/^\d{4}-\d{2}-\d{2}$/.test(eventDate)?{"startDate":eventDate}:{})}} : {})
   };
   return '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g,"\\u003c") + '</script>';
 }
