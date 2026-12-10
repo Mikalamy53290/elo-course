@@ -1085,7 +1085,7 @@ async function routeSEO(request, env) {
   const raceDistanceLabel = String(race.dist||"course à pied").trim();
   const title = isUpcoming
     ? raceName+" – Course à venir"+(raceYear?" "+raceYear:"")+" | ELO COURSE"
-    : "Résultats "+raceName+(raceYear?" "+raceYear:"")+": classement et chronos | ELO COURSE";
+    : "Résultats "+raceName+(raceYear?" "+raceYear:"")+": classement et chronos";
   const descriptionSource = isUpcoming
     ? "Course à venir : "+raceName+" · "+raceDistanceLabel+" · "+raceDateLabel+". Calendrier des courses en Sarthe, Mayenne et Maine-et-Loire sur ELO COURSE."
     : "Résultats "+raceName+" du "+raceDateLabel+" à "+raceCity+(raceDepartment?" ("+raceDepartment+")":"")+" : "+raceDistanceLabel+", "+results.length+" classés, chronos et classement ELO COURSE.";
