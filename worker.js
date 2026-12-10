@@ -710,7 +710,7 @@ async function sitemap(data, consentedIds, sections) {
   const editorialNews = getEditorialNews(data);
   const newsWeeks = getNewsWeeks(data);
   const runnerNews = getRunnerResultNews(data, consentedIds);
-  const fixed = ["/","/actualites","/courses-a-venir","/boutique","/training","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/ghost-mode.html","/ghost-duel.html","/ghost-toi-vs-toi.html","/ghost-course-virtuelle.html","/ghost-calculateur-allure.html","/ghost-parcours-records.html"];
+  const fixed = ["/","/actualites","/courses-a-venir","/boutique","/training","/carnet-seances.html","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/ghost-mode.html","/ghost-duel.html","/ghost-toi-vs-toi.html","/ghost-course-virtuelle.html","/ghost-calculateur-allure.html","/ghost-parcours-records.html"];
   const urls = [];
   const included = new Set();
   const addPath = path => {
