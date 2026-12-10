@@ -1103,6 +1103,8 @@ function upcomingHTML(){
   if(!items.length){h+='<div class="gem-result-empty"><strong>Aucune course ne correspond à cette recherche</strong><p style="margin:6px 0 0">Essaie une autre ville, un autre nom ou un autre département.</p></div></div>';return h;}
   h+='<div class="upcoming-list">'+items.map(function(c){
     var dateLabel=c.race_date?new Date(String(c.race_date).slice(0,10)+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date à préciser';
+    var dateStatus=c.is_editorial&&c.date_status==='estimated'?'<span class="chip upcoming-date-estimated">Date prévisionnelle · à confirmer</span>':'';
+    var sourceLink=c.is_editorial&&c.source_url&&/^https:\/\//i.test(c.source_url)?'<a class="ghost" href="'+esc(c.source_url)+'" target="_blank" rel="noopener noreferrer">Source du calendrier ↗</a>':'';
     var discipline=c.discipline==='route'?'Courses sur route':c.discipline==='nature'?'Courses nature':'Discipline à préciser';
     var registration=c.registration_url&&/^https:\/\//i.test(c.registration_url)?'<a class="btn gem-primary upcoming-register-link" href="'+esc(c.registration_url)+'" data-upcoming-embed="1">Consulter la page de la course ↗</a>':'';
     var posterSrc=c.poster_url&&/^https:\/\//i.test(c.poster_url)?c.poster_url:null;var poster=posterSrc?'<img class="upcoming-poster" style="display:block;width:100%;max-height:250px;object-fit:contain;border-radius:14px;background:#0B1724;margin:0 0 12px" src="'+esc(posterSrc)+'" alt="Affiche '+esc(c.race_name||'la course')+'" loading="lazy">':'';var adminPoster=S.admin?'<label style="display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px dashed var(--line);border-radius:10px;font-weight:700;cursor:pointer;margin:0 0 10px">＋ Ajouter / changer l’affiche<input type="file" data-upcoming-poster="'+esc(c.id)+'" accept="image/jpeg,image/png,image/webp" style="max-width:180px;font-size:12px"></label>':'';
@@ -1110,7 +1112,7 @@ function upcomingHTML(){
     var body=encodeURIComponent('Bonjour,\n\nJe souhaite signaler une annonce publiée dans ELO COURSE.\nCourse : '+(c.race_name||'')+'\nDate : '+(c.race_date||'')+'\nDépartement : '+(c.department||'')+'\nMotif du signalement :\n\nMerci.');
     var report=CONTACT?'<a class="ghost" href="mailto:'+encodeURIComponent(CONTACT)+'?subject='+subject+'&amp;body='+body+'">Signaler cette annonce</a>':'';
     var admin=S.admin?'<button class="ghost" data-act="deleteupcomingAdmin" data-v="'+esc(c.id)+'">Retirer (admin)</button>':'';
-    return '<article class="card upcoming-card">'+poster+adminPoster+'<div class="upcoming-card-top"><span class="chip upcoming-discipline '+(c.discipline==='route'?'discipline-route':c.discipline==='nature'?'discipline-nature':'')+'">'+discipline+'</span><span class="meta">'+esc(c.department)+'</span></div><h3>'+esc(c.race_name||'Course')+'</h3><p class="upcoming-date">◷ '+esc(dateLabel)+'</p><p class="upcoming-card-details">'+[c.distance,c.location||c.city||c.commune].filter(Boolean).map(esc).join(' · ')+'</p>'+(c.organization_name?'<p class="meta">Organisé par '+esc(c.organization_name)+'</p>':'')+(c.description?'<p>'+esc(c.description)+'</p>':'')+'<div class="upcoming-actions">'+registration+report+admin+'</div></article>';
+    return '<article class="card upcoming-card">'+poster+adminPoster+'<div class="upcoming-card-top"><span class="chip upcoming-discipline '+(c.discipline==='route'?'discipline-route':c.discipline==='nature'?'discipline-nature':'')+'">'+discipline+'</span><span class="meta">'+esc(c.department)+'</span></div><h3>'+esc(c.race_name||'Course')+'</h3><p class="upcoming-date">◷ '+esc(dateLabel)+' '+dateStatus+'</p><p class="upcoming-card-details">'+[c.distance,c.location||c.city||c.commune].filter(Boolean).map(esc).join(' · ')+'</p>'+(c.organization_name?'<p class="meta">Organisé par '+esc(c.organization_name)+'</p>':'')+(c.description?'<p>'+esc(c.description)+'</p>':'')+'<div class="upcoming-actions">'+registration+sourceLink+report+admin+'</div></article>';
   }).join('')+'</div></div>';
   return h;
 }
@@ -1206,8 +1208,21 @@ var upcomingAgendaDay=localDayKey();
 setInterval(function(){var currentDay=localDayKey();if(currentDay!==upcomingAgendaDay){upcomingAgendaDay=currentDay;if(S.view==='upcoming')render();}},60000);
 
 async function loadUpcomingCourses(){
-  try{var q=await sb.from('elo_upcoming_courses').select('*').eq('is_published',true).order('race_date',{ascending:true});if(q.error)throw q.error;upcomingCourses=q.data||[];if(S.view==='upcoming')render();}
-  catch(e){console.warn('Courses à venir non chargées :',e.message);if(S.view==='upcoming'){upcomingCourses=[];render();}}
+  try{
+    var results=await Promise.all([
+      sb.from('elo_upcoming_courses').select('*').eq('is_published',true).order('race_date',{ascending:true}),
+      sb.from('elo_editorial_upcoming_courses').select('*').eq('is_published',true).order('race_date',{ascending:true})
+    ]);
+    if(results[0].error)throw results[0].error;
+    if(results[1].error)throw results[1].error;
+    var organizerItems=results[0].data||[];
+    var editorialItems=(results[1].data||[]).map(function(c){return Object.assign({},c,{is_editorial:true});});
+    upcomingCourses=organizerItems.concat(editorialItems).sort(function(a,b){return String(a.race_date||'').localeCompare(String(b.race_date||''));});
+    if(S.view==='upcoming')render();
+  }catch(e){
+    console.warn('Courses à venir non chargées :',e.message);
+    if(S.view==='upcoming'){upcomingCourses=[];render();}
+  }
 }
 
 function testPreviewHTML(){
