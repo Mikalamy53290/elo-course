@@ -647,6 +647,25 @@ function getRunnerResultNews(data, consentedIds) {
   entries.sort((a,b) => String(b.race.date || "").localeCompare(String(a.race.date || "")));
   return entries.slice(0,1000);
 }
+function runnerResultArticleSchema(entry) {
+  const {runner,race,path} = entry;
+  const eventDate = String(race.date || "").slice(0,10);
+  const schema = {
+    "@context":"https://schema.org",
+    "@type":"Article",
+    "headline":runner.name + " : résultat à " + (race.name || "la course"),
+    "description":runner.name + " : classement et performance à " + (race.name || "la course") + ". Résultat publié sur ELO COURSE.",
+    "mainEntityOfPage":{"@type":"WebPage","@id":SITE+path},
+    "author":{"@type":"Organization","name":"ELO COURSE"},
+    "publisher":{"@type":"Organization","name":"ELO COURSE","url":SITE+"/"},
+    "articleSection":"Résultats de course",
+    "inLanguage":"fr-FR",
+    ...( /^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate) ? {"datePublished":eventDate+"T12:00:00+01:00","dateModified":eventDate+"T12:00:00+01:00"} : {}),
+    ...(race.name ? {"about":{"@type":"SportsEvent","name":race.name}} : {})
+  };
+  return '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g,"\\u003c") + '</script>';
+}
+
 function runnerResultNewsArticle(entry) {
   const {runner,race,result,path} = entry;
   const place = result.rk ? Number(result.rk) + "e" : "place non renseignée";
@@ -825,7 +844,7 @@ async function routeSEO(request, env) {
       const entry = getRunnerResultNews(data, consentedIds).find(item => String(item.runner.id) === runnerId && String(item.race.id) === raceId);
       if (!entry) return new Response("Cette actualité n’est pas publiée. Le coureur doit avoir autorisé l’affichage public de son nom et de ses résultats.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex","cache-control":"no-store"}});
       const article = runnerResultNewsArticle(entry);
-      return new Response(layout({title:article.title+" | ELO COURSE",description:article.description,canonical:SITE+entry.path,body:article.body,extraHead:NEWS_SUBPAGE_CSS + '<style>.calendar-department-filters{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 8px}.calendar-department-filters button{min-height:42px;padding:9px 17px;border:1px solid #385575;border-radius:999px;background:#172d47;color:#dce7f2;font:700 .88rem system-ui;cursor:pointer;transition:background .15s,border-color .15s}.calendar-department-filters button:hover{border-color:#fbbf24}.calendar-department-filters button.active{background:#f59e0b;border-color:#f59e0b;color:#211307}.calendar-filter-count{margin:0 0 14px;color:#b8c7d6;font-size:.82rem}.calendar-card[hidden]{display:none!important}@media(max-width:560px){.calendar-department-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.calendar-department-filters button{padding:9px 6px;font-size:.78rem}}</style>'}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+      return new Response(layout({title:article.title+" | ELO COURSE",description:article.description,canonical:SITE+entry.path,body:article.body,extraHead:NEWS_SUBPAGE_CSS + runnerResultArticleSchema(entry) + '<style>.calendar-department-filters{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 8px}.calendar-department-filters button{min-height:42px;padding:9px 17px;border:1px solid #385575;border-radius:999px;background:#172d47;color:#dce7f2;font:700 .88rem system-ui;cursor:pointer;transition:background .15s,border-color .15s}.calendar-department-filters button:hover{border-color:#fbbf24}.calendar-department-filters button.active{background:#f59e0b;border-color:#f59e0b;color:#211307}.calendar-filter-count{margin:0 0 14px;color:#b8c7d6;font-size:.82rem}.calendar-card[hidden]{display:none!important}@media(max-width:560px){.calendar-department-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.calendar-department-filters button{padding:9px 6px;font-size:.78rem}}</style>'}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
     } catch(e) {
       return new Response("Actualité momentanément indisponible.",{status:503,headers:{"content-type":"text/plain; charset=utf-8","retry-after":"60"}});
     }
