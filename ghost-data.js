@@ -34,6 +34,18 @@
       send({ type: "elo-ghost-virtual-races", races: [], error: String(error.message || error) });
     }
   }
+  async function sendDuelRaces() {
+    try {
+      var races = await loadRaces(false);
+      var list = races.filter(function (race) { return race && race.id && Number(race.distance) > 0 && Number(race.participantCount) >= 2; }).map(function (race) {
+        return { id: String(race.id), name: String(race.name || "Course"), date: race.date || "", type: race.type === "nature" ? "Nature" : "Route", distance: Number(race.distance), participantCount: Number(race.participantCount) || 0 };
+      });
+      // La liste est indépendante du calcul ELO personnel, qui reste géré par la session du site.
+      send({ type: "elo-ghost-real-races", races: list, currentRunnerId: null, currentRunnerElo: null, currentRunnerN: null, currentRunnerK: 24 });
+    } catch (error) {
+      send({ type: "elo-ghost-real-races", races: [], currentRunnerId: null, error: String(error.message || error) });
+    }
+  }
   async function sendParticipants(request) {
     var raceId = String(request.raceId || "");
     var query = String(request.query || "");
@@ -66,6 +78,10 @@
       sendRaces();
     } else if (request.type === "elo-ghost-request-virtual-race") {
       sendParticipants(request);
+    } else if (request.type === "elo-ghost-request-elo") {
+      sendDuelRaces();
+    } else if (request.type === "elo-ghost-request-race") {
+      send({ type: "elo-ghost-race-data", error: "La liste des courses est disponible. Pour calculer ton duel personnel, ouvre ELO COURSE avec ton compte coureur connecté afin de récupérer ton ELO officiel et ta position." });
     }
   });
 
