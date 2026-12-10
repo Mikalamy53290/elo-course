@@ -115,9 +115,10 @@ async function getUpcomingCourses() {
   const editorialUrl=SUPABASE_URL + "/rest/v1/elo_editorial_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url,date_status,source_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
   const responses=await Promise.all([fetch(baseUrl,{headers}),fetch(editorialUrl,{headers})]);
   if (!responses[0].ok) throw new Error("Supabase upcoming courses HTTP " + responses[0].status);
-  if (!responses[1].ok) throw new Error("Supabase editorial upcoming courses HTTP " + responses[1].status);
   const rows=await responses[0].json();
-  const editorialRows=await responses[1].json();
+  // Une indisponibilité de la table éditoriale ne doit pas faire tomber l’agenda historique.
+  const editorialRows=responses[1].ok?await responses[1].json():[];
+  if (!responses[1].ok) console.warn("Supabase editorial upcoming courses HTTP " + responses[1].status);
   // Le calendrier public reste strictement limité aux trois départements ELO COURSE.
   const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
   const allowed = row => allowedDepartments.has(String(row.department||"")) && ["route","nature"].includes(String(row.discipline||"").toLowerCase());
