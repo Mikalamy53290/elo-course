@@ -1079,7 +1079,7 @@ async function routeSEO(request, env) {
   const raceYear=race.date?String(race.date).slice(0,4):"";
   const isMaineLibre = String(race.id) === "mws0hb9ed72c";
   const raceName = String(race.name||"Course à pied").trim();
-  const raceTitleName = raceName.replace(/\\s*\\([^)]*\\)\\s*$/, "").trim() || raceName;
+  const raceTitleName = raceName.replace(/\s*\([^)]*\)\s*$/, "").trim() || raceName;
   const raceCity = String(race.city||race.commune||race.town||race.location||"").trim();
   const raceDepartment = String(race.department||race.departement||"").trim();
   const racePlaceLabel = raceCity || raceDepartment;
