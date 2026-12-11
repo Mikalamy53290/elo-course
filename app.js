@@ -234,7 +234,13 @@ function requestEloCompute(scope,profileRunnerId){
   }
 }
 function computeProfile(runnerId,scope){
-  var excluded=profileResultExclusions.filter(function(x){return String(x.runner_id)===String(runnerId);}).map(function(x){return String(x.race_id);});
+  // Une exclusion n’est active que si le résultat est encore présent sur cette fiche.
+  // Si le résultat a été transféré à un homonyme, ne pas lancer un second calcul ELO complet.
+  var excluded=profileResultExclusions.filter(function(x){
+    if(String(x.runner_id)!==String(runnerId))return false;
+    var race=S.races.filter(function(c){return String(c.id)===String(x.race_id);})[0];
+    return !!(race&&Array.isArray(race.results)&&race.results.some(function(a){return String(a.id)===String(runnerId);}));
+  }).map(function(x){return String(x.race_id);});
   if(!excluded.length)return compute(undefined,scope);
   var key="profile:"+String(runnerId)+":"+String(scope||"all");
   if(eloCache[key])return eloCache[key];
