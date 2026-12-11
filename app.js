@@ -17,7 +17,8 @@ function isProfileResultExcluded(runnerId,raceId){return profileResultExclusions
 var seoRankRefreshInFlight=false,seoRankRefreshPending=false;
 async function refreshSeoRankCache(){
   if(seoRankRefreshInFlight){seoRankRefreshPending=true;return;}
-  var sessionResult=await sb.auth.getSession();
+  var sessionResult;
+  try{sessionResult=await sb.auth.getSession();}catch(authError){console.warn("Vérification administrateur du cache ELO impossible :",authError);return;}
   var session=sessionResult&&sessionResult.data&&sessionResult.data.session;
   if(!session||!session.user||session.user.id!==ADMIN_AUTH_USER_ID)return;
   if(!siteDataRevision||!Array.isArray(S.runners)||!Array.isArray(S.races))return;
