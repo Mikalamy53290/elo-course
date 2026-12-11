@@ -742,103 +742,41 @@ const SEO_RANK_SCOPES = [
   {key:"nature-mayenne",label:"Courses nature · Mayenne (53)",discipline:"nature",department:"Mayenne"},
   {key:"nature-maine-et-loire",label:"Courses nature · Maine-et-Loire (49)",discipline:"nature",department:"Maine-et-Loire"}
 ];
-let seoRankCache = {at:0,data:null};
-function seoAnonymousName(value) {
-  const raw=String(value||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
-  if(!raw)return true;
-  const n=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-  const words=n.split(/\s+/).filter(Boolean);
-  if(words.some(w=>/^x{3,}$/.test(w)))return true;
-  if(/^(?:anonyme|anonymous|inconnu|inconnue|non renseigne|non communique|masque|masked)$/.test(n))return true;
-  if(/^\d+\s+(?:anonyme|anonymous|inconnu|inconnue)$/.test(n))return true;
-  if(/^[0-9\s:.,;\/_-]+$/.test(raw))return true;
-  if(/^\d+\s+\d+\s+.+\d{1,2}:\d{2}/.test(raw))return true;
-  if(/^[MF]\s+(?:CA|JU|ES|SE|M\d{1,2})[MF]?(?:\s+.+)?\s+(?:\d{1,2}:)?\d{1,2}:\d{2}$/.test(raw))return true;
-  return false;
+let seoRankCache = {at:0,rows:null};
+async function getSeoRankCache() {
+  if (seoRankCache.rows && Date.now()-seoRankCache.at<60000) return seoRankCache.rows;
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/elo_seo_get_rank_cache", {
+    method:"POST",
+    headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"content-type":"application/json"},
+    body:"{}"
+  });
+  if (!response.ok) throw new Error("Cache ELO Supabase HTTP " + response.status);
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error("Format du cache ELO invalide");
+  seoRankCache = {at:Date.now(),rows};
+  return rows;
 }
-function seoDepartment(course) {
-  const raw=String(course.department||course.departement||course.dept||"").trim();
-  if(raw==="49"||/maine[- ]et[- ]loire/i.test(raw))return "Maine-et-Loire";
-  if(raw==="53"||/mayenne/i.test(raw))return "Mayenne";
-  if(raw==="72"||/sarthe/i.test(raw))return "Sarthe";
-  return "";
-}
-function seoDiscipline(course) {
-  const vals=[course.discipline,course.category,course.type,course.race_type,course.kind].filter(Boolean).map(v=>String(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim());
-  if(vals.some(v=>/nature/.test(v)||v==="trail"))return "nature";
-  if(vals.some(v=>/route|road/.test(v)))return "route";
-  return ["Trail court","Trail moyen","Trail long"].includes(course.dist||course.distance)?"nature":"route";
-}
-function seoTimeSeconds(value) {
-  if(typeof value==="number"&&Number.isFinite(value))return value;
-  const raw=String(value||"").trim();
-  if(/^\d+(?:\.\d+)?$/.test(raw))return Number(raw);
-  if(raw.includes(":")){const parts=raw.split(":").map(Number);if(parts.every(Number.isFinite))return parts.reduce((n,x)=>n*60+x,0);}
-  return 0;
-}
-function computeSeoRankBoards(data) {
-  if(seoRankCache.data&&Date.now()-seoRankCache.at<300000)return seoRankCache.data;
-  const runnerById=new Map();
-  for(const runner of data.runners||[]){
-    if(runner&&runner.id!=null&&!seoAnonymousName(runner.name))runnerById.set(String(runner.id),runner);
-  }
-  const states={};
-  for(const scope of SEO_RANK_SCOPES)states[scope.key]={};
-  const races=(data.races||[]).filter(r=>r&&Array.isArray(r.results)&&seoDepartment(r)).slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
-  for(const race of races){
-    const department=seoDepartment(race),discipline=seoDiscipline(race);
-    const matching=SEO_RANK_SCOPES.filter(s=>(s.discipline==="all"||s.discipline===discipline)&&(s.department==="all"||s.department===department));
-    if(!matching.length)continue;
-    const results=race.results.filter(x=>x&&!x.pending&&x.id!=null&&runnerById.has(String(x.id)));
-    if(results.length<2)continue;
-    const times=results.map(x=>seoTimeSeconds(x.time));
-    for(const scope of matching){
-      const state=states[scope.key],players=results.map(x=>{
-        const id=String(x.id);
-        return state[id]||(state[id]={elo:1500,n:0});
-      });
-      const delta=new Array(players.length).fill(0);
-      for(let i=0;i<players.length;i++)for(let j=i+1;j<players.length;j++){
-        const a=players[i],b=players[j],expected=1/(1+Math.pow(10,(b.elo-a.elo)/400));
-        const ta=times[i],tb=times[j],score=ta<tb?1:ta>tb?0:.5;
-        let multiplier=1;
-        if(ta>0&&tb>0){const gap=Math.abs(ta-tb)/Math.min(ta,tb);multiplier=Math.min(1.5,1+0.5*Math.log(1+gap/0.01));}
-        const k=(a.n<5||b.n<5)?40:24;
-        delta[i]+=k/(players.length-1)*multiplier*(score-expected);
-        delta[j]+=k/(players.length-1)*multiplier*((1-score)-(1-expected));
-      }
-      for(let i=0;i<players.length;i++){players[i].elo+=delta[i];players[i].n++;}
-    }
-  }
-  const boards={};
-  for(const scope of SEO_RANK_SCOPES){
-    const state=states[scope.key];
-    const rows=[];
-    for(const [id,p] of Object.entries(state)){
-      const runner=runnerById.get(id);
-      if(runner&&p.n>=1)rows.push({runner,elo:p.elo,races:p.n});
-    }
-    rows.sort((a,b)=>b.elo-a.elo);
-    boards[scope.key]=rows.slice(0,50);
-  }
-  seoRankCache={at:Date.now(),data:boards};
-  return boards;
-}
-function seoRankingPage(data,consentedIds,key) {
+function seoRankingPage(cacheRows,key) {
   const scope=SEO_RANK_SCOPES.find(x=>x.key===key);
   if(!scope)return null;
-  const boards=computeSeoRankBoards(data),rows=boards[key]||[];
+  const allRows=Array.isArray(cacheRows)?cacheRows:[];
+  const rows=allRows.filter(item=>item.scope_key===key&&item.rank!=null);
+  const current=allRows.length>0&&allRows[0].is_current===true;
+  const generated=allRows.length>0?dateFR(allRows[0].generated_at):"";
   const title="Classement ELO "+scope.label+" | ELO COURSE";
   const description="Top 50 ELO COURSE : "+scope.label+" en Sarthe, Mayenne et Maine-et-Loire. Classement calculé à partir des résultats validés des courses enregistrées.";
-  const tableRows=rows.map((item,index)=>{
-    const allowed=consentedIds.has(String(item.runner.id));
-    const name=allowed?'<a href="'+esc(SITE+profilePath(item.runner))+'">'+esc(item.runner.name)+'</a>':'<span class="rank-private">Identité protégée</span>';
-    return '<tr><td class="rank-place">'+(index+1)+'</td><td>'+name+'</td><td class="rank-score">'+item.elo.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td>'+item.races+'</td></tr>';
+  const tableRows=rows.map(item=>{
+    const allowed=!!(item.runner_id&&item.runner_name);
+    const name=allowed?'<a href="'+esc(SITE+profilePath({name:item.runner_name,id:item.runner_id}))+'">'+esc(item.runner_name)+'</a>':'<span class="rank-private">Identité protégée</span>';
+    return '<tr><td class="rank-place">'+Number(item.rank)+'</td><td>'+name+'</td><td class="rank-score">'+Number(item.elo).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td>'+Number(item.race_count||0)+'</td></tr>';
   }).join("");
+  const freshness=current
+    ? '<p class="rank-fresh">Classement actualisé le '+esc(generated)+'.</p>'
+    : '<p class="rank-stale">Ce classement affiche la dernière version calculée. Une actualisation est en attente après la mise à jour des résultats.</p>';
   const links=SEO_RANK_SCOPES.map(s=>'<li><a href="/classement-elo/'+s.key+'"'+(s.key===key?' aria-current="page"':'')+'>'+esc(s.label)+'</a></li>').join("");
-  const body='<nav class="rank-crumb"><a href="/">Accueil</a> › <a href="/rubrique/classement">Classement ELO</a> › '+esc(scope.label)+'</nav><h1>Classement ELO – '+esc(scope.label)+'</h1><p class="rank-lead">Ce classement présente les 50 meilleurs scores ELO calculés à partir des résultats validés enregistrés dans ELO COURSE. Le périmètre couvre uniquement la Sarthe (72), la Mayenne (53) et le Maine-et-Loire (49), pour les courses sur route et les courses nature.</p><p class="rank-explain">Le score évolue au fil des confrontations entre les participants d’une même épreuve. Les résultats sont traités chronologiquement et le calcul reprend la formule ELO utilisée par l’application ELO COURSE. Les classements sont actualisés lorsque les données de résultats sont mises à jour.</p><div class="rank-summary"><strong>'+rows.length+'</strong><span>coureurs classés dans ce Top 50</span></div><div class="rank-table-wrap"><table class="rank-table"><thead><tr><th>Rang</th><th>Coureur</th><th>Score ELO</th><th>Courses</th></tr></thead><tbody>'+(tableRows||'<tr><td colspan="4">Aucun coureur classé pour cette sélection.</td></tr>')+'</tbody></table></div><p class="rank-privacy">Les noms sont affichés uniquement lorsque le coureur a autorisé leur publication. Les autres identités restent masquées ; leur score et leur position ne permettent pas d’accéder à leur profil.</p><section class="rank-other"><h2>Les neuf classements ELO</h2><ul>'+links+'</ul></section><p><a class="cta" href="/?view=rank">Ouvrir le classement interactif ELO COURSE</a></p>';
+  const body='<nav class="rank-crumb"><a href="/">Accueil</a> › <a href="/rubrique/classement">Classement ELO</a> › '+esc(scope.label)+'</nav><h1>Classement ELO – '+esc(scope.label)+'</h1><p class="rank-lead">Ce classement présente les 50 meilleurs scores ELO calculés à partir des résultats validés enregistrés dans ELO COURSE. Le périmètre couvre uniquement la Sarthe (72), la Mayenne (53) et le Maine-et-Loire (49), pour les courses sur route et les courses nature.</p><p class="rank-explain">Le score évolue au fil des confrontations entre les participants d’une même épreuve. Les résultats sont traités chronologiquement et le calcul reprend la formule ELO utilisée par l’application ELO COURSE.</p>'+freshness+'<div class="rank-summary"><strong>'+rows.length+'</strong><span>coureurs classés dans ce Top 50</span></div><div class="rank-table-wrap"><table class="rank-table"><thead><tr><th>Rang</th><th>Coureur</th><th>Score ELO</th><th>Courses</th></tr></thead><tbody>'+(tableRows||'<tr><td colspan="4">Aucun coureur classé pour cette sélection.</td></tr>')+'</tbody></table></div><p class="rank-privacy">Les noms sont affichés uniquement lorsque le coureur a autorisé leur publication. Les autres identités restent masquées ; aucun identifiant de coureur n’est rendu public.</p><section class="rank-other"><h2>Les neuf classements ELO</h2><ul>'+links+'</ul></section><p><a class="cta" href="/?view=rank">Ouvrir le classement interactif ELO COURSE</a></p>';
   const schema={'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':description,'url':SITE+'/classement-elo/'+key};
-  return new Response(layout({title,description,canonical:SITE+'/classement-elo/'+key,body:body+'<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,"\\u003c")+'</script>',extraHead:'<style>.rank-crumb{margin:0 0 18px;color:#aebfd1;font-size:.88rem}.rank-crumb a{color:#f4c879;text-decoration:none}.rank-lead,.rank-explain{max-width:780px;color:#d4e0e9;line-height:1.75}.rank-summary{display:flex;align-items:center;gap:12px;margin:22px 0;padding:16px;border:1px solid #385575;border-radius:12px;background:#172b3d}.rank-summary strong{font-size:2rem;color:#f4c879}.rank-summary span{color:#d4e0e9}.rank-table-wrap{overflow-x:auto;border:1px solid #385575;border-radius:12px}.rank-table{width:100%;border-collapse:collapse;min-width:520px}.rank-table th,.rank-table td{padding:11px 13px;border-bottom:1px solid #294155;text-align:left}.rank-table th{background:#1b344a;color:#f4c879;font-size:.84rem}.rank-table tr:nth-child(even){background:#122638}.rank-place{font-weight:900;color:#f4c879;width:65px}.rank-score{font-variant-numeric:tabular-nums;font-weight:800}.rank-table a{color:#f4c879;font-weight:750;text-decoration:none}.rank-private{color:#b8c7d6;font-style:italic}.rank-privacy{margin:13px 0;color:#aebfd1;font-size:.84rem;line-height:1.6}.rank-other{margin-top:28px;padding:18px;border:1px solid #294155;border-radius:14px;background:#172b3d}.rank-other h2{margin-top:0}.rank-other ul{columns:2;column-gap:28px;padding-left:20px}.rank-other li{break-inside:avoid;margin:7px 0}.rank-other a{color:#f4c879}@media(max-width:560px){.rank-other ul{columns:1}.rank-table th,.rank-table td{padding:9px 10px}}</style>'}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+  return new Response(layout({title,description,canonical:SITE+'/classement-elo/'+key,body:body+'<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,"\\u003c")+'</script>',extraHead:'<style>.rank-crumb{margin:0 0 18px;color:#aebfd1;font-size:.88rem}.rank-crumb a{color:#f4c879;text-decoration:none}.rank-lead,.rank-explain{max-width:780px;color:#d4e0e9;line-height:1.75}.rank-fresh,.rank-stale{font-size:.86rem;color:#b8c7d6}.rank-stale{color:#f4c879}.rank-summary{display:flex;align-items:center;gap:12px;margin:22px 0;padding:16px;border:1px solid #385575;border-radius:12px;background:#172b3d}.rank-summary strong{font-size:2rem;color:#f4c879}.rank-summary span{color:#d4e0e9}.rank-table-wrap{overflow-x:auto;border:1px solid #385575;border-radius:12px}.rank-table{width:100%;border-collapse:collapse;min-width:520px}.rank-table th,.rank-table td{padding:11px 13px;border-bottom:1px solid #294155;text-align:left}.rank-table th{background:#1b344a;color:#f4c879;font-size:.84rem}.rank-table tr:nth-child(even){background:#122638}.rank-place{font-weight:900;color:#f4c879;width:65px}.rank-score{font-variant-numeric:tabular-nums;font-weight:800}.rank-table a{color:#f4c879;font-weight:750;text-decoration:none}.rank-private{color:#b8c7d6;font-style:italic}.rank-privacy{margin:13px 0;color:#aebfd1;font-size:.84rem;line-height:1.6}.rank-other{margin-top:28px;padding:18px;border:1px solid #294155;border-radius:14px;background:#172b3d}.rank-other h2{margin-top:0}.rank-other ul{columns:2;column-gap:28px;padding-left:20px}.rank-other li{break-inside:avoid;margin:7px 0}.rank-other a{color:#f4c879}@media(max-width:560px){.rank-other ul{columns:1}.rank-table th,.rank-table td{padding:9px 10px}}</style>'}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
 }
 
 async function sitemap(data, consentedIds, sections) {
@@ -875,8 +813,9 @@ async function routeSEO(request, env) {
     const key=path.slice("/classement-elo/".length).replace(/\/$/,"");
     if(!SEO_RANK_SCOPES.some(scope=>scope.key===key))return new Response("Classement introuvable.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
     try {
-      const data=await getData(env),consentedIds=await getConsentIds();
-      return seoRankingPage(data,consentedIds,key);
+      const cacheRows=await getSeoRankCache();
+      if(!cacheRows.length) throw new Error("Le cache ELO n’a pas encore été initialisé.");
+      return seoRankingPage(cacheRows,key);
     } catch(error) {
       return new Response(layout({title:"Classement ELO momentanément indisponible | ELO COURSE",description:"Les classements ELO COURSE seront de nouveau disponibles dans quelques instants.",canonical:SITE+path,robots:"noindex,follow",body:"<h1>Classement momentanément indisponible</h1><p>Les données du classement ne sont pas accessibles pour le moment. Réessayez dans quelques instants.</p><p><a href=\"/rubrique/classement\">Retour aux classements ELO</a></p>"}),{status:503,headers:{"content-type":"text/html; charset=utf-8","retry-after":"60","cache-control":"no-store"}});
     }
