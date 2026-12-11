@@ -14,6 +14,93 @@ function invalidateEloCache(){
 
 var profileResultExclusions=[],profileExclusionsLoaded=false;
 function isProfileResultExcluded(runnerId,raceId){return profileResultExclusions.some(function(x){return String(x.runner_id)===String(runnerId)&&String(x.race_id)===String(raceId);});}
+var seoRankRefreshInFlight=false;
+async function refreshSeoRankCache(){
+  if(seoRankRefreshInFlight)return;
+  var sessionResult=await sb.auth.getSession();
+  var session=sessionResult&&sessionResult.data&&sessionResult.data.session;
+  if(!session||!session.user||session.user.id!==ADMIN_AUTH_USER_ID)return;
+  if(!siteDataRevision||!Array.isArray(S.runners)||!Array.isArray(S.races))return;
+  seoRankRefreshInFlight=true;
+  try{
+    var existing=await sb.rpc("elo_seo_get_rank_cache");
+    var currentRows=existing&&!existing.error&&Array.isArray(existing.data)?existing.data:[];
+    var requiredScopes=["general","route","nature","route-sarthe","route-mayenne","route-maine-et-loire","nature-sarthe","nature-mayenne","nature-maine-et-loire"];
+    var complete=requiredScopes.every(function(key){return currentRows.some(function(row){return row.scope_key===key;});});
+    if(complete&&currentRows.every(function(row){return row.is_current===true;}))return;
+
+    if(!window.Worker||!window.Blob||!window.URL||!URL.createObjectURL)throw new Error("Calcul en arrière-plan indisponible sur ce navigateur.");
+    var runnerMap={};
+    var validRunnerIds={};
+    S.runners.forEach(function(r){
+      if(r&&r.id&&!isAnonymousRunnerName(r.name)){
+        validRunnerIds[String(r.id)]=true;
+        runnerMap[String(r.id)]={name:String(r.name||"")};
+      }
+    });
+    function allowedDepartment(c){
+      var raw=String(c&&(c.department||c.departement||c.dept)||"").trim();
+      return raw==="49"||raw==="53"||raw==="72"||/maine[- ]et[- ]loire|mayenne|sarthe/i.test(raw);
+    }
+    var specs=[
+      {key:"general",scope:"all"},
+      {key:"route",scope:"route"},
+      {key:"nature",scope:"nature"},
+      {key:"route-sarthe",scope:"route|Sarthe"},
+      {key:"route-mayenne",scope:"route|Mayenne"},
+      {key:"route-maine-et-loire",scope:"route|Maine-et-Loire"},
+      {key:"nature-sarthe",scope:"nature|Sarthe"},
+      {key:"nature-mayenne",scope:"nature|Mayenne"},
+      {key:"nature-maine-et-loire",scope:"nature|Maine-et-Loire"}
+    ];
+    function buildRacePayload(scope){
+      return S.races.filter(function(c){return c&&allowedDepartment(c)&&inScope(c,scope);}).map(function(c){
+        return {
+          id:c.id||"",
+          date:c.date||"",
+          type:c.type||c.discipline||c.category||c.race_type||c.kind||"",
+          discipline:c.discipline||"",
+          category:c.category||"",
+          department:c.department||c.departement||c.dept||"",
+          dist:c.dist||c.distance||"",
+          results:(Array.isArray(c.results)?c.results:[]).filter(function(x){return x&&validRunnerIds[String(x.id)];}).map(function(x){return {id:x.id||null,time:x.time,pending:!!x.pending};})
+        };
+      });
+    }
+    var workerSource="var runCompute=("+computeEloWorker.toString()+");var runnerMap={};self.onmessage=function(event){var d=event.data||{};if(d.type==='init'){runnerMap=d.runners||{};self.postMessage({type:'ready'});return;}try{var state=runCompute({scope:d.scope,races:d.races||[]});var rows=[];Object.keys(state).forEach(function(k){var id=k.slice(0,k.lastIndexOf('|'));var p=state[k],runner=runnerMap[id];if(runner&&p&&p.n>=1)rows.push({runner_id:id,elo:p.elo,races:p.n});});rows.sort(function(x,y){return y.elo-x.elo;});self.postMessage({type:'done',key:d.key,rows:rows.slice(0,50)});}catch(error){self.postMessage({type:'error',message:String(error&&error.message||error)});}};";
+    var workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
+    var worker=new Worker(workerUrl);
+    var boards={};
+    var index=0;
+    var computed=await new Promise(function(resolve,reject){
+      function sendNext(){
+        if(index>=specs.length){worker.terminate();URL.revokeObjectURL(workerUrl);resolve(boards);return;}
+        var spec=specs[index];
+        worker.postMessage({type:"calc",key:spec.key,scope:spec.scope,races:buildRacePayload(spec.scope)});
+      }
+      worker.onmessage=function(event){
+        var result=event.data||{};
+        if(result.type==="ready"){sendNext();return;}
+        if(result.type==="error"){worker.terminate();URL.revokeObjectURL(workerUrl);reject(new Error(result.message||"Erreur de calcul ELO"));return;}
+        if(result.type==="done"){
+          boards[result.key]=result.rows||[];
+          index++;
+          sendNext();
+        }
+      };
+      worker.onerror=function(){worker.terminate();URL.revokeObjectURL(workerUrl);reject(new Error("Le calcul ELO en arrière-plan a échoué."));};
+      worker.postMessage({type:"init",runners:runnerMap});
+    });
+    var published=await sb.rpc("elo_seo_publish_rank_cache",{p_boards:computed,p_source_updated_at:siteDataRevision});
+    if(published.error)throw published.error;
+    console.info("Cache SEO des neuf classements ELO actualisé.");
+  }catch(error){
+    console.warn("Actualisation du cache SEO ELO reportée :",error&&error.message?error.message:error);
+  }finally{
+    seoRankRefreshInFlight=false;
+  }
+}
+
 var accountPopoverOpen=false,accountMode="signup",upcomingCourses=[],raceListScrollY=0,raceListScrollOpen=null,privateRunnerDetails={},raceListCache=null,raceListCacheRaces=null,raceListCacheRunners=null,raceCitiesLoaded=false,raceCitiesLoading=null,pendingAccountsHtml=null,pendingAccountsLoaded=false,pendingAccountsLoading=false;
 function localDayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function rememberDailyLogin(){try{localStorage.setItem("elo-course-auth-day",localDayKey())}catch(e){}}
@@ -91,6 +178,7 @@ function save(dataChanged){
         if(res.error)throw res.error;
         if(!res.data)throw new Error("Supabase n'a pas confirmé la sauvegarde.");
         siteDataRevision=res.data;
+        refreshSeoRankCache();
         msg.sync="Sauvegarde confirmée : les modifications sont bien enregistrées sur le serveur.";
         render();
         // Les récompenses ELOCOINS sont traitées après la sauvegarde, sans bloquer l'enregistrement des courses.
@@ -2666,7 +2754,7 @@ sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.
     if(q.error)throw q.error;
     if(q.data&&q.data.data){var d=q.data.data;if(!q.data.updated_at)throw new Error("Version de sauvegarde absente dans site_data. Aucune sauvegarde automatique ne sera autorisée.");siteDataRevision=q.data.updated_at;if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides. Aucune donnée locale ou distante ne sera remplacée.");siteDataExtra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)siteDataExtra[k]=d[k];});S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];}else{throw new Error("Aucune ligne de données trouvée dans site_data (id=1). Aucune sauvegarde automatique effectuée.");}
     var exclusionsQuery=await sb.from('runner_result_exclusions').select('runner_id,race_id');if(exclusionsQuery.error)throw exclusionsQuery.error;profileResultExclusions=Array.isArray(exclusionsQuery.data)?exclusionsQuery.data:[];profileExclusionsLoaded=true;
-    remoteReady=true;try{localStorage.removeItem(KEY)}catch(ignoreLegacyCache){}loadUpcomingCourses();invalidateEloCache();reconcileStoredRankFilters();render();
+    remoteReady=true;try{localStorage.removeItem(KEY)}catch(ignoreLegacyCache){}loadUpcomingCourses();invalidateEloCache();reconcileStoredRankFilters();render();if(auth.data.session&&auth.data.session.user&&auth.data.session.user.id===ADMIN_AUTH_USER_ID)refreshSeoRankCache();
   }catch(e){remoteReady=false;console.error("Lecture Supabase impossible :",e);msg.sync="Lecture Supabase impossible : "+(e.message||"erreur inconnue")+". Aucune sauvegarde automatique effectuée.";render();}
 })();
 
