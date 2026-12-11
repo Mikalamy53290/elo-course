@@ -14,15 +14,18 @@ function invalidateEloCache(){
 
 var profileResultExclusions=[],profileExclusionsLoaded=false;
 function isProfileResultExcluded(runnerId,raceId){return profileResultExclusions.some(function(x){return String(x.runner_id)===String(runnerId)&&String(x.race_id)===String(raceId);});}
-var seoRankRefreshInFlight=false;
+var seoRankRefreshInFlight=false,seoRankRefreshPending=false;
 async function refreshSeoRankCache(){
-  if(seoRankRefreshInFlight)return;
+  if(seoRankRefreshInFlight){seoRankRefreshPending=true;return;}
   var sessionResult=await sb.auth.getSession();
   var session=sessionResult&&sessionResult.data&&sessionResult.data.session;
   if(!session||!session.user||session.user.id!==ADMIN_AUTH_USER_ID)return;
   if(!siteDataRevision||!Array.isArray(S.runners)||!Array.isArray(S.races))return;
   seoRankRefreshInFlight=true;
+  var sourceUpdatedAt=siteDataRevision;
   try{
+    var runnersSnapshot=JSON.parse(JSON.stringify(S.runners));
+    var racesSnapshot=JSON.parse(JSON.stringify(S.races));
     var existing=await sb.rpc("elo_seo_get_rank_cache");
     var currentRows=existing&&!existing.error&&Array.isArray(existing.data)?existing.data:[];
     var requiredScopes=["general","route","nature","route-sarthe","route-mayenne","route-maine-et-loire","nature-sarthe","nature-mayenne","nature-maine-et-loire"];
@@ -32,7 +35,7 @@ async function refreshSeoRankCache(){
     if(!window.Worker||!window.Blob||!window.URL||!URL.createObjectURL)throw new Error("Calcul en arrière-plan indisponible sur ce navigateur.");
     var runnerMap={};
     var validRunnerIds={};
-    S.runners.forEach(function(r){
+    runnersSnapshot.forEach(function(r){
       if(r&&r.id&&!isAnonymousRunnerName(r.name)){
         validRunnerIds[String(r.id)]=true;
         runnerMap[String(r.id)]={name:String(r.name||"")};
@@ -54,7 +57,7 @@ async function refreshSeoRankCache(){
       {key:"nature-maine-et-loire",scope:"nature|Maine-et-Loire"}
     ];
     function buildRacePayload(scope){
-      return S.races.filter(function(c){return c&&allowedDepartment(c)&&inScope(c,scope);}).map(function(c){
+      return racesSnapshot.filter(function(c){return c&&allowedDepartment(c)&&inScope(c,scope);}).map(function(c){
         return {
           id:c.id||"",
           date:c.date||"",
@@ -91,13 +94,14 @@ async function refreshSeoRankCache(){
       worker.onerror=function(){worker.terminate();URL.revokeObjectURL(workerUrl);reject(new Error("Le calcul ELO en arrière-plan a échoué."));};
       worker.postMessage({type:"init",runners:runnerMap});
     });
-    var published=await sb.rpc("elo_seo_publish_rank_cache",{p_boards:computed,p_source_updated_at:siteDataRevision});
+    var published=await sb.rpc("elo_seo_publish_rank_cache",{p_boards:computed,p_source_updated_at:sourceUpdatedAt});
     if(published.error)throw published.error;
     console.info("Cache SEO des neuf classements ELO actualisé.");
   }catch(error){
     console.warn("Actualisation du cache SEO ELO reportée :",error&&error.message?error.message:error);
   }finally{
     seoRankRefreshInFlight=false;
+    if(seoRankRefreshPending){seoRankRefreshPending=false;refreshSeoRankCache();}
   }
 }
 
