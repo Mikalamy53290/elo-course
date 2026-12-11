@@ -17,7 +17,7 @@ function isProfileResultExcluded(runnerId,raceId){return profileResultExclusions
 var accountPopoverOpen=false,accountMode="signup",upcomingCourses=[],raceListScrollY=0,raceListScrollOpen=null,privateRunnerDetails={},raceListCache=null,raceListCacheRaces=null,raceListCacheRunners=null,raceCitiesLoaded=false,raceCitiesLoading=null,pendingAccountsHtml=null,pendingAccountsLoaded=false,pendingAccountsLoading=false;
 function localDayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function rememberDailyLogin(){try{localStorage.setItem("elo-course-auth-day",localDayKey())}catch(e){}}
-var KEY="elo-site-v2",UI_KEY="elo-course-ui-v1",MINR=3,ADMIN_AUTH_USER_ID="26789cc4-2ac3-4129-95c8-2234b1dc748d",ALL={},CONTACT="mimi.6q@live.fr";
+var KEY="elo-site-v2",UI_KEY="elo-course-ui-v1",MINR=1,ADMIN_AUTH_USER_ID="26789cc4-2ac3-4129-95c8-2234b1dc748d",ALL={},CONTACT="mimi.6q@live.fr";
 var CATS=["CA","JU","ES","SE","M0","M1","M2","M3","M4","M5","M6","M7","M8","M9","M10"];
 var DISTS=["5 km","10 km","Semi-marathon","Marathon"],TRAIL=["Trail court","Trail moyen","Trail long"];
 var S={runners:[],races:[],chronos:[],me:null,view:"rank",dist:"Semi-marathon",group:"all",rankPage:1,rankMode:"all",catSel:""},msg={};
