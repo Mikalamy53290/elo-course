@@ -787,7 +787,7 @@ async function sitemap(data, consentedIds, sections) {
   const editorialNews = getEditorialNews(data);
   const newsWeeks = getNewsWeeks(data);
   const runnerNews = getRunnerResultNews(data, consentedIds);
-  const fixed = ["/","/actualites","/courses-a-venir","/boutique","/training","/carnet-seances.html","/rubrique/classement",...SEO_RANK_SCOPES.map(s=>"/classement-elo/"+s.key),"/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/ghost-mode.html","/ghost-duel.html","/ghost-toi-vs-toi.html","/ghost-course-virtuelle.html","/ghost-calculateur-allure.html","/ghost-parcours-records.html"];
+  const fixed = ["/","/actualites","/courses-a-venir","/boutique","/training","/carnet-seances.html","/rubrique/classement","/rubrique/courses","/rubrique/reglement-du-site","/rubrique/mode-ghost","/ghost-mode.html","/ghost-duel.html","/ghost-toi-vs-toi.html","/ghost-course-virtuelle.html","/ghost-calculateur-allure.html","/ghost-parcours-records.html"];
   const urls = [];
   const included = new Set();
   const addPath = path => {
@@ -796,6 +796,12 @@ async function sitemap(data, consentedIds, sections) {
     urls.push(`<url><loc>${esc(SITE+path)}</loc></url>`);
   };
   for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
+  try {
+    const rankRows=await getSeoRankCache();
+    if(rankRows.length&&rankRows.every(row=>row.is_current===true)) {
+      for(const scope of SEO_RANK_SCOPES) addPath("/classement-elo/"+scope.key);
+    }
+  } catch (_) { /* Ne pas publier des URL de classement indisponibles dans le sitemap. */ }
   for (const group of newsWeeks) addPath(newsWeekPath(group));
   for (const item of runnerNews) addPath(item.path);
   for (const item of editorialNews) addPath(editorialNewsPath(item));
