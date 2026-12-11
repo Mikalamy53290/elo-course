@@ -17,7 +17,7 @@ function isProfileResultExcluded(runnerId,raceId){return profileResultExclusions
 var accountPopoverOpen=false,accountMode="signup",upcomingCourses=[],raceListScrollY=0,raceListScrollOpen=null,privateRunnerDetails={},raceListCache=null,raceListCacheRaces=null,raceListCacheRunners=null,raceCitiesLoaded=false,raceCitiesLoading=null,pendingAccountsHtml=null,pendingAccountsLoaded=false,pendingAccountsLoading=false;
 function localDayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function rememberDailyLogin(){try{localStorage.setItem("elo-course-auth-day",localDayKey())}catch(e){}}
-var KEY="elo-site-v2",UI_KEY="elo-course-ui-v1",MINR=1,ADMIN_AUTH_USER_ID="26789cc4-2ac3-4129-95c8-2234b1dc748d",ALL={},CONTACT="mimi.6q@live.fr";
+var KEY="elo-site-v2",UI_KEY="elo-course-ui-v1",MINR=3,ADMIN_AUTH_USER_ID="26789cc4-2ac3-4129-95c8-2234b1dc748d",ALL={},CONTACT="mimi.6q@live.fr";
 var CATS=["CA","JU","ES","SE","M0","M1","M2","M3","M4","M5","M6","M7","M8","M9","M10"];
 var DISTS=["5 km","10 km","Semi-marathon","Marathon"],TRAIL=["Trail court","Trail moyen","Trail long"];
 var S={runners:[],races:[],chronos:[],me:null,view:"rank",dist:"Semi-marathon",group:"all",rankPage:1,rankMode:"all",catSel:""},msg={};
@@ -1236,7 +1236,7 @@ function testPreviewHTML(){
   if(S.testPreview==='organizer')return '<div class="card"><button class="ghost" data-act="closeTestPreview">← Retour</button><h2>🏁 Espace organisateur — aperçu de test</h2><p class="meta">Bac à sable local : aucune annonce réelle ne sera publiée.</p><label>Nom de l’association</label><input id="testorgname" value="Association Démonstration"><label>Nom de la course</label><input id="testorgrace" value="Les Foulées de Démonstration"><label>Date</label><input id="testorgdate" type="date" value="2027-05-16"><label>Département</label><select id="testorgdept"><option>Loire-Atlantique</option><option>Maine-et-Loire</option><option>Mayenne</option><option>Sarthe</option><option>Vendée</option></select><label>Distance</label><input id="testorgdist" value="10 km"><label>Lien d’inscription</label><input id="testorglink" type="url" placeholder="https://…"><label>Présentation</label><textarea id="testorgdesc" rows="3" placeholder="Présentez votre événement…"></textarea><button class="btn" data-act="testOrganizerPublish">Simuler la publication</button><p class="msg" id="testorgmsg">Aperçu uniquement : aucune donnée ne sera envoyée au serveur.</p></div>';
   return '';
 }
-function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle("elo-profile-view",S.view==="me"||(S.view==="rank"&&!!S.publicProfile));setTimeout(arrows,30);MINR=1;
+function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle("elo-profile-view",S.view==="me"||(S.view==="rank"&&!!S.publicProfile));setTimeout(arrows,30);
   if(S.view==="races"&&!raceCitiesLoaded&&!raceCitiesLoading)ensureRaceCitiesLoaded();
   if(S.view==="ghost"){sendGhostVirtualRaceTitles();if(eloCache.all)sendGhostRaceTitles();}
   // Le calcul ELO reste partagé, mais seule la rubrique visible est reconstruite.
