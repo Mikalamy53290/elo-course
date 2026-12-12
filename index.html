@@ -660,6 +660,20 @@ header.brand{width:calc(100% - 178px);max-width:1100px;margin:0 0 0 178px;paddin
 @media(max-width:520px){.seo-answers{padding:12px}.seo-answers h2{font-size:18px}.seo-answers p{font-size:13px}}
 @media(max-width:520px){.seo-intro{padding:10px 12px}.seo-intro h1{font-size:20px}}
 
+/* Cadres ELOCOINS synchronisés sur les fiches publiques et le bandeau d'accueil */
+.top-account-frame-wrap{position:relative;display:inline-grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;isolation:isolate;overflow:visible}
+.top-account-frame-wrap:before{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;z-index:0}
+.top-account-frame-wrap .top-account-avatar{position:relative;z-index:1}
+.top-account-frame-wrap.frame-depart-72:before{border:2px solid #278A50;box-shadow:0 0 8px #278a5088}
+.top-account-frame-wrap.frame-depart-53:before{border:2px solid #38BDF8;box-shadow:0 0 8px #38bdf888}
+.top-account-frame-wrap.frame-depart-49:before{border:2px solid #F59E0B;box-shadow:0 0 8px #f59e0b88}
+.top-account-frame-wrap.frame-loire-blue:before{border:3px solid #38BDF8;box-shadow:0 0 8px #38bdf888}
+.top-account-frame-wrap.frame-podium-gold:before{border:3px solid #FFD166;box-shadow:0 0 9px #ffd16699}
+.top-account-frame-wrap.frame-trail-cyan:before{border:3px solid #22D3EE;box-shadow:0 0 9px #22d3ee99}
+.top-account-frame-wrap.frame-chrono-flame:before{border:3px solid #F97316;box-shadow:0 0 9px #f9731699}
+.top-account-frame-wrap.frame-sprint-bolt:before{border:3px dashed #FACC15;box-shadow:0 0 8px #facc1588}
+.top-account-frame-wrap.frame-royal-crown:before{border:3px double #C084FC;box-shadow:0 0 9px #c084fc99}
+.top-account-frame-wrap.frame-legend-prism:before{border:3px solid transparent;background:linear-gradient(#fff0,#fff0) padding-box,linear-gradient(120deg,#278A50,#38BDF8,#A855F7,#FFD166) border-box}
 /* Cadres ELOCOINS synchronisés sur les fiches publiques */
 .pf-avatar{position:relative;isolation:isolate;overflow:visible}
 .pf-avatar[class*="frame-"]{border:0!important;box-shadow:none!important;background:transparent!important}
