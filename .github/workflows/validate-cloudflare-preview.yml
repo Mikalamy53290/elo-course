@@ -1,0 +1,27 @@
+name: Validate ELO COURSE Cloudflare preview
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app.js'
+      - 'worker.js'
+      - 'elo-course-ai-worker.js'
+      - 'wrangler.jsonc'
+      - '.assetsignore'
+      - 'assets/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate Wrangler bundle without deploying
+        run: npx --yes wrangler@4.20.0 deploy --dry-run --config wrangler.jsonc
