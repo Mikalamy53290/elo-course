@@ -1143,14 +1143,14 @@ async function routeSEO(request, env) {
   const relatedEditionsHtml=relatedEditions.length
     ? '<section class="race-panel"><h2>Autres éditions de cette course</h2><ul class="list">'+relatedEditions.map(other=>'<li><a href="'+esc(SITE+racePath(other))+'">'+esc(other.name||raceName)+' · '+esc(String(other.date||"").slice(0,4)||dateFR(other.date))+' · '+esc(other.dist||"distance non précisée")+'</a></li>').join("")+'</ul></section>'
     : "";
-  const publicResultRows=results.map(x=>{const r=byId.get(String(x.id));if(!r)return "";const name=consentedIds.has(String(r.id))?'<a href="'+esc(SITE+profilePath(r))+'">'+esc(r.name)+'</a>':'<span>'+esc(r.name)+'</span>';const pace=racePace(x.time,raceDistanceKm),speed=raceSpeed(x.time,raceDistanceKm);return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+name+(fmtTime(x.time)?' · <span class="race-time">'+esc(fmtTime(x.time))+'</span>':'')+(pace?'<span class="race-pace">'+esc(pace)+'</span>':'')+(speed?'<span class="race-speed">'+esc(speed)+'</span>':'')+'</li>';}).filter(Boolean);
+  const publicResultRows=results.map(x=>{const r=byId.get(String(x.id));if(!r||!consentedIds.has(String(r.id)))return "";const name='<a href="'+esc(SITE+profilePath(r))+'">'+esc(r.name)+'</a>';const pace=racePace(x.time,raceDistanceKm),speed=raceSpeed(x.time,raceDistanceKm);return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+name+(fmtTime(x.time)?' · <span class="race-time">'+esc(fmtTime(x.time))+'</span>':'')+(pace?'<span class="race-pace">'+esc(pace)+'</span>':'')+(speed?'<span class="race-speed">'+esc(speed)+'</span>':'')+'</li>';}).filter(Boolean);
   const resultList=results.map(x=>{
     const r=byId.get(String(x.id));
-    const name=r?(consentedIds.has(String(r.id))?'<a href="'+esc(SITE+runnerResultNewsPath(r,race))+'">'+esc(r.name)+'</a>':'<span>'+esc(r.name)+'</span>'):'<span>Nom non retrouvé dans la base</span>';
+    const name=r&&consentedIds.has(String(r.id))?'<a href="'+esc(SITE+runnerResultNewsPath(r,race))+'">'+esc(r.name)+'</a>':'<span>Participant non publié</span>';
     const pace=racePace(x.time,raceDistanceKm),speed=raceSpeed(x.time,raceDistanceKm); return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+name+(fmtTime(x.time)?' · <span class="race-time">'+esc(fmtTime(x.time))+'</span>':'')+(pace?'<span class="race-pace">'+esc(pace)+'</span>':'')+(speed?'<span class="race-speed">'+esc(speed)+'</span>':'')+'</li>';
   }).join("");
   const anonymizedCount=Math.max(0,results.length-publicResultRows.length);
-  const podium=results.slice(0,3).map((x,i)=>{const r=byId.get(String(x.id));const name=r?(consentedIds.has(String(r.id))?'<a href="'+esc(SITE+profilePath(r))+'">'+esc(r.name)+'</a>':esc(r.name)):'Nom non retrouvé';return '<div class="race-podium-card"><span class="race-podium-place">'+(x.rk||i+1)+'e</span><strong>'+name+'</strong><span>'+esc(fmtTime(x.time)||"Chrono non renseigné")+'</span></div>';}).join("");
+  const podium=results.slice(0,3).map((x,i)=>{const r=byId.get(String(x.id));const name=r&&consentedIds.has(String(r.id))?'<a href="'+esc(SITE+profilePath(r))+'">'+esc(r.name)+'</a>':'Participant non publié';return '<div class="race-podium-card"><span class="race-podium-place">'+(x.rk||i+1)+'e</span><strong>'+name+'</strong><span>'+esc(fmtTime(x.time)||"Chrono non renseigné")+'</span></div>';}).join("");
   const winnerResult=results.find(x=>Number(x.rk)===1)||results[0]||null;
   const winnerRunner=winnerResult?byId.get(String(winnerResult.id)):null;
   const winnerLabel=winnerRunner&&consentedIds.has(String(winnerRunner.id))
