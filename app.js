@@ -46,6 +46,23 @@ async function refreshSeoRankCache(){
       var raw=String(c&&(c.department||c.departement||c.dept)||"").trim();
       return raw==="49"||raw==="53"||raw==="72"||/maine[- ]et[- ]loire|mayenne|sarthe/i.test(raw);
     }
+    // Filtre propre au cache SEO ELO : ne touche ni aux résultats source,
+    // ni à l'agenda, ni au classement calculé dans l'application.
+    function isTrailRaceForElo(c){
+      if(!c)return false;
+      var fields=[c.type,c.discipline,c.category,c.race_type,c.kind,c.dist,c.distance,c.name,c.event]
+        .map(function(v){return String(v||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");});
+      if(fields.some(function(v){return /\\btrail\\b/.test(v);}))return true;
+      var name=String(c.name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();
+      var date=String(c.date||"").trim();
+      var distance=String(c.dist||c.distance||"").toLowerCase().replace(/,/g,".").replace(/\\s+/g," ").trim();
+      // Courses identifiées dans les informations officielles 2026 comme trails,
+      // alors que leur fiche de résultats ELO les étiquette seulement « nature ».
+      if(date==="2026-10-10"&&name==="segre"&&/^(8|17)(?:\\.\\d+)? km$/.test(distance))return true;
+      if(date==="2026-09-26"&&name.indexOf("petite gemmoise")>=0&&/^15(?:\\.\\d+)? km$/.test(distance))return true;
+      if(date==="2026-09-13"&&name.indexOf("foulees en or")>=0)return true;
+      return false;
+    }
     var specs=[
       {key:"general",scope:"all"},
       {key:"route",scope:"route"},
@@ -58,7 +75,7 @@ async function refreshSeoRankCache(){
       {key:"nature-maine-et-loire",scope:"nature|Maine-et-Loire"}
     ];
     function buildRacePayload(scope){
-      return racesSnapshot.filter(function(c){return c&&allowedDepartment(c)&&inScope(c,scope);}).map(function(c){
+      return racesSnapshot.filter(function(c){return c&&allowedDepartment(c)&&!isTrailRaceForElo(c)&&inScope(c,scope);}).map(function(c){
         return {
           id:c.id||"",
           date:c.date||"",
