@@ -856,17 +856,24 @@ function publicProfileHTML(id){return runnerProfile(id,false)}
 var publicStyleCache={},publicStyleData={};
 function applyPublicRunnerStyle(runnerId){
   var data=publicStyleData[String(runnerId)];
+  if(!data)return;
   var profileRoot=S.view==="me"?"#v-me":"#v-rank";
-  var avatar=document.querySelector(profileRoot+" .pf-avatar");
-  if(!data||!avatar)return;
+  var avatar=(S.view==="me"||S.view==="rank")?document.querySelector(profileRoot+" .pf-avatar"):null;
+  var headerAvatar=S.view==="accueil"?document.querySelector("#topinfo .top-account-frame-wrap"):null;
+  var targets=[avatar,headerAvatar].filter(Boolean);
+  if(!targets.length)return;
   var frames=["frame-depart-72","frame-depart-53","frame-depart-49","frame-loire-blue","frame-podium-gold","frame-trail-cyan","frame-chrono-flame","frame-sprint-bolt","frame-royal-crown","frame-legend-prism"];
-  frames.forEach(function(c){avatar.classList.remove(c);});
   var frameMap={frame_depart_72:"frame-depart-72",frame_depart_53:"frame-depart-53",frame_depart_49:"frame-depart-49",frame_loire_blue:"frame-loire-blue",frame_podium_gold:"frame-podium-gold",frame_trail_cyan:"frame-trail-cyan",frame_chrono_flame:"frame-chrono-flame",frame_sprint_bolt:"frame-sprint-bolt",frame_royal_crown:"frame-royal-crown",frame_legend_prism:"frame-legend-prism"};
-  if(frameMap[data.frame_id])avatar.classList.add(frameMap[data.frame_id]);
-  var badgeMap={badge_sarthe_72:"🏃",badge_mayenne_53:"🌿",badge_maine_loire_49:"💧",badge_bitume_route:"⏱️",badge_trail_nature:"⛰️",badge_peloton_100:"💚"};
-  var chip=avatar.querySelector(".pf-equip-badge");
-  if(chip)chip.remove();
-  if(badgeMap[data.badge_id]){chip=document.createElement("span");chip.className="pf-equip-badge";chip.textContent=badgeMap[data.badge_id];chip.title="Badge ELO COURSE";avatar.appendChild(chip);}
+  targets.forEach(function(target){
+    frames.forEach(function(c){target.classList.remove(c);});
+    if(frameMap[data.frame_id])target.classList.add(frameMap[data.frame_id]);
+  });
+  if(avatar){
+    var badgeMap={badge_sarthe_72:"🏃",badge_mayenne_53:"🌿",badge_maine_loire_49:"💧",badge_bitume_route:"⏱️",badge_trail_nature:"⛰️",badge_peloton_100:"💚"};
+    var chip=avatar.querySelector(".pf-equip-badge");
+    if(chip)chip.remove();
+    if(badgeMap[data.badge_id]){chip=document.createElement("span");chip.className="pf-equip-badge";chip.textContent=badgeMap[data.badge_id];chip.title="Badge ELO COURSE";avatar.appendChild(chip);}
+  }
 }
 function loadPublicRunnerStyle(runnerId){
   var key=String(runnerId);
@@ -876,8 +883,8 @@ function loadPublicRunnerStyle(runnerId){
   sb.rpc("elocoins_public_profile_style",{p_runner_id:key}).then(function(res){
     if(res.error){delete publicStyleCache[key];console.warn("Style public ELOCOINS indisponible",res.error);return;}
     publicStyleData[key]=res.data||{};
-    var activeStyleProfile=S.publicProfile||(S.view==="me"?S.me:null);
-    if((S.view==="rank"||S.view==="me")&&String(activeStyleProfile)===key)applyPublicRunnerStyle(key);
+    var activeStyleProfile=S.publicProfile||(S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:null));
+    if((S.view==="rank"||S.view==="me"||S.view==="accueil")&&String(activeStyleProfile)===key)applyPublicRunnerStyle(key);
   }).catch(function(err){delete publicStyleCache[key];console.warn("Style public ELOCOINS",err);});
 }
 
@@ -1261,7 +1268,7 @@ function topInfoHTML(st){
       var rank=b.ranked.findIndex(function(x){return x.r.id===runner.id})+1;
       var personalHeader=personalHeaderState[runner.id+"|X"]||(item&&item.p);
       var sexInfo=sexRankInfo(personalHeaderState,runner.id),catInfo=categoryRankInfo(personalHeaderState,runner.id);
-      var headerPhoto=avatarMap[runner.id]||'';html+='<div class="top-account-summary"><div class="top-account-identity">'+(headerPhoto&&/^https:\/\//i.test(headerPhoto)?'<img class="top-account-avatar" src="'+esc(headerPhoto)+'" alt="Photo de '+esc(runner.name)+'">':'<span class="top-account-avatar top-account-avatar-fallback">'+esc(runnerInitials(runner.name))+'</span>')+'<div class="top-account-identity-text"><span class="top-account-kicker">COMPTE CONNECTÉ</span><strong>'+esc(runner.name)+'</strong></div></div>';
+      var headerPhoto=avatarMap[runner.id]||'';html+='<div class="top-account-summary"><div class="top-account-identity"><span class="top-account-frame-wrap">'+(headerPhoto&&/^https:\/\//i.test(headerPhoto)?'<img class="top-account-avatar" src="'+esc(headerPhoto)+'" alt="Photo de '+esc(runner.name)+'">':'<span class="top-account-avatar top-account-avatar-fallback">'+esc(runnerInitials(runner.name))+'</span>')+'</span><div class="top-account-identity-text"><span class="top-account-kicker">COMPTE CONNECTÉ</span><strong>'+esc(runner.name)+'</strong></div></div>';
       if(item)html+='<span class="top-account-elo"><span class="top-account-rank-label">CLASSEMENT GÉNÉRAL</span><strong class="top-account-rank-value">'+(rank>0?rank.toLocaleString('fr-FR')+'e / '+b.ranked.length.toLocaleString('fr-FR'):'PROVISOIRE')+'</strong></span>';
       if(sexInfo)html+='<span class="top-account-category top-account-sex">'+(sexInfo.sex==='F'?'Femmes':'Hommes')+' : <strong>'+(sexInfo.rank?sexInfo.rank+'e':'non classé')+'</strong> / '+sexInfo.total+'</span>';
       if(catInfo)html+='<div class="top-account-category-row"><span class="top-account-category top-account-age">'+esc(catInfo.category)+' · '+(catInfo.sex==='F'?'Femmes':'Hommes')+' : <strong>'+(catInfo.rank?catInfo.rank+'e':'non classé')+'</strong> / '+catInfo.total+'</span>'+(personalHeader?'<span class="top-account-elo-points"><strong>'+formatElo(personalHeader.elo)+'</strong> pts ELO</span>':'')+'</div>';
@@ -1357,8 +1364,8 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   else if(S.view==="chrono")$("#v-chrono").innerHTML=chronoHTML();
   else if(S.view==="organizer")$("#v-organizer").innerHTML=organizerHTML();
   else if(S.view==="upcoming")$("#v-upcoming").innerHTML=upcomingHTML();
-  var styleRunnerId=S.publicProfile||(S.view==="me"?S.me:null);
-  if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"))loadPublicRunnerStyle(styleRunnerId);
+  var styleRunnerId=S.publicProfile||(S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:null));
+  if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"||S.view==="accueil"))loadPublicRunnerStyle(styleRunnerId);
   ["accueil","rank","races","newsadmin","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
   var homeBack=document.getElementById("global-home-wrap");if(homeBack)homeBack.hidden=(S.view==="accueil");var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent=S.admin?"Mode visiteur":"Espace administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
   document.querySelectorAll(".nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===S.view?"true":"false")});
