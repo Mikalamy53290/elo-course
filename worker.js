@@ -122,10 +122,40 @@ async function getUpcomingCourses() {
   // Le calendrier public reste strictement limité aux trois départements ELO COURSE.
   const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
   const allowed = row => allowedDepartments.has(String(row.department||"")) && ["route","nature","trail"].includes(String(row.discipline||"").toLowerCase());
-  return [
+  const combined = [
     ...(Array.isArray(rows)?rows.filter(allowed):[]),
     ...(Array.isArray(editorialRows)?editorialRows.filter(allowed).map(row=>({...row,is_editorial:true})):[])
-  ].sort((a,b)=>String(a.race_date||"").localeCompare(String(b.race_date||"")));
+  ];
+  // Une même épreuve peut exister dans les deux tables. On conserve une seule carte
+  // publique, en privilégiant la fiche principale et en récupérant ses liens/affiches.
+  const byEvent = new Map();
+  for (const row of combined) {
+    const key = [
+      slug(row.race_name),
+      String(row.race_date || "").slice(0,10),
+      String(row.department || "").trim().toLowerCase(),
+      slug(row.location || "")
+    ].join("|");
+    const previous = byEvent.get(key);
+    if (!previous) {
+      byEvent.set(key,{...row});
+      continue;
+    }
+    const primary = previous.is_editorial && !row.is_editorial ? row : previous;
+    const secondary = primary === previous ? row : previous;
+    byEvent.set(key,{
+      ...secondary,
+      ...primary,
+      registration_url: primary.registration_url || secondary.registration_url || null,
+      poster_url: primary.poster_url || secondary.poster_url || null,
+      description: primary.description || secondary.description || "",
+      source_url: primary.source_url || secondary.source_url || null,
+      date_status: primary.date_status || null,
+      is_editorial: !!(primary.is_editorial || secondary.is_editorial)
+    });
+  }
+  return Array.from(byEvent.values())
+    .sort((a,b)=>String(a.race_date||"").localeCompare(String(b.race_date||"")));
 }
 
 
