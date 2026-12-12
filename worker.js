@@ -1240,7 +1240,13 @@ function ghostDepartment(course) {
 function ghostDiscipline(course) {
   const values = [course.discipline, course.category, course.type, course.race_type, course.kind].filter(Boolean).map(ghostNormalize);
   const distance = ghostNormalize(course.dist || course.distance);
-  if (values.some(value => value.includes("trail")) || distance.includes("trail")) return "trail";
+  if (values.some(value => value.includes("trail")) || distance.includes("trail")) {
+    const match = distance.match(/\d+(?:[.,]\d+)?/);
+    let km = match ? Number(match[0].replace(",", ".")) : 0;
+    if (!km && distance.includes("semi")) km = 21.0975;
+    if (!km && distance.includes("marathon")) km = 42.195;
+    return km > 0 && km < 21 ? "nature" : "trail";
+  }
   if (values.some(value => value.includes("nature") || value.includes("cross")) || distance.includes("nature")) return "nature";
   if (values.some(value => value.includes("route") || value.includes("road"))) return "route";
   return "route";
