@@ -577,7 +577,7 @@ function newsSubpageShell({eyebrow,title,subtitle,meta,content,asideTitle="Explo
     '<nav class="news-nav" aria-label="Navigation ELO COURSE"><a class="news-brand" href="/">ELO <b>COURSE</b></a><div><a href="/" class="news-home-back">← Retour à l’accueil</a><a href="/">Accueil</a><a href="/rubrique/classement">Classement ELO</a><a href="/courses-a-venir">Courses à venir</a><a class="active" href="/actualites">Actualités</a><a href="/boutique">Boutique</a><a id="news-admin-entry" href="/?newsadmin=1" hidden>Administration</a></div></nav>' +
     '<header class="news-subhero"><div><span class="news-kicker">'+esc(eyebrow||"ELO COURSE")+'</span><h1>'+esc(title)+'</h1><p>'+esc(subtitle||"")+'</p></div><div class="news-subhero-aside"><strong>'+esc(meta||"49 · 53 · 72")+'</strong><span>Les courses et les performances de la Sarthe, de la Mayenne et du Maine-et-Loire.</span></div></header>' +
     '<div class="news-subcontent"><main>'+content+'</main><aside class="story-aside"><h2>'+esc(asideTitle)+'</h2><p>'+esc(asideText)+'</p><a href="/actualites">← Toutes les actualités</a><a href="/courses-a-venir">Voir le calendrier complet →</a><a href="/rubrique/classement">Consulter les classements ELO →</a></aside></div>' +
-    '<div class="news-subfooter">ELO COURSE · Courses sur route et courses nature en Sarthe (72), Mayenne (53) et Maine-et-Loire (49).</div></div>';
+    '<div class="news-subfooter">ELO COURSE · Courses sur route, courses nature et trails en Sarthe (72), Mayenne (53) et Maine-et-Loire (49).</div></div>';
 }
 
 function editorialNewsPath(item) {
@@ -1029,14 +1029,14 @@ async function routeSEO(request, env) {
         return '<article class="calendar-card" data-calendar-department="' + esc(deptCode) + '"><div class="calendar-card-main"><div class="calendar-datebox"><b>' + esc(day) + '</b><small>' + esc(month) + '</small></div><div class="calendar-details"><h2><a href="' + esc(SITE+upcomingPath(c)) + '">' + esc(c.race_name || "Course à venir") + '</a></h2><p>' + esc(dateFR(c.race_date)) + ' · ' + esc(c.location || c.department || "") + '</p>' + dateNote + '<p>' + esc(c.distance || "Distance à préciser") + '</p><div class="calendar-tags"><span>' + esc(c.department || "Pays de la Loire") + '</span><span>' + esc(c.discipline || "Course") + '</span></div></div></div>' + poster +
           '<div class="calendar-card-footer"><small>Fiche événement ELO COURSE</small>' + registration + source + '</div></article>';
       }).join("");
-      const intro = "Toutes les épreuves annoncées en Sarthe (72), Mayenne (53) et Maine-et-Loire (49), pour les courses sur route et les courses nature. Les informations sont celles communiquées publiquement par les organisateurs.";
+      const intro = "Toutes les épreuves annoncées en Sarthe (72), Mayenne (53) et Maine-et-Loire (49) : courses sur route, courses nature et trails. Les trails figurent dans l’agenda et les actualités, mais ne sont pas intégrés au classement ELO des courses sur route et courses nature. Les informations sont celles communiquées publiquement par les organisateurs.";
       const filters = '<div class="calendar-department-filters" role="group" aria-label="Filtrer les épreuves par département"><button type="button" class="active" data-calendar-dept="all" aria-pressed="true">Toutes</button><button type="button" data-calendar-dept="72" aria-pressed="false">72 · Sarthe</button><button type="button" data-calendar-dept="53" aria-pressed="false">53 · Mayenne</button><button type="button" data-calendar-dept="49" aria-pressed="false">49 · Maine-et-Loire</button></div><p class="calendar-filter-count" id="calendar-filter-count" aria-live="polite">' + upcoming.length + ' épreuves affichées</p>';
       const filterScript = '<script>(function(){var buttons=document.querySelectorAll("[data-calendar-dept]"),cards=document.querySelectorAll(".calendar-card[data-calendar-department]"),count=document.getElementById("calendar-filter-count");buttons.forEach(function(button){button.addEventListener("click",function(){var selected=button.getAttribute("data-calendar-dept"),visible=0;buttons.forEach(function(b){var active=b===button;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active?"true":"false");});cards.forEach(function(card){var show=selected==="all"||card.getAttribute("data-calendar-department")===selected;card.hidden=!show;if(show)visible++;});if(count)count.textContent=visible+" épreuve"+(visible>1?"s":"")+" affichée"+(visible>1?"s":"");});});})();</script>';
       const content = '<div class="calendar-summary"><span>Épreuves à venir publiées</span><strong>' + upcoming.length + '</strong></div>' + filters +
         (items ? '<div class="calendar-grid">' + items + '</div>' : '<div class="calendar-empty"><h2>Aucune course future publiée pour le moment</h2><p>Le calendrier sera enrichi dès que de nouvelles épreuves seront annoncées.</p></div>') +
         '<div class="news-backline"><a href="/actualites">← Retour aux actualités</a><a href="/">Accueil ELO COURSE</a></div>' + filterScript;
       const body = newsSubpageShell({eyebrow:"Agenda running · 49 · 53 · 72",title:"Le calendrier complet des courses à venir",subtitle:intro,meta:upcoming.length+" épreuve"+(upcoming.length>1?"s":"")+" publiée"+(upcoming.length>1?"s":""),content,asideTitle:"Préparer sa prochaine course",asideText:"Consultez la fiche de chaque événement pour retrouver les informations disponibles et le lien d’inscription communiqué par l’organisateur."});
-      return new Response(layout({title:"Courses à venir en Sarthe, Mayenne et Maine-et-Loire | ELO COURSE",description:"Agenda des courses sur route et courses nature en Sarthe (72), Mayenne (53) et Maine-et-Loire (49). Dates, distances, lieux et liens d’inscription.",canonical:SITE+"/courses-a-venir",body,extraHead:NEWS_SUBPAGE_CSS}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
+      return new Response(layout({title:"Courses à venir en Sarthe, Mayenne et Maine-et-Loire | ELO COURSE",description:"Agenda des courses sur route, courses nature et trails en Sarthe (72), Mayenne (53) et Maine-et-Loire (49). Dates, distances, lieux et liens d’inscription.",canonical:SITE+"/courses-a-venir",body,extraHead:NEWS_SUBPAGE_CSS}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
     } catch(e) {
       return new Response(layout({title:"Courses à venir | ELO COURSE",description:"Calendrier running en Sarthe, Mayenne et Maine-et-Loire.",canonical:SITE+"/courses-a-venir",body:newsSubpageShell({eyebrow:"Agenda running",title:"Le calendrier des courses à venir",subtitle:"Le calendrier est momentanément indisponible.",content:'<div class="calendar-empty">Réessayez dans quelques instants.</div>'}),extraHead:NEWS_SUBPAGE_CSS}),{status:503,headers:{"content-type":"text/html; charset=utf-8","retry-after":"60"}});
     }
@@ -1239,10 +1239,11 @@ function ghostDepartment(course) {
 }
 function ghostDiscipline(course) {
   const values = [course.discipline, course.category, course.type, course.race_type, course.kind].filter(Boolean).map(ghostNormalize);
-  if (values.some(value => value.includes("nature") || value === "trail")) return "nature";
-  if (values.some(value => value.includes("route") || value.includes("road"))) return "route";
   const distance = ghostNormalize(course.dist || course.distance);
-  return /trail|nature/.test(distance) ? "nature" : "route";
+  if (values.some(value => value.includes("trail")) || distance.includes("trail")) return "trail";
+  if (values.some(value => value.includes("nature") || value.includes("cross")) || distance.includes("nature")) return "nature";
+  if (values.some(value => value.includes("route") || value.includes("road"))) return "route";
+  return "route";
 }
 function ghostDistance(course) {
   return distanceKm(course.dist || course.distance) || 0;
