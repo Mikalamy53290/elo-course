@@ -855,19 +855,19 @@ function publicProfileHTML(id){return runnerProfile(id,false)}
 
 var publicStyleCache={},publicStyleData={};
 function applyPublicRunnerStyle(runnerId){
-  var data=publicStyleData[String(runnerId)];
+  var key=String(runnerId),data=publicStyleData[key];
   if(!data)return;
-  var profileRoot=S.view==="me"?"#v-me":"#v-rank";
-  var avatar=(S.view==="me"||S.view==="rank")?document.querySelector(profileRoot+" .pf-avatar"):null;
-  var headerAvatar=S.view==="accueil"?document.querySelector("#topinfo .top-account-frame-wrap"):null;
-  var targets=[avatar,headerAvatar].filter(Boolean);
-  if(!targets.length)return;
   var frames=["frame-depart-72","frame-depart-53","frame-depart-49","frame-loire-blue","frame-podium-gold","frame-trail-cyan","frame-chrono-flame","frame-sprint-bolt","frame-royal-crown","frame-legend-prism"];
   var frameMap={frame_depart_72:"frame-depart-72",frame_depart_53:"frame-depart-53",frame_depart_49:"frame-depart-49",frame_loire_blue:"frame-loire-blue",frame_podium_gold:"frame-podium-gold",frame_trail_cyan:"frame-trail-cyan",frame_chrono_flame:"frame-chrono-flame",frame_sprint_bolt:"frame-sprint-bolt",frame_royal_crown:"frame-royal-crown",frame_legend_prism:"frame-legend-prism"};
+  var targets=[];
+  if(S.view==="me"&&String(S.me)===key)targets=targets.concat(Array.from(document.querySelectorAll("#v-me .pf-hero .pf-avatar")));
+  if(S.view==="rank"&&String(S.publicProfile)===key)targets=targets.concat(Array.from(document.querySelectorAll("#v-rank .pf-hero .pf-avatar")));
+  if(String(linkedRunner)===key)targets=targets.concat(Array.from(document.querySelectorAll("#topinfo .top-account-frame-wrap")));
   targets.forEach(function(target){
     frames.forEach(function(c){target.classList.remove(c);});
     if(frameMap[data.frame_id])target.classList.add(frameMap[data.frame_id]);
   });
+  var avatar=targets.filter(function(target){return target.classList.contains("pf-avatar");})[0];
   if(avatar){
     var badgeMap={badge_sarthe_72:"🏃",badge_mayenne_53:"🌿",badge_maine_loire_49:"💧",badge_bitume_route:"⏱️",badge_trail_nature:"⛰️",badge_peloton_100:"💚"};
     var chip=avatar.querySelector(".pf-equip-badge");
