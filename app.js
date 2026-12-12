@@ -883,7 +883,7 @@ function loadPublicRunnerStyle(runnerId){
   sb.rpc("elocoins_public_profile_style",{p_runner_id:key}).then(function(res){
     if(res.error){delete publicStyleCache[key];console.warn("Style public ELOCOINS indisponible",res.error);return;}
     publicStyleData[key]=res.data||{};
-    var activeStyleProfile=S.publicProfile||(S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:null));
+    var activeStyleProfile=S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:S.publicProfile);
     if((S.view==="rank"||S.view==="me"||S.view==="accueil")&&String(activeStyleProfile)===key)applyPublicRunnerStyle(key);
   }).catch(function(err){delete publicStyleCache[key];console.warn("Style public ELOCOINS",err);});
 }
@@ -1364,7 +1364,7 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   else if(S.view==="chrono")$("#v-chrono").innerHTML=chronoHTML();
   else if(S.view==="organizer")$("#v-organizer").innerHTML=organizerHTML();
   else if(S.view==="upcoming")$("#v-upcoming").innerHTML=upcomingHTML();
-  var styleRunnerId=S.publicProfile||(S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:null));
+  var styleRunnerId=S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:S.publicProfile);
   if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"||S.view==="accueil"))loadPublicRunnerStyle(styleRunnerId);
   ["accueil","rank","races","newsadmin","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
   var homeBack=document.getElementById("global-home-wrap");if(homeBack)homeBack.hidden=(S.view==="accueil");var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent=S.admin?"Mode visiteur":"Espace administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
