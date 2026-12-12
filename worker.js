@@ -759,6 +759,51 @@ function newsWeekArticle(group) {
   return newsSubpageShell({eyebrow:"Résultats & ELO · Synthèse",title:"Bilan des courses du " + newsWeekRange(group),subtitle:intro,meta:group.totalResults.toLocaleString("fr-FR")+" résultats · "+group.races.length+" épreuves",content});
 }
 
+const SEO_RANK_SCOPES = [
+  {key:"general",label:"Général · Route et courses nature",discipline:"all",department:"all"},
+  {key:"route",label:"Général · Route",discipline:"route",department:"all"},
+  {key:"nature",label:"Général · Courses nature",discipline:"nature",department:"all"},
+  {key:"route-sarthe",label:"Route · Sarthe (72)",discipline:"route",department:"Sarthe"},
+  {key:"route-mayenne",label:"Route · Mayenne (53)",discipline:"route",department:"Mayenne"},
+  {key:"route-maine-et-loire",label:"Route · Maine-et-Loire (49)",discipline:"route",department:"Maine-et-Loire"},
+  {key:"nature-sarthe",label:"Courses nature · Sarthe (72)",discipline:"nature",department:"Sarthe"},
+  {key:"nature-mayenne",label:"Courses nature · Mayenne (53)",discipline:"nature",department:"Mayenne"},
+  {key:"nature-maine-et-loire",label:"Courses nature · Maine-et-Loire (49)",discipline:"nature",department:"Maine-et-Loire"}
+];
+async function getSeoRankCache() {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/elo_seo_get_rank_cache", {
+    method:"POST",
+    headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"content-type":"application/json"},
+    body:"{}"
+  });
+  if (!response.ok) throw new Error("Cache ELO Supabase HTTP " + response.status);
+  const rows = await response.json();
+  if (!Array.isArray(rows)) throw new Error("Format du cache ELO invalide");
+  return rows;
+}
+function seoRankingPage(cacheRows,key) {
+  const scope=SEO_RANK_SCOPES.find(x=>x.key===key);
+  if(!scope)return null;
+  const allRows=Array.isArray(cacheRows)?cacheRows:[];
+  const rows=allRows.filter(item=>item.scope_key===key&&item.rank!=null);
+  const current=allRows.length>0&&allRows[0].is_current===true;
+  const generated=allRows.length>0?dateFR(allRows[0].generated_at):"";
+  const title="Classement ELO "+scope.label+" | ELO COURSE";
+  const description="Top 50 ELO COURSE : "+scope.label+" en Sarthe, Mayenne et Maine-et-Loire. Classement calculé à partir des résultats validés des courses enregistrées.";
+  const tableRows=rows.map(item=>{
+    const allowed=!!(item.runner_id&&item.runner_name);
+    const name=allowed?'<a href="'+esc(SITE+profilePath({name:item.runner_name,id:item.runner_id}))+'">'+esc(item.runner_name)+'</a>':'<span class="rank-private">Identité protégée</span>';
+    return '<tr><td class="rank-place">'+Number(item.rank)+'</td><td>'+name+'</td><td class="rank-score">'+Number(item.elo).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td>'+Number(item.race_count||0)+'</td></tr>';
+  }).join("");
+  const freshness=current
+    ? '<p class="rank-fresh">Classement actualisé le '+esc(generated)+'.</p>'
+    : '<p class="rank-stale">Ce classement affiche la dernière version calculée. Une actualisation est en attente après la mise à jour des résultats.</p>';
+  const links=SEO_RANK_SCOPES.map(s=>'<li><a href="/classement-elo/'+s.key+'"'+(s.key===key?' aria-current="page"':'')+'>'+esc(s.label)+'</a></li>').join("");
+  const body='<nav class="rank-crumb"><a href="/">Accueil</a> › <a href="/rubrique/classement">Classement ELO</a> › '+esc(scope.label)+'</nav><h1>Classement ELO – '+esc(scope.label)+'</h1><p class="rank-lead">Ce classement présente les 50 meilleurs scores ELO calculés à partir des résultats validés enregistrés dans ELO COURSE. Le périmètre couvre uniquement la Sarthe (72), la Mayenne (53) et le Maine-et-Loire (49), pour les courses sur route et les courses nature.</p><p class="rank-explain">Le score évolue au fil des confrontations entre les participants d’une même épreuve. Les résultats sont traités chronologiquement et le calcul reprend la formule ELO utilisée par l’application ELO COURSE.</p>'+freshness+'<div class="rank-summary"><strong>'+rows.length+'</strong><span>coureurs classés dans ce Top 50</span></div><div class="rank-table-wrap"><table class="rank-table"><thead><tr><th>Rang</th><th>Coureur</th><th>Score ELO</th><th>Courses</th></tr></thead><tbody>'+(tableRows||'<tr><td colspan="4">Aucun coureur classé pour cette sélection.</td></tr>')+'</tbody></table></div><p class="rank-privacy">Les noms sont affichés uniquement lorsque le coureur a autorisé leur publication. Les autres identités restent masquées ; aucun identifiant de coureur n’est rendu public.</p><section class="rank-other"><h2>Les neuf classements ELO</h2><ul>'+links+'</ul></section><p><a class="cta" href="/?view=rank">Ouvrir le classement interactif ELO COURSE</a></p>';
+  const schema={'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':description,'url':SITE+'/classement-elo/'+key};
+  return new Response(layout({title,description,canonical:SITE+'/classement-elo/'+key,body:body+'<script type="application/ld+json">'+JSON.stringify(schema).replace(/</g,"\\u003c")+'</script>',extraHead:'<style>.rank-crumb{margin:0 0 18px;color:#aebfd1;font-size:.88rem}.rank-crumb a{color:#f4c879;text-decoration:none}.rank-lead,.rank-explain{max-width:780px;color:#d4e0e9;line-height:1.75}.rank-fresh,.rank-stale{font-size:.86rem;color:#b8c7d6}.rank-stale{color:#f4c879}.rank-summary{display:flex;align-items:center;gap:12px;margin:22px 0;padding:16px;border:1px solid #385575;border-radius:12px;background:#172b3d}.rank-summary strong{font-size:2rem;color:#f4c879}.rank-summary span{color:#d4e0e9}.rank-table-wrap{overflow-x:auto;border:1px solid #385575;border-radius:12px}.rank-table{width:100%;border-collapse:collapse;min-width:520px}.rank-table th,.rank-table td{padding:11px 13px;border-bottom:1px solid #294155;text-align:left}.rank-table th{background:#1b344a;color:#f4c879;font-size:.84rem}.rank-table tr:nth-child(even){background:#122638}.rank-place{font-weight:900;color:#f4c879;width:65px}.rank-score{font-variant-numeric:tabular-nums;font-weight:800}.rank-table a{color:#f4c879;font-weight:750;text-decoration:none}.rank-private{color:#b8c7d6;font-style:italic}.rank-privacy{margin:13px 0;color:#aebfd1;font-size:.84rem;line-height:1.6}.rank-other{margin-top:28px;padding:18px;border:1px solid #294155;border-radius:14px;background:#172b3d}.rank-other h2{margin-top:0}.rank-other ul{columns:2;column-gap:28px;padding-left:20px}.rank-other li{break-inside:avoid;margin:7px 0}.rank-other a{color:#f4c879}@media(max-width:560px){.rank-other ul{columns:1}.rank-table th,.rank-table td{padding:9px 10px}}</style>'}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store"}});
+}
+
 async function sitemap(data, consentedIds, sections) {
   const runners = consentedRunners(data, consentedIds);
   const upcoming = await getUpcomingCourses();
@@ -779,6 +824,12 @@ async function sitemap(data, consentedIds, sections) {
     urls.push(`<url><loc>${esc(SITE+path)}</loc></url>`);
   };
   for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
+  try {
+    const rankRows=await getSeoRankCache();
+    if(rankRows.length&&rankRows.every(row=>row.is_current===true)) {
+      for(const scope of SEO_RANK_SCOPES) addPath("/classement-elo/"+scope.key);
+    }
+  } catch (_) { /* Ne pas publier des URL de classement indisponibles dans le sitemap. */ }
   for (const group of newsWeeks) addPath(newsWeekPath(group));
   for (const item of runnerNews) addPath(item.path);
   for (const item of editorialNews) addPath(editorialNewsPath(item));
@@ -789,6 +840,17 @@ async function sitemap(data, consentedIds, sections) {
 }
 async function routeSEO(request, env) {
   const url = new URL(request.url), path = decodeURI(url.pathname);
+  if (path.startsWith("/classement-elo/")) {
+    const key=path.slice("/classement-elo/".length).replace(/\/$/,"");
+    if(!SEO_RANK_SCOPES.some(scope=>scope.key===key))return new Response("Classement introuvable.",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
+    try {
+      const cacheRows=await getSeoRankCache();
+      if(!cacheRows.length) throw new Error("Le cache ELO n’a pas encore été initialisé.");
+      return seoRankingPage(cacheRows,key);
+    } catch(error) {
+      return new Response(layout({title:"Classement ELO momentanément indisponible | ELO COURSE",description:"Les classements ELO COURSE seront de nouveau disponibles dans quelques instants.",canonical:SITE+path,robots:"noindex,follow",body:"<h1>Classement momentanément indisponible</h1><p>Les données du classement ne sont pas accessibles pour le moment. Réessayez dans quelques instants.</p><p><a href=\"/rubrique/classement\">Retour aux classements ELO</a></p>"}),{status:503,headers:{"content-type":"text/html; charset=utf-8","retry-after":"60","cache-control":"no-store"}});
+    }
+  }
   if (path === "/api/editorial-news" && request.method === "GET") {
     try { const data = await getData(env); return new Response(JSON.stringify(getEditorialNews(data)),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60","access-control-allow-origin":SITE}}); }
     catch (_) { return new Response(JSON.stringify({error:"Actualités indisponibles"}),{status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}}); }
@@ -1105,7 +1167,7 @@ async function routeSEO(request, env) {
     const title = known[0];
     const description = known[1];
     const details = section.view === "rank"
-      ? `<section class="panel"><h2>Un classement construit à partir des résultats</h2><p>Le score ELO évolue en fonction des confrontations entre les coureurs présents sur une même épreuve. Il tient compte du niveau relatif des participants et de leur performance chronométrique. Un coureur peut ainsi progresser au fil des courses, sans repartir de zéro à chaque nouvelle saison.</p><h2>Neuf classements pour suivre les performances</h2><p>Les classements couvrent les courses sur route et les courses nature dans les trois départements : Sarthe (72), Mayenne (53) et Maine-et-Loire (49). Ils comprennent les classements par territoire et discipline, ainsi que les classements généraux. Des vues par sexe et par catégorie d’âge permettent de situer chaque performance.</p><a class="cta" href="/?view=rank">Consulter les classements ELO</a></section>`
+      ? `<section class="panel"><h2>Un classement construit à partir des résultats</h2><p>Le score ELO évolue en fonction des confrontations entre les coureurs présents sur une même épreuve. Il tient compte du niveau relatif des participants et de leur performance chronométrique. Un coureur peut ainsi progresser au fil des courses, sans repartir de zéro à chaque nouvelle saison.</p><h2>Neuf classements pour suivre les performances</h2><p>Les classements couvrent les courses sur route et les courses nature dans les trois départements : Sarthe (72), Mayenne (53) et Maine-et-Loire (49). Ils comprennent les classements par territoire et discipline, ainsi que les classements généraux. Des vues par sexe et par catégorie d’âge permettent de situer chaque performance. Les neuf classements sont également accessibles directement en HTML, avec un Top 50 lisible par les moteurs de recherche.</p><ul><li><a href="/classement-elo/general">Général · Route et courses nature</a></li><li><a href="/classement-elo/route">Général · Route</a></li><li><a href="/classement-elo/nature">Général · Courses nature</a></li><li><a href="/classement-elo/route-sarthe">Route · Sarthe</a></li><li><a href="/classement-elo/route-mayenne">Route · Mayenne</a></li><li><a href="/classement-elo/route-maine-et-loire">Route · Maine-et-Loire</a></li><li><a href="/classement-elo/nature-sarthe">Nature · Sarthe</a></li><li><a href="/classement-elo/nature-mayenne">Nature · Mayenne</a></li><li><a href="/classement-elo/nature-maine-et-loire">Nature · Maine-et-Loire</a></li></ul><a class="cta" href="/?view=rank">Consulter les classements ELO interactifs</a></section>`
       : section.view === "races"
       ? `<section class="panel"><h2>Des fiches de courses et des résultats vérifiés</h2><p>Chaque fiche de course regroupe les informations disponibles sur l’épreuve : nom, date, distance, classement d’arrivée et chronos. Les résultats incomplets ou en attente de vérification ne sont pas présentés comme des résultats validés.</p><p>Les résultats validés contribuent au classement ELO. Les identités des participants ne sont affichées publiquement que dans le respect des autorisations de publication. Les résultats anonymisés restent comptabilisés sans révéler l’identité des coureurs.</p><h2>Un calendrier sur trois départements</h2><p>ELO COURSE se concentre sur la Sarthe (72), la Mayenne (53) et le Maine-et-Loire (49), pour les courses sur route et les courses nature.</p><a class="cta" href="/?view=races">Consulter les résultats des courses</a><a class="cta" href="/courses-a-venir">Découvrir les courses à venir</a></section>`
       : section.view === "help"
