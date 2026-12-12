@@ -4,6 +4,7 @@ on:
     branches:
       - main
     paths:
+      - '.github/workflows/validate-cloudflare-preview.yml'
       - 'app.js'
       - 'worker.js'
       - 'elo-course-ai-worker.js'
