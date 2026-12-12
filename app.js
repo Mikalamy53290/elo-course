@@ -51,15 +51,15 @@ async function refreshSeoRankCache(){
     function isTrailRaceForElo(c){
       if(!c)return false;
       var fields=[c.type,c.discipline,c.category,c.race_type,c.kind,c.dist,c.distance,c.name,c.event]
-        .map(function(v){return String(v||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");});
-      if(fields.some(function(v){return /\\btrail\\b/.test(v);}))return true;
-      var name=String(c.name||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();
+        .map(function(v){return String(v||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");});
+      if(fields.some(function(v){return /\btrail\b/.test(v);}))return true;
+      var name=String(c.name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
       var date=String(c.date||"").trim();
-      var distance=String(c.dist||c.distance||"").toLowerCase().replace(/,/g,".").replace(/\\s+/g," ").trim();
+      var distance=String(c.dist||c.distance||"").toLowerCase().replace(/,/g,".").replace(/\s+/g," ").trim();
       // Courses identifiées dans les informations officielles 2026 comme trails,
       // alors que leur fiche de résultats ELO les étiquette seulement « nature ».
-      if(date==="2026-10-10"&&name==="segre"&&/^(8|17)(?:\\.\\d+)? km$/.test(distance))return true;
-      if(date==="2026-09-26"&&name.indexOf("petite gemmoise")>=0&&/^15(?:\\.\\d+)? km$/.test(distance))return true;
+      if(date==="2026-10-10"&&name==="segre"&&/^(8|17)(?:\.\d+)? km$/.test(distance))return true;
+      if(date==="2026-09-26"&&name.indexOf("petite gemmoise")>=0&&/^15(?:\.\d+)? km$/.test(distance))return true;
       if(date==="2026-09-13"&&name.indexOf("foulees en or")>=0)return true;
       return false;
     }
