@@ -58,7 +58,6 @@ async function refreshSeoRankCache(){
       var distance=String(c.dist||c.distance||"").toLowerCase().replace(/,/g,".").replace(/\s+/g," ").trim();
       // Courses identifiées dans les informations officielles 2026 comme trails,
       // alors que leur fiche de résultats ELO les étiquette seulement « nature ».
-      if(date==="2026-10-10"&&name==="segre"&&/^(8|17)(?:\.\d+)? km$/.test(distance))return true;
       if(date==="2026-09-26"&&name.indexOf("petite gemmoise")>=0&&/^15(?:\.\d+)? km$/.test(distance))return true;
       if(date==="2026-09-13"&&name.indexOf("foulees en or")>=0)return true;
       return false;
