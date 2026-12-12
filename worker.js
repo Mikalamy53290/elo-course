@@ -564,6 +564,236 @@ const EDITORIAL_NEWS = [
       {label:"Fiche 10 km de Sargé 2027 – distances et horaires",url:"https://www.le-sportif.com/calendrier/232510/10-km-de-sarge-2027-sarge-les-le-mans/course-a-pied-sur-route/"},
       {label:"Calendrier du 10 km de Sargé – UA Sargé",url:"https://twende.fr/courses/4fa664b6-bf6a-48d8-ace0-be177b9e55f2"}
     ]
+  {
+    "slug": "guide-classement-elo",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Guide pratique",
+    "title": "Classement ELO des coureurs : comprendre les points",
+    "description": "Le classement ELO situe les coureurs les uns par rapport aux autres et complète la lecture des chronos.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Un classement ELO est un indicateur de niveau relatif. Il ne se limite pas au temps réalisé sur une course et propose une autre façon de situer les performances.",
+      "Les points évoluent au fil des résultats pris en compte. Une performance se lit dans son contexte : distance, discipline, historique sportif et épreuves intégrées.",
+      "Sur ELO COURSE, les fiches permettent de retrouver les résultats associés lorsqu’ils sont disponibles. Le classement complète les chronos, il ne les remplace pas."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – ELO COURSE",
+        "url": "https://elo-course.eu/rubrique/classement"
+      }
+    ]
+  },
+  {
+    "slug": "guide-comparer-chronos",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Guide pratique",
+    "title": "Comparer deux chronos : distance, parcours et conditions comptent",
+    "description": "Un temps brut ne raconte pas toute une performance : distance, dénivelé, météo et profil du parcours comptent aussi.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Comparer deux chronos demande de vérifier que les distances sont comparables. Un 10 km, un semi-marathon et une course nature ne sollicitent pas exactement les mêmes qualités.",
+      "Le dénivelé, les relances, les virages, le sol, le vent et la température influencent l’allure. Un parcours roulant et un tracé vallonné ne se comparent pas directement.",
+      "Pour analyser une progression, comparez de préférence des épreuves proches en distance et en caractéristiques. Le classement ELO apporte une lecture complémentaire."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – Fédération Française d’Athlétisme",
+        "url": "https://www.athle.fr/"
+      }
+    ]
+  },
+  {
+    "slug": "guide-premier-10-km",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Guide pratique",
+    "title": "Préparer son premier 10 km : construire une progression régulière",
+    "description": "Pour réussir un premier 10 km, mieux vaut avancer progressivement, varier les séances et arriver reposé le jour de la course.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Un premier 10 km se prépare avec de la régularité. Commencez par des sorties faciles adaptées à votre niveau, puis augmentez progressivement la durée ou le volume.",
+      "Une préparation peut associer footings tranquilles, séquences à allure maîtrisée et accélérations courtes selon l’expérience. Les jours de récupération permettent d’assimiler le travail.",
+      "À l’approche de la course, réduisez progressivement la charge. Le jour J, partir à une allure contrôlée aide à éviter un départ trop rapide. En cas de douleur inhabituelle, interrompez l’effort."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – Fédération Française d’Athlétisme",
+        "url": "https://www.athle.fr/"
+      }
+    ]
+  },
+  {
+    "slug": "guide-premier-semi-marathon",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Guide pratique",
+    "title": "Premier semi-marathon : gérer son allure et préparer les 21,1 km",
+    "description": "Le semi-marathon demande de la patience et une préparation progressive pour aborder ses 21,1 km avec méthode.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Le semi-marathon représente une étape importante. Sa distance officielle est de 21,0975 km et demande de développer l’endurance ainsi que la capacité à maintenir un effort régulier.",
+      "Les sorties longues progressives peuvent être complétées par des footings faciles et des séances à allure contrôlée. La récupération fait partie intégrante de la préparation.",
+      "Le jour de l’épreuve, partir prudemment permet de garder des réserves. Repérez le parcours et les ravitaillements ; testez à l’entraînement vos habitudes d’hydratation et d’alimentation."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – World Athletics",
+        "url": "https://worldathletics.org/"
+      }
+    ]
+  },
+  {
+    "slug": "guide-lire-resultats-course",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Guide pratique",
+    "title": "Comment lire les résultats officiels d’une course à pied ?",
+    "description": "Temps officiel, temps réel, classement général et catégorie : les résultats comportent plusieurs informations utiles.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Le temps officiel est celui retenu par l’organisation selon le règlement et le chronométrage. Certaines épreuves affichent aussi un temps réel, calculé entre les franchissements des lignes de départ et d’arrivée.",
+      "Le classement général situe un participant parmi les concurrents. Le rang par catégorie permet une comparaison dans une catégorie d’âge ou de compétition, selon les règles de l’épreuve.",
+      "Avant de comparer des performances, vérifiez le nom de la course, la date, la distance, le coureur et le temps publié par l’organisateur. Le classement officiel reste la référence."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – Fédération Française d’Athlétisme",
+        "url": "https://www.athle.fr/"
+      }
+    ]
+  },
+  {
+    "slug": "guide-signaler-erreur-resultat",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Informations pratiques",
+    "title": "Une erreur dans un résultat de course ? Les bons réflexes pour la signaler",
+    "description": "Nom mal orthographié, temps incorrect ou résultat absent : les étapes utiles pour faire vérifier une fiche.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Une erreur peut apparaître dans un classement : faute dans un nom, temps manquant, catégorie incorrecte ou résultat associé à la mauvaise personne. Retrouvez d’abord la page officielle de l’épreuve.",
+      "Pour faciliter la vérification, réunissez le nom de la course, sa date, la distance, le nom figurant au classement et le lien vers le résultat officiel. Une capture de la ligne concernée peut aussi aider.",
+      "Sur ELO COURSE, les données affichées dépendent des résultats disponibles et intégrés. Une demande accompagnée d’une source officielle permet de vérifier plus facilement une anomalie."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – ELO COURSE",
+        "url": "https://elo-course.eu/"
+      }
+    ]
+  },
+  {
+    "slug": "guide-route-course-nature",
+    "date": "2026-12-12",
+    "department": "Sarthe · Mayenne · Maine-et-Loire",
+    "title": "Course sur route et course nature : quelles différences ?",
+    "description": "Revêtement, terrain, relances et dénivelé : ces deux pratiques proposent des expériences différentes.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "La course sur route se déroule principalement sur des chaussées ou voies aménagées. Les parcours sont souvent plus réguliers, même si les virages et la météo influencent l’effort.",
+      "La course nature emprunte des chemins, sentiers ou terrains variés. Le sol peut être irrégulier et le profil changeant ; le coureur adapte sa foulée et son rythme aux conditions.",
+      "Pour interpréter un résultat, identifiez la discipline, la distance et le profil. ELO COURSE distingue les courses sur route et les courses nature dans son périmètre."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – ELO COURSE",
+        "url": "https://elo-course.eu/courses-a-venir"
+      }
+    ]
+  },
+  {
+    "slug": "guide-reprise-course-coupure",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Guide pratique",
+    "title": "Reprendre la course à pied après une coupure : repartir progressivement",
+    "description": "Après plusieurs semaines sans courir, une reprise progressive aide à retrouver des sensations sans augmenter trop vite la charge.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Après une coupure, le niveau d’avant l’arrêt ne doit pas devenir l’objectif immédiat. Reprenez par des sorties faciles et courtes pour retrouver progressivement vos repères.",
+      "Il est possible d’alterner marche et course au début, puis d’augmenter peu à peu la durée si les sensations restent bonnes. Évitez d’augmenter simultanément kilomètres, vitesse et séances intenses.",
+      "Une fatigue persistante ou une douleur qui s’installe doit inciter à ralentir ou à arrêter. Après une blessure ou un problème de santé, suivez les recommandations du professionnel qui vous accompagne."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – Fédération Française d’Athlétisme",
+        "url": "https://www.athle.fr/"
+      }
+    ]
+  },
+  {
+    "slug": "guide-choisir-course-49-53-72",
+    "date": "2026-12-12",
+    "department": "Sarthe · Mayenne · Maine-et-Loire",
+    "title": "Choisir une course près de chez soi en Sarthe, Mayenne ou Maine-et-Loire",
+    "description": "Distance, date, terrain et organisation : quelques critères pour trouver une épreuve adaptée dans les trois départements suivis par ELO COURSE.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Le calendrier local offre différentes occasions de courir. En Sarthe, en Mayenne et en Maine-et-Loire, choisissez une épreuve selon votre disponibilité, votre expérience et la distance souhaitée.",
+      "Regardez si l’épreuve se déroule sur route ou en nature, si le parcours présente du dénivelé et si plusieurs formats sont proposés. Une distance plus longue demande une préparation adaptée.",
+      "Les dates, horaires, parcours et inscriptions peuvent évoluer. Vérifiez les informations auprès de l’organisateur. La rubrique Courses à venir rassemble les rendez-vous annoncés dans les départements 49, 53 et 72."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – ELO COURSE",
+        "url": "https://elo-course.eu/courses-a-venir"
+      }
+    ]
+  },
+  {
+    "slug": "guide-suivre-progression-running",
+    "date": "2026-12-12",
+    "department": "ELO COURSE · Guide pratique",
+    "title": "Suivre sa progression : regarder au-delà du meilleur chrono",
+    "description": "La progression se mesure aussi par la régularité, les sensations et l’évolution des résultats, pas seulement par un record personnel.",
+    "headings": [
+      "Les repères à connaître",
+      "Les points importants",
+      "À retenir"
+    ],
+    "paragraphs": [
+      "Un record personnel est motivant, mais il ne résume pas toute la progression. La régularité des entraînements, la capacité à terminer une course dans de bonnes conditions et la stabilité des performances comptent également.",
+      "Comparer plusieurs résultats demande de tenir compte de la distance, du terrain, de la météo et de la période de la saison. Un temps moins rapide sur un parcours difficile ne signifie pas nécessairement une baisse de niveau.",
+      "Conserver les dates, distances, temps et classements permet de construire un historique utile. Les résultats intégrés sur ELO COURSE aident à suivre l’évolution du classement ELO en complément des chronos."
+    ],
+    "sources": [
+      {
+        "label": "Informations complémentaires – ELO COURSE",
+        "url": "https://elo-course.eu/rubrique/classement"
+      }
+    ]
+  },
   }];
 const EDITORIAL_RUNNING_PHOTOS = [
   {url:"https://images.unsplash.com/photo-1667791275929-5701d83734c1?auto=format&fit=crop&w=1400&q=82",credit:"Photo d’illustration : coureurs en peloton sur route — Unsplash."},
