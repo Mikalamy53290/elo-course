@@ -1238,7 +1238,7 @@ function ghostDepartment(course) {
   return "";
 }
 function ghostDiscipline(course) {
-  const values = [course.discipline, course.category, course.type, course.race_type, course.kind].filter(Boolean).map(ghostNormalize);
+  const values = [course.discipline, course.category, course.type, course.race_type, course.kind, course.name, course.nom].filter(Boolean).map(ghostNormalize);
   const distance = ghostNormalize(course.dist || course.distance);
   if (values.some(value => value.includes("trail")) || distance.includes("trail")) {
     const match = distance.match(/\d+(?:[.,]\d+)?/);
