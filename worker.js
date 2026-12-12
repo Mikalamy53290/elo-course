@@ -121,7 +121,7 @@ async function getUpcomingCourses() {
   if (!responses[1].ok) console.warn("Supabase editorial upcoming courses HTTP " + responses[1].status);
   // Le calendrier public reste strictement limité aux trois départements ELO COURSE.
   const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
-  const allowed = row => allowedDepartments.has(String(row.department||"")) && ["route","nature"].includes(String(row.discipline||"").toLowerCase());
+  const allowed = row => allowedDepartments.has(String(row.department||"")) && ["route","nature","trail"].includes(String(row.discipline||"").toLowerCase());
   return [
     ...(Array.isArray(rows)?rows.filter(allowed):[]),
     ...(Array.isArray(editorialRows)?editorialRows.filter(allowed).map(row=>({...row,is_editorial:true})):[])
@@ -555,7 +555,6 @@ function editorialVisualCredit(item) {
 }
 
 const EDITORIAL_NEWS_LATEST = [...EDITORIAL_NEWS]
-  .filter(item => !/\btrail\b/i.test(item.title || ""))
   .sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
 
 
