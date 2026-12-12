@@ -150,7 +150,7 @@ async function getUpcomingCourses() {
       poster_url: primary.poster_url || secondary.poster_url || null,
       description: primary.description || secondary.description || "",
       source_url: primary.source_url || secondary.source_url || null,
-      date_status: primary.date_status || null,
+      date_status: primary.date_status || secondary.date_status || null,
       is_editorial: !!(primary.is_editorial || secondary.is_editorial)
     });
   }
