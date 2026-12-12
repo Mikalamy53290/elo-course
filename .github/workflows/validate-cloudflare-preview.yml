@@ -26,3 +26,4 @@ jobs:
           node-version: '20'
       - name: Validate Wrangler bundle without deploying
         run: npx --yes wrangler@4.20.0 deploy --dry-run --config wrangler.jsonc
+# This workflow only bundles the Worker; it never deploys to Cloudflare.
