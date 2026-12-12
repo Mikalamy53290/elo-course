@@ -68,12 +68,19 @@ async function refreshSeoRankCache(){
         return {
           id:c.id||"",
           date:c.date||"",
+          name:c.name||c.nom||c.event||"",
+          nom:c.nom||"",
           type:c.type||c.discipline||c.category||c.race_type||c.kind||"",
           discipline:c.discipline||"",
           category:c.category||"",
+          race_type:c.race_type||"",
+          kind:c.kind||"",
           department:c.department||c.departement||c.dept||"",
+          city:c.city||c.commune||c.town||c.location||"",
           dist:c.dist||c.distance||"",
-          results:(Array.isArray(c.results)?c.results:[]).filter(function(x){return x&&validRunnerIds[String(x.id)];}).map(function(x){return {id:x.id||null,time:x.time,pending:!!x.pending};})
+          distance:c.distance||"",
+          elo_mode:c.elo_mode||"",
+          results:(Array.isArray(c.results)?c.results:[]).filter(function(x){return x&&validRunnerIds[String(x.id)];}).map(function(x){return {id:x.id||null,time:x.time,rk:x.rk,pending:!!x.pending};})
         };
       });
     }
@@ -252,7 +259,7 @@ function workerRacePayload(scope){
   var validRunnerIds={};
   S.runners.forEach(function(r){if(r&&r.id&&!isAnonymousRunnerName(r.name))validRunnerIds[r.id]=true;});
   return S.races.filter(function(c){return inScope(c,scope);}).map(function(c){
-    return {id:c.id||"",date:c.date||"",type:c.type||c.discipline||c.category||c.race_type||c.kind||"",discipline:c.discipline||"",category:c.category||"",department:c.department||c.departement||c.dept||"",dist:c.dist||c.distance||"",results:(Array.isArray(c.results)?c.results:[]).filter(function(a){return a&&validRunnerIds[a.id];}).map(function(a){return {id:a.id||null,time:a.time,pending:!!a.pending};})};
+    return {id:c.id||"",date:c.date||"",name:c.name||c.nom||c.event||"",nom:c.nom||"",type:c.type||c.discipline||c.category||c.race_type||c.kind||"",discipline:c.discipline||"",category:c.category||"",race_type:c.race_type||"",kind:c.kind||"",department:c.department||c.departement||c.dept||"",city:c.city||c.commune||c.town||c.location||"",dist:c.dist||c.distance||"",distance:c.distance||"",elo_mode:c.elo_mode||"",results:(Array.isArray(c.results)?c.results:[]).filter(function(a){return a&&validRunnerIds[a.id];}).map(function(a){return {id:a.id||null,time:a.time,rk:a.rk,pending:!!a.pending};})};
   });
 }
 function computeEloWorker(payload){
