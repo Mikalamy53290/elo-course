@@ -883,15 +883,36 @@ header.brand{width:calc(100% - 178px);max-width:1100px;margin:0 0 0 178px;paddin
     </div>
   </section>
   <section class="home-news-static" aria-label="Actualités récentes" style="margin:14px 0 20px;padding:16px 18px;border:1px solid #e58a32;border-radius:14px;background:#172b3d;color:#f1f5f9">
-    <p style="margin:0 0 6px;color:#ffc18e;font-size:12px;font-weight:900;letter-spacing:.1em">À LA UNE · ACTUALITÉS ELO COURSE</p>
-    <h2 style="margin:0 0 10px;color:#ffad5c">Les dernières nouvelles des courses locales</h2>
-    <ul style="margin:0;padding-left:20px;line-height:1.8">
-      <li><a href="/actualites/agenda-running-sarthe-mayenne-maine-et-loire-decembre-2026">Le calendrier des courses de décembre en Sarthe, Mayenne et Maine-et-Loire</a></li>
-      <li><a href="/actualites/maine-et-loire-cross-es-haut-anjou-segre-decembre-2026">Le Cross de l’ES Haut Anjou à Segré</a></li>
-      <li><a href="/actualites/sarthe-guecel-yard-course-solidaire-guecelard-novembre-2026">La première édition du Guécé’yard à Guécélard</a></li>
+    <p style="margin:0 0 6px;color:#ffc18e;font-size:12px;font-weight:900;letter-spacing:.1em">À LA UNE · 49 · 53 · 72</p>
+    <h2 style="margin:0 0 10px;color:#ffad5c">Les actualités des courses près de chez vous</h2>
+    <ul id="homeLatestNews" style="margin:0;padding-left:20px;line-height:1.8">
+      <li><a href="/actualites">Chargement des dernières actualités…</a></li>
     </ul>
-    <p style="margin:10px 0 0"><a href="/actualites" style="display:inline-block;padding:9px 13px;border-radius:8px;background:#f08a32;color:#21150c;text-decoration:none;font-weight:900">Toutes les actualités →</a></p>
+    <p style="margin:10px 0 0"><a href="/actualites" style="display:inline-block;padding:9px 13px;border-radius:8px;background:#f08a32;color:#21150c;text-decoration:none;font-weight:900">Lire les actualités →</a></p>
   </section>
+  <script>
+  (function(){
+    var list=document.getElementById("homeLatestNews");
+    if(!list)return;
+    fetch("/api/editorial-news",{headers:{"Accept":"application/json"}})
+      .then(function(response){if(!response.ok)throw new Error("Actualités indisponibles");return response.json();})
+      .then(function(items){
+        if(!Array.isArray(items))throw new Error("Format des actualités invalide");
+        var latest=items.filter(function(item){return item&&item.slug&&item.title&&item.published!==false;})
+          .sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""));})
+          .slice(0,3);
+        if(!latest.length){list.innerHTML="<li><a href='/actualites'>Consulter toutes les actualités</a></li>";return;}
+        list.replaceChildren();
+        latest.forEach(function(item){
+          var li=document.createElement("li"),a=document.createElement("a");
+          a.href="/actualites/"+encodeURIComponent(item.slug);
+          a.textContent=item.title;
+          li.appendChild(a);list.appendChild(li);
+        });
+      })
+      .catch(function(){list.innerHTML="<li><a href='/actualites'>Retrouver toutes les actualités sur ELO COURSE</a></li>";});
+  })();
+  </script>
   <section class="seo-answers" aria-label="Questions fréquentes sur ELO COURSE">
     <h2>Comment fonctionne le classement Elo des coureurs ?</h2>
     <p>Le classement Elo est un indicateur de niveau relatif. Il évolue en fonction des résultats enregistrés et permet de comparer les performances des coureurs au sein du périmètre couvert par ELO COURSE. <a href="/rubrique/classement">Consulter le classement ELO des coureurs</a>. Il complète les chronos : deux coureurs peuvent avoir des temps différents selon la distance ou le parcours, tandis que le classement Elo cherche à situer leur niveau sportif à partir de leurs résultats en compétition.</p>
