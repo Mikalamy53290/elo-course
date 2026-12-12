@@ -860,10 +860,9 @@ function applyPublicRunnerStyle(runnerId){
   var frames=["frame-depart-72","frame-depart-53","frame-depart-49","frame-loire-blue","frame-podium-gold","frame-trail-cyan","frame-chrono-flame","frame-sprint-bolt","frame-royal-crown","frame-legend-prism"];
   var frameMap={frame_depart_72:"frame-depart-72",frame_depart_53:"frame-depart-53",frame_depart_49:"frame-depart-49",frame_loire_blue:"frame-loire-blue",frame_podium_gold:"frame-podium-gold",frame_trail_cyan:"frame-trail-cyan",frame_chrono_flame:"frame-chrono-flame",frame_sprint_bolt:"frame-sprint-bolt",frame_royal_crown:"frame-royal-crown",frame_legend_prism:"frame-legend-prism"};
   var targets=[];
+  // Cadre et badge : grande photo de la page profil uniquement.
   if(S.view==="me"&&String(S.me)===key)targets=targets.concat(Array.from(document.querySelectorAll("#v-me .pf-hero .pf-avatar")));
   if(S.view==="rank"&&String(S.publicProfile)===key)targets=targets.concat(Array.from(document.querySelectorAll("#v-rank .pf-hero .pf-avatar")));
-  if(String(linkedRunner)===key)targets=targets.concat(Array.from(document.querySelectorAll("#topinfo .top-account-frame-wrap")));
-  targets.forEach(function(target){
     frames.forEach(function(c){target.classList.remove(c);});
     if(frameMap[data.frame_id])target.classList.add(frameMap[data.frame_id]);
   });
@@ -884,8 +883,8 @@ function loadPublicRunnerStyle(runnerId){
     if(res.error){delete publicStyleCache[key];console.warn("Style public ELOCOINS indisponible",res.error);return;}
     publicStyleData[key]=res.data||{};
     var activeStyleProfile=S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:S.publicProfile);
-    if((S.view==="rank"||S.view==="me"||S.view==="accueil")&&String(activeStyleProfile)===key)applyPublicRunnerStyle(key);
-  }).catch(function(err){delete publicStyleCache[key];console.warn("Style public ELOCOINS",err);});
+    var activeStyleProfile=S.view==="me"?S.me:S.publicProfile;
+    if((S.view==="rank"||S.view==="me")&&String(activeStyleProfile)===key)applyPublicRunnerStyle(key);
 }
 
 function formatTime(t){var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.round(t%60);if(s===60){s=0;m++}return (h? h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
@@ -1365,8 +1364,8 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   else if(S.view==="organizer")$("#v-organizer").innerHTML=organizerHTML();
   else if(S.view==="upcoming")$("#v-upcoming").innerHTML=upcomingHTML();
   var styleRunnerId=S.view==="me"?S.me:(S.view==="accueil"?linkedRunner:S.publicProfile);
-  if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"||S.view==="accueil"))loadPublicRunnerStyle(styleRunnerId);
-  ["accueil","rank","races","newsadmin","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=$("#v-"+v);if(sec)sec.classList.toggle("on",v===S.view)});
+   var styleRunnerId=S.view==="me"?S.me:S.publicProfile;
+   if(styleRunnerId&&!S.testPreview&&(S.view==="rank"||S.view==="me"))loadPublicRunnerStyle(styleRunnerId);
   var homeBack=document.getElementById("global-home-wrap");if(homeBack)homeBack.hidden=(S.view==="accueil");var adminNav=document.getElementById("nav-admin");if(adminNav)adminNav.hidden=!S.admin;var adminEntry=document.getElementById("admin-entry");if(adminEntry){var canEnterAdmin=!!(authUser&&authUser.id===ADMIN_AUTH_USER_ID&&linkedRunner);adminEntry.hidden=!canEnterAdmin;adminEntry.textContent=S.admin?"Mode visiteur":"Espace administrateur";adminEntry.setAttribute("aria-label",adminEntry.textContent);}
   document.querySelectorAll(".nav button").forEach(function(b){b.setAttribute("aria-current",b.dataset.v===S.view?"true":"false")});
   var activeProfile=S.publicProfile||(S.view==="me"?S.me:null);if(activeProfile)loadSocial(activeProfile);if(S.admin&&(S.view==="races"||S.view==="newsadmin")&&!editorialNewsAdminLoading&&!editorialNewsAdminCache.length){editorialNewsAdminLoading=true;fetch("/api/editorial-news").then(function(r){if(!r.ok)throw new Error("Chargement des articles impossible");return r.json();}).then(function(items){editorialNewsAdminCache=Array.isArray(items)?items:[];render();}).catch(function(err){console.warn(err);}).finally(function(){editorialNewsAdminLoading=false;});}if(S.admin&&S.view==="races"){var pendingBox=document.getElementById("pendingaccounts");if(pendingBox&&pendingAccountsLoaded&&pendingAccountsHtml)pendingBox.innerHTML=pendingAccountsHtml;else if(!pendingAccountsLoaded)loadPendingAccounts();}
