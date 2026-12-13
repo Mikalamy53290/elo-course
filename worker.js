@@ -1454,7 +1454,7 @@ async function routeSEO(request, env) {
   if (!race || (!hasResults && !isUpcoming)) return new Response("Course introuvable",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
   const consentedIds=await getConsentIds();
   const byId=new Map(publicRunners(data).map(r=>[String(r.id),r]));
-  const results=(race.results||[]).filter(x=>!x.pending).slice().sort((a,b)=>(Number(a.rk)||999999)-(Number(b.rk)||999999));
+  const results=(race.results||[]).filter(Boolean).slice().sort((a,b)=>(Number(a.rk)||999999)-(Number(b.rk)||999999));
   const raceDistanceKm=distanceKm(race.dist);
   const raceYear=race.date?String(race.date).slice(0,4):"";
   const isMaineLibre = String(race.id) === "mws0hb9ed72c";
@@ -1493,7 +1493,8 @@ async function routeSEO(request, env) {
     : "";
   // Les classements officiels publiés par les organisateurs sont affichés nominativement.
   // Une demande de retrait peut être adressée à ELO COURSE via la page de contact.
-  const publicResultRows=results.map(x=>{const r=byId.get(String(x.id));if(!r||!validName(r.name))return "";const name=esc(r.name);const pace=racePace(x.time,raceDistanceKm),speed=raceSpeed(x.time,raceDistanceKm);return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+name+(fmtTime(x.time)?' · <span class="race-time">'+esc(fmtTime(x.time))+'</span>':'')+(pace?'<span class="race-pace">'+esc(pace)+'</span>':'')+(speed?'<span class="race-speed">'+esc(speed)+'</span>':'')+'</li>';}).filter(Boolean);
+  const resultRunnerName=x=>{const r=x.id!=null?byId.get(String(x.id)):null;return r&&validName(r.name)?r.name:(x.pendingName&&validName(x.pendingName)?x.pendingName:"");};
+  const publicResultRows=results.map(x=>{const rawName=resultRunnerName(x);if(!rawName)return "";const name=esc(rawName);const pace=racePace(x.time,raceDistanceKm),speed=raceSpeed(x.time,raceDistanceKm);return '<li>'+(x.rk?'<strong>'+esc(x.rk)+'e</strong> · ':'')+name+(fmtTime(x.time)?' · <span class="race-time">'+esc(fmtTime(x.time))+'</span>':'')+(pace?'<span class="race-pace">'+esc(pace)+'</span>':'')+(speed?'<span class="race-speed">'+esc(speed)+'</span>':'')+'</li>';}).filter(Boolean);
   const resultList=results.map(x=>{
     const r=byId.get(String(x.id));
     const name=r&&validName(r.name)?esc(r.name):'<span>Nom non disponible</span>';
