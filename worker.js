@@ -529,6 +529,23 @@ const EDITORIAL_NEWS = [
     ]
   },
   {
+    slug:"mayenne-nuille-sur-vicoin-resultats-2026",
+    date:"2026-12-13",
+    department:"Mayenne",
+    title:"Résultats de la course nature de Nuillé-sur-Vicoin 2026 : 8,9 km",
+    description:"Consultez les résultats de la course nature de Nuillé-sur-Vicoin du 13 décembre 2026 : 960 résultats publiés sur 8,9 km.",
+    headings:["Le classement de Nuillé-sur-Vicoin est disponible","960 résultats publiés sur 8,9 km","Une course nature en Mayenne"],
+    paragraphs:[
+      "La course nature de Nuillé-sur-Vicoin s’est déroulée le dimanche 13 décembre 2026 en Mayenne. Le classement est maintenant disponible sur ELO COURSE.",
+      "L’épreuve proposait un parcours de 8,9 kilomètres. Le classement publié rassemble 960 résultats, avec les places et les chronos disponibles pour retrouver sa performance.",
+      "La fiche permet de consulter le classement complet et de rechercher un coureur par son nom. Les résultats intégrés sur ELO COURSE contribuent au suivi des performances et au classement ELO.",
+      "ELO COURSE référence les résultats des courses sur route et des courses nature en Mayenne (53), Sarthe (72) et Maine-et-Loire (49)."
+    ],
+    sources:[
+      {label:"Résultats de la course nature de Nuillé-sur-Vicoin 2026 – 8,9 km",url:"https://elo-course.eu/course/nuille-sur-vicoin--mxlzqr7qnmn4"}
+    ]
+  },
+  {
     slug:"mayenne-foulees-gorronnaises-mars-2027",
     date:"2026-12-09",
     department:"Mayenne",
@@ -793,8 +810,8 @@ const EDITORIAL_NEWS = [
         "url": "https://elo-course.eu/rubrique/classement"
       }
     ]
-  },
-  }];
+  }
+];
 const EDITORIAL_RUNNING_PHOTOS = [
   {url:"https://images.unsplash.com/photo-1667791275929-5701d83734c1?auto=format&fit=crop&w=1400&q=82",credit:"Photo d’illustration : coureurs en peloton sur route — Unsplash."},
   {url:"https://images.unsplash.com/photo-1778000291753-57f8abef4396?auto=format&fit=crop&w=1400&q=82",credit:"Photo d’illustration : participants d’une course sur route — Miguel A. Amutio / Unsplash."},
@@ -873,7 +890,9 @@ function editorialNewsArticle(item) {
   const paragraphs = item.paragraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
   const resultLinks = item.slug === "sarthe-corrida-saint-saturnin-decembre-2026"
     ? '<section class="story-sources"><h2>Consulter les classements</h2><ul><li><a href="/course/corrida-nature--mxlvpq27snu5">Résultats du 5 km · 199 résultats publiés</a></li><li><a href="/course/corrida-nature--mxlvhcz7on2t">Résultats du 10 km · 394 résultats publiés</a></li></ul></section>'
-    : "";
+    : item.slug === "mayenne-nuille-sur-vicoin-resultats-2026"
+      ? '<section class="story-sources"><h2>Consulter le classement</h2><ul><li><a href="/course/nuille-sur-vicoin--mxlzqr7qnmn4">Résultats · 8,9 km · 960 résultats publiés</a></li></ul></section>'
+      : "";
   const content = '<article class="story-card"><div class="story-meta"><span>Résultats de course</span><span>' + esc(item.department) + '</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
     imageFigure + '<div class="story-body">' + paragraphs + '</div>' + resultLinks + '<section class="story-sources"><h2>Sources et informations complémentaires</h2><ul>' + sources + '</ul></section>' +
     '<div class="story-actions"><a class="story-button" href="/actualites">Toutes les actualités</a><a class="story-button secondary" href="/rubrique/classement">Classement ELO</a></div></article>';
@@ -1440,9 +1459,10 @@ async function routeSEO(request, env) {
   const raceYear=race.date?String(race.date).slice(0,4):"";
   const isMaineLibre = String(race.id) === "mws0hb9ed72c";
   const isSaintSaturninCorrida = ["mxlvpq27snu5","mxlvhcz7on2t"].includes(String(race.id));
+  const isNuilleSurVicoin = String(race.id) === "mxlzqr7qnmn4";
   const raceName = String(race.name||"Course à pied").trim();
-  const raceTitleName = isSaintSaturninCorrida ? "Corrida Nature de Saint-Saturnin" : (raceName.replace(/\s*\([^)]*\)\s*$/, "").trim() || raceName);
-  const raceCity = isSaintSaturninCorrida ? "Saint-Saturnin" : String(race.city||race.commune||race.town||race.location||"").trim();
+  const raceTitleName = isSaintSaturninCorrida ? "Corrida Nature de Saint-Saturnin" : (isNuilleSurVicoin ? "Course nature de Nuillé-sur-Vicoin" : (raceName.replace(/\s*\([^)]*\)\s*$/, "").trim() || raceName));
+  const raceCity = isSaintSaturninCorrida ? "Saint-Saturnin" : (isNuilleSurVicoin ? "Nuillé-sur-Vicoin" : String(race.city||race.commune||race.town||race.location||"").trim());
   const raceDepartment = String(race.department||race.departement||"").trim();
   const racePlaceLabel = raceCity || raceDepartment;
   const racePlaceText = raceCity
