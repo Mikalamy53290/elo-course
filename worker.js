@@ -1459,7 +1459,7 @@ async function routeSEO(request, env) {
   const raceYear=race.date?String(race.date).slice(0,4):"";
   const isMaineLibre = String(race.id) === "mws0hb9ed72c";
   const isSaintSaturninCorrida = ["mxlvpq27snu5","mxlvhcz7on2t"].includes(String(race.id));
-  const isNuilleSurVicoin = String(race.id) === "mxlzqr7qnmn4";
+  const isNuilleSurVicoin = ["mxlzqr7qnmn4","mxlzupveb859"].includes(String(race.id));
   const raceName = String(race.name||"Course à pied").trim();
   const raceTitleName = isSaintSaturninCorrida ? "Corrida Nature de Saint-Saturnin" : (isNuilleSurVicoin ? "Course nature de Nuillé-sur-Vicoin" : (raceName.replace(/\s*\([^)]*\)\s*$/, "").trim() || raceName));
   const raceCity = isSaintSaturninCorrida ? "Saint-Saturnin" : (isNuilleSurVicoin ? "Nuillé-sur-Vicoin" : String(race.city||race.commune||race.town||race.location||"").trim());
