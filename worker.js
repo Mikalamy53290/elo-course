@@ -512,21 +512,20 @@ const EDITORIAL_NEWS = [
   },
   {
     slug:"sarthe-corrida-saint-saturnin-decembre-2026",
-    date:"2026-12-09",
+    date:"2026-12-13",
     department:"Sarthe",
-    title:"La Corrida de Saint-Saturnin donne rendez-vous aux coureurs le 12 décembre",
-    description:"La Corrida de Saint-Saturnin est annoncée le samedi 12 décembre 2026 avec deux distances sur route : 5 km et 10 km.",
-    headings:["Deux distances au programme","Un rendez-vous du calendrier sarthois","Les informations pratiques"],
+    title:"Résultats de la Corrida Nature de Saint-Saturnin 2026 : 5 km et 10 km",
+    description:"Retrouvez les résultats de la Corrida Nature de Saint-Saturnin du 12 décembre 2026 : 199 résultats publiés sur 5 km et 394 sur 10 km.",
+    headings:["Les résultats du 5 km et du 10 km sont disponibles","Deux classements à consulter","La Corrida Nature en Sarthe"],
     paragraphs:[
-      "La Corrida de Saint-Saturnin figure parmi les prochains rendez-vous du calendrier sarthois. Le Comité départemental d’athlétisme annonce l’épreuve le samedi 12 décembre 2026, à Saint-Saturnin, au nord du Mans.",
-      "Deux formats sont proposés aux coureurs : un parcours de 5 kilomètres et une course de 10 kilomètres. Les deux distances permettent de réunir aussi bien les amateurs de courses courtes que les habitués du 10 km.",
-      "L’événement est référencé comme une course sur route par les calendriers spécialisés. Les horaires précis et les dernières modalités doivent être vérifiés auprès de l’organisateur, SLA 72, avant le déplacement.",
-      "Avec cette corrida, la Sarthe poursuit son calendrier de fin d’année avant le Cross du Houssay à Spay, puis la Christmas Run de Sablé-sur-Sarthe le 26 décembre. ELO COURSE continue de mettre en avant les rendez-vous des trois départements suivis : Sarthe, Mayenne et Maine-et-Loire."
+      "La Corrida Nature de Saint-Saturnin s’est déroulée le samedi 12 décembre 2026 en Sarthe. Les classements des deux distances sont maintenant disponibles sur ELO COURSE.",
+      "Le 5 km compte 199 résultats publiés et le 10 km en compte 394. Les coureurs peuvent consulter leur place, retrouver les chronos disponibles et vérifier les performances enregistrées.",
+      "Chaque distance dispose de sa propre fiche de résultats. Les classements sont accessibles directement depuis cette actualité, sans avoir à rechercher séparément les deux épreuves.",
+      "ELO COURSE rassemble les résultats des courses sur route et des courses nature organisées en Sarthe (72), Mayenne (53) et Maine-et-Loire (49). Les résultats validés contribuent au suivi des performances et au classement ELO."
     ],
     sources:[
-      {label:"Comité Sarthe Athlétisme – événement Corrida de Saint-Saturnin",url:"https://comite72athletisme.sportsregions.fr/running-s16041/course-sur-route-d4852/evenements?type_id=1"},
-      {label:"Corrida de Noël – fiche événement et distances 5 km / 10 km",url:"https://fr.milesrepublic.com/event/corrida-de-noel-4071"},
-      {label:"Calendrier Chronoplace – Corrida de Noël à Saint-Saturnin",url:"https://www.chronoplace.fr/calendrier"}
+      {label:"Résultats du 5 km – Corrida Nature de Saint-Saturnin 2026",url:"https://elo-course.eu/course/corrida-nature--mxlvpq27snu5"},
+      {label:"Résultats du 10 km – Corrida Nature de Saint-Saturnin 2026",url:"https://elo-course.eu/course/corrida-nature--mxlvhcz7on2t"}
     ]
   },
   {
@@ -871,8 +870,11 @@ function editorialNewsArticle(item) {
   const storyCredit = item.imageCredit || editorialVisualCredit(item);
   const imageFigure = '<figure class="story-hero-image"><img src="' + esc(storyImage) + '" alt="' + esc(storyAlt) + '" loading="eager"><figcaption>' + esc(storyCredit) + '</figcaption></figure>';
   const paragraphs = item.paragraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
-  const content = '<article class="story-card"><div class="story-meta"><span>Compte rendu</span><span>' + esc(item.department) + '</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
-    imageFigure + '<div class="story-body">' + paragraphs + '</div><section class="story-sources"><h2>Sources et informations complémentaires</h2><ul>' + sources + '</ul></section>' +
+  const resultLinks = item.slug === "sarthe-corrida-saint-saturnin-decembre-2026"
+    ? '<section class="story-sources"><h2>Consulter les classements</h2><ul><li><a href="/course/corrida-nature--mxlvpq27snu5">Résultats du 5 km · 199 résultats publiés</a></li><li><a href="/course/corrida-nature--mxlvhcz7on2t">Résultats du 10 km · 394 résultats publiés</a></li></ul></section>'
+    : "";
+  const content = '<article class="story-card"><div class="story-meta"><span>Résultats de course</span><span>' + esc(item.department) + '</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
+    imageFigure + '<div class="story-body">' + paragraphs + '</div>' + resultLinks + '<section class="story-sources"><h2>Sources et informations complémentaires</h2><ul>' + sources + '</ul></section>' +
     '<div class="story-actions"><a class="story-button" href="/actualites">Toutes les actualités</a><a class="story-button secondary" href="/rubrique/classement">Classement ELO</a></div></article>';
   return newsSubpageShell({eyebrow:"Actualité locale · Compte rendu",title:item.title,subtitle:item.description,meta:item.department+" · "+dateFR(item.date),content});
 }
@@ -1436,9 +1438,10 @@ async function routeSEO(request, env) {
   const raceDistanceKm=distanceKm(race.dist);
   const raceYear=race.date?String(race.date).slice(0,4):"";
   const isMaineLibre = String(race.id) === "mws0hb9ed72c";
+  const isSaintSaturninCorrida = ["mxlvpq27snu5","mxlvhcz7on2t"].includes(String(race.id));
   const raceName = String(race.name||"Course à pied").trim();
-  const raceTitleName = raceName.replace(/\s*\([^)]*\)\s*$/, "").trim() || raceName;
-  const raceCity = String(race.city||race.commune||race.town||race.location||"").trim();
+  const raceTitleName = isSaintSaturninCorrida ? "Corrida Nature de Saint-Saturnin" : (raceName.replace(/\s*\([^)]*\)\s*$/, "").trim() || raceName);
+  const raceCity = isSaintSaturninCorrida ? "Saint-Saturnin" : String(race.city||race.commune||race.town||race.location||"").trim();
   const raceDepartment = String(race.department||race.departement||"").trim();
   const racePlaceLabel = raceCity || raceDepartment;
   const racePlaceText = raceCity
@@ -1481,8 +1484,8 @@ async function routeSEO(request, env) {
     ? String(winnerRunner.name)
     : (Number(winnerResult?.rk)===1?"Le premier classé":"Le meilleur résultat disponible");
   const winnerTime=winnerResult?fmtTime(winnerResult.time):"";
-  const resultIntro="L’épreuve "+raceName+" a eu lieu le "+(raceDateLabel||"à la date indiquée")+racePlaceText+(race.dist?" sur "+race.dist:"")+". "+results.length.toLocaleString("fr-FR")+" participant(s) classé(s) figurent sur cette fiche. "+(winnerTime?(winnerLabel+" a réalisé "+winnerTime+"."):"Les chronos disponibles sont présentés dans le classement ci-dessous.")+" Les résultats validés alimentent le classement ELO COURSE.";
-  const resultHeading="Résultats "+raceName+(raceYear?" "+raceYear:"")+racePlaceH1+raceDisambiguator;
+  const resultIntro="La "+raceTitleName+" a eu lieu le "+(raceDateLabel||"à la date indiquée")+racePlaceText+(race.dist?" sur "+race.dist:"")+". "+results.length.toLocaleString("fr-FR")+" participant(s) classé(s) figurent sur cette fiche. "+(winnerTime?(winnerLabel+" a réalisé "+winnerTime+"."):"Les chronos disponibles sont présentés dans le classement ci-dessous.")+" Les résultats validés alimentent le classement ELO COURSE.";
+  const resultHeading="Résultats "+raceTitleName+(raceYear?" "+raceYear:"")+racePlaceH1+raceDisambiguator;
   const pageSize=results.length>1000?200:100;
   const resultRows=resultList?'<div class="race-runner-search"><label for="race-runner-search-input">Rechercher un coureur dans ce classement</label><div class="race-runner-search-line"><input id="race-runner-search-input" type="search" placeholder="Nom ou prénom du coureur" autocomplete="off"><button type="button" id="race-runner-search-go">Rechercher</button></div><p id="race-runner-search-status" aria-live="polite">Tape le nom ou le prénom pour retrouver directement sa place.</p></div><div class="race-pagination" data-page-size="'+pageSize+'"><button type="button" data-page-prev disabled>← Précédent</button><span data-page-status>Page 1</span><label>Aller au rang <input type="number" min="1" max="'+results.length+'" value="1" data-rank-input></label><button type="button" data-rank-go>Voir</button><button type="button" data-page-next>Suivant →</button></div><ol class="race-ranking-list">'+resultList+'</ol><div class="race-pagination race-pagination-bottom" data-page-size="'+pageSize+'"><button type="button" data-page-prev disabled>← Précédent</button><span data-page-status>Page 1</span><label>Aller au rang <input type="number" min="1" max="'+results.length+'" value="1" data-rank-input></label><button type="button" data-rank-go>Voir</button><button type="button" data-page-next>Suivant →</button></div><script>(()=>{const start=()=>{const list=document.querySelector(".race-ranking-list");if(!list||list.dataset.paginated)return;list.dataset.paginated="1";const rows=Array.from(list.querySelectorAll(":scope > li"));const size=Number(document.querySelector(".race-pagination").dataset.pageSize)||100;const pages=Math.max(1,Math.ceil(rows.length/size));let page=0;const controls=Array.from(document.querySelectorAll(".race-pagination"));const searchInput=document.getElementById("race-runner-search-input"),searchStatus=document.getElementById("race-runner-search-status");const normalize=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");const searchRunner=()=>{const q=normalize(searchInput?.value);if(!q){if(searchStatus)searchStatus.textContent="Saisis un nom ou un prénom pour lancer la recherche.";searchInput?.focus();return}const terms=q.split(" ");const found=rows.findIndex(row=>{const txt=normalize(row.textContent);return terms.every(term=>txt.includes(term))});if(found<0){if(searchStatus)searchStatus.textContent="Aucun coureur trouvé dans ce classement. Vérifie l’orthographe.";return}page=Math.floor(found/size);show();const row=rows[found];if(searchStatus){const rank=row.querySelector("strong")?.textContent.trim(),name=row.querySelector("a, span:not(.race-time):not(.race-pace):not(.race-speed)")?.textContent.trim(),time=row.querySelector(".race-time")?.textContent.trim(),pace=row.querySelector(".race-pace")?.textContent.trim(),speed=row.querySelector(".race-speed")?.textContent.trim();const details=[rank,name,time,pace,speed].filter(Boolean).join(" · ");searchStatus.textContent="Trouvé : "+details+" · rang "+(found+1)+"."; }row.scrollIntoView({behavior:"smooth",block:"center"});row.style.outline="2px solid #f59e0b";row.style.borderRadius="8px";setTimeout(()=>{row.style.outline="";},2600)};document.getElementById("race-runner-search-go")?.addEventListener("click",searchRunner);searchInput?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchRunner()}});const show=()=>{rows.forEach((row,i)=>{row.hidden=i<page*size||i>=(page+1)*size});controls.forEach(c=>{const status=c.querySelector("[data-page-status]"),prev=c.querySelector("[data-page-prev]"),next=c.querySelector("[data-page-next]"),input=c.querySelector("[data-rank-input]");if(status)status.textContent="Page "+(page+1)+" / "+pages+" · "+Math.min(rows.length,page*size+1)+" à "+Math.min(rows.length,(page+1)*size);if(prev)prev.disabled=page===0;if(next)next.disabled=page>=pages-1;if(input)input.value=String(page*size+1)});};controls.forEach(c=>{c.querySelector("[data-page-prev]")?.addEventListener("click",()=>{page=Math.max(0,page-1);show();list.scrollIntoView({behavior:"smooth",block:"start"})});c.querySelector("[data-page-next]")?.addEventListener("click",()=>{page=Math.min(pages-1,page+1);show();list.scrollIntoView({behavior:"smooth",block:"start"})});c.querySelector("[data-rank-go]")?.addEventListener("click",()=>{const n=Number(c.querySelector("[data-rank-input]")?.value||1);if(Number.isFinite(n)&&n>=1&&n<=rows.length){page=Math.min(pages-1,Math.floor((n-1)/size));show();list.scrollIntoView({behavior:"smooth",block:"start"})}})});show();document.getElementById("race-results")?.scrollIntoView({behavior:"instant",block:"start"})};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start()})();</script>':'<p class="race-empty">Les résultats de cette épreuve sont comptabilisés, mais aucune identité de participant n’est actuellement publiée sur cette fiche.</p>';
   const body=isUpcoming
@@ -1492,7 +1495,7 @@ async function routeSEO(request, env) {
   const eventSchema = {
     "@context":"https://schema.org",
     "@type":"SportsEvent",
-    "name":race.name||"Course à pied",
+    "name":raceTitleName||"Course à pied",
     ...(race.date?{"startDate":String(race.date).slice(0,10)}:{}),
     "eventStatus":isUpcoming?"https://schema.org/EventScheduled":"https://schema.org/EventCompleted",
     "url":raceUrl,
