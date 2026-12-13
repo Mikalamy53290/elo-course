@@ -1039,9 +1039,13 @@ function ensureRaceCitiesLoaded(){
   return raceCitiesLoading;
 }
 function getRaceListIndex(){
+  // Reconstruire l'index des coureurs à chaque accès : S.runners peut être modifié
+  // en place alors que le cache des courses reste valide.
+  var byId=Object.create(null);
+  S.runners.forEach(function(r){byId[String(r.id)]=r;});
+  window.eloRunnerIndex=byId;
   if(raceListCache&&raceListCacheRaces===S.races&&raceListCacheRunners===S.runners)return raceListCache;
-  var byId=Object.create(null),groups=Object.create(null),names=[],normalizedNames=[],seenNames=Object.create(null);
-  S.runners.forEach(function(r){byId[r.id]=r;});window.eloRunnerIndex=byId;
+  var groups=Object.create(null),names=[],normalizedNames=[],seenNames=Object.create(null);
   for(var i=S.races.length-1;i>=0;i--){var c=S.races[i],key=norm(c.event||c.name)+'|'+String(c.date||'');(groups[key]=groups[key]||[]).push(c);var name=String(c.name||'');if(name&&!seenNames[name]){seenNames[name]=1;names.push(name);normalizedNames.push(norm(name).trim());}}
   var list=Object.keys(groups).map(function(k){return groups[k];});
   var indexed=list.map(function(items){var title=items[0].event||items[0].name;return {items:items,title:title,haystack:raceResultSearchText(items,title,byId)};});
