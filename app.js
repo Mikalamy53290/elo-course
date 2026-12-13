@@ -2336,7 +2336,18 @@ document.addEventListener("click",function(e){
   if(a==='home-racedepartment'){window.raceDept=v;window.raceListLimit=30;S.open=null;S.view='races';S.publicProfile=null;render();window.scrollTo(0,0);return;}
   if(a==='loadmoreraces'){window.raceListLimit=Math.max(30,Number(v)||30);var y=window.scrollY||0;render();requestAnimationFrame(function(){window.scrollTo(0,y);});return;}
   if(a==='homerace'){
-    S.open=v;S.view='races';S.publicProfile=null;render();window.scrollTo(0,0);return;
+    var targetRace=S.races.filter(function(c){return String(c.id)===String(v);})[0];
+    if(targetRace){
+      S.open=targetRace.id;
+      var targetDept=raceDepartment(targetRace);
+      window.raceDept=targetDept==='Non renseigné'?'Tous':targetDept;
+      window.raceListLimit=100000;
+    }else{
+      S.open=null;
+      window.raceDept='Tous';
+      window.raceListLimit=30;
+    }
+    S.view='races';S.publicProfile=null;render();window.scrollTo(0,0);return;
   }
   if(a==='org_signup'||a==='org_login'){
     (async function(){
