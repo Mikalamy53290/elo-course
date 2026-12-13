@@ -1450,7 +1450,7 @@ async function routeSEO(request, env) {
   const race=(data.races||[]).find(r=>String(r.id)===id);
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
   const hasResults = !!(race && (race.results||[]).some(x=>!x.pending));
-  const isUpcoming = !!(race && race.date && String(race.date).slice(0,10) >= today);
+  const isUpcoming = !!(race && race.date && String(race.date).slice(0,10) >= today && !hasResults);
   if (!race || (!hasResults && !isUpcoming)) return new Response("Course introuvable",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
   const consentedIds=await getConsentIds();
   const byId=new Map(publicRunners(data).map(r=>[String(r.id),r]));
