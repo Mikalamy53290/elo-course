@@ -563,6 +563,7 @@ const EDITORIAL_NEWS = [
       {label:"Fiche 10 km de Sargé 2027 – distances et horaires",url:"https://www.le-sportif.com/calendrier/232510/10-km-de-sarge-2027-sarge-les-le-mans/course-a-pied-sur-route/"},
       {label:"Calendrier du 10 km de Sargé – UA Sargé",url:"https://twende.fr/courses/4fa664b6-bf6a-48d8-ace0-be177b9e55f2"}
     ]
+  },
   {
     "slug": "guide-classement-elo",
     "date": "2026-12-12",
