@@ -1237,9 +1237,9 @@ function upcomingHTML(){
   h+='<div class="upcoming-list">'+items.map(function(c){
     var dateLabel=c.race_date?new Date(String(c.race_date).slice(0,10)+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Date à préciser';
     var dateStatus=c.is_editorial&&c.date_status==='estimated'?'<span class="chip upcoming-date-estimated">Date prévisionnelle · à confirmer</span>':'';
-    var sourceLink=c.is_editorial&&c.source_url&&/^https:\/\//i.test(c.source_url)?'<a class="ghost" href="'+esc(c.source_url)+'" target="_blank" rel="noopener noreferrer">Source du calendrier ↗</a>':'';
+    var sourceLink=c.source_url&&/^https:\/\//i.test(c.source_url)?'<a class="ghost" href="'+esc(c.source_url)+'" target="_blank" rel="noopener noreferrer">Consulter la source ↗</a>':'';
     var discipline=c.discipline==='route'?'Courses sur route':c.discipline==='nature'?'Courses nature':c.discipline==='trail'?'Trail':'Discipline à préciser';
-    var registration=c.registration_url&&/^https:\/\//i.test(c.registration_url)?'<a class="btn gem-primary upcoming-register-link" href="'+esc(c.registration_url)+'" data-upcoming-embed="1">Consulter la page de la course ↗</a>':'';
+    var registration=c.registration_url&&/^https:\/\//i.test(c.registration_url)?'<a class="btn gem-primary upcoming-register-link" href="'+esc(c.registration_url)+'" target="_blank" rel="noopener noreferrer">Lien d’inscription ↗</a>':'<span class="upcoming-no-registration" role="note">Inscription non communiquée</span>';
     var posterSrc=c.poster_url&&/^https:\/\//i.test(c.poster_url)?c.poster_url:null;var poster=posterSrc?'<img class="upcoming-poster" style="display:block;width:100%;max-height:250px;object-fit:contain;border-radius:14px;background:#0B1724;margin:0 0 12px" src="'+esc(posterSrc)+'" alt="Affiche '+esc(c.race_name||'la course')+'" loading="lazy">':'';var adminPoster=S.admin&&!c.is_editorial?'<label style="display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px dashed var(--line);border-radius:10px;font-weight:700;cursor:pointer;margin:0 0 10px">＋ Ajouter / changer l’affiche<input type="file" data-upcoming-poster="'+esc(c.id)+'" accept="image/jpeg,image/png,image/webp" style="max-width:180px;font-size:12px"></label>':'';
     var subject=encodeURIComponent('Signalement annonce ELO COURSE : '+(c.race_name||''));
     var body=encodeURIComponent('Bonjour,\n\nJe souhaite signaler une annonce publiée dans ELO COURSE.\nCourse : '+(c.race_name||'')+'\nDate : '+(c.race_date||'')+'\nDépartement : '+(c.department||'')+'\nMotif du signalement :\n\nMerci.');
@@ -1350,7 +1350,26 @@ async function loadUpcomingCourses(){
     if(results[1].error)throw results[1].error;
     var organizerItems=results[0].data||[];
     var editorialItems=(results[1].data||[]).map(function(c){return Object.assign({},c,{is_editorial:true});});
-    upcomingCourses=organizerItems.concat(editorialItems).sort(function(a,b){return String(a.race_date||'').localeCompare(String(b.race_date||''));});
+    // Déduplique les annonces issues des deux calendriers sans toucher aux données en base.
+    // Une même épreuve peut avoir plusieurs distances : elles sont regroupées sur une seule fiche.
+    var mergedByEvent={};
+    organizerItems.concat(editorialItems).forEach(function(c){
+      function keyPart(v){return String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+      var key=[c.race_date||'',keyPart(c.department),keyPart(c.location||c.city||c.commune),keyPart(c.race_name)].join('|');
+      if(!mergedByEvent[key]){mergedByEvent[key]=Object.assign({},c);return;}
+      var current=mergedByEvent[key],incoming=c;
+      // Priorité à une page d'inscription réelle, puis à l'annonce organisateur.
+      function score(x){return (x.registration_url&&/^https:\\/\\//i.test(x.registration_url)?100:0)+(!x.is_editorial?10:0)+(x.poster_url?3:0)+(x.description?1:0);}
+      var primary=score(incoming)>score(current)?incoming:current,secondary=primary===incoming?current:incoming;
+      var combined=Object.assign({},secondary,primary);
+      ['registration_url','source_url','poster_url','organization_name','description','distance','location','city','commune'].forEach(function(field){
+        if(!combined[field])combined[field]=secondary[field]||primary[field]||null;
+      });
+      var distances=[current.distance,incoming.distance].filter(Boolean).map(function(v){return String(v).trim();}).filter(function(v,i,a){return a.indexOf(v)===i;});
+      if(distances.length)combined.distance=distances.join(' · ');
+      mergedByEvent[key]=combined;
+    });
+    upcomingCourses=Object.keys(mergedByEvent).map(function(k){return mergedByEvent[k];}).sort(function(a,b){return String(a.race_date||'').localeCompare(String(b.race_date||''));});
     if(S.view==='upcoming')render();
   }catch(e){
     console.warn('Courses à venir non chargées :',e.message);
