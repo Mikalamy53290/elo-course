@@ -1,5 +1,5 @@
 -- Ne jamais exposer les métriques d'un coureur sans consentement via l'API publique SEO.
--- La fonction publique ne renvoie désormais que les lignes dont le consentement est explicite.
+-- La fonction publique du cache ne renvoie que les lignes dont le consentement est explicite.
 create or replace function public.elo_seo_get_rank_cache()
 returns table(
   scope_key text,
@@ -56,8 +56,25 @@ as $function$
   order by s.scope_key, c.rank;
 $function$;
 
--- La liste des identifiants consentants sert uniquement au recalcul administratif du cache.
+-- Le Worker public utilise cette fonction pour n'afficher que les identités consentantes.
+-- Elle ne renvoie aucun nom, score ni résultat privé : uniquement les identifiants explicitement publiables.
 create or replace function public.elo_seo_public_runner_ids()
+returns table(runner_id text)
+language sql
+stable
+security definer
+set search_path to 'pg_catalog', 'public'
+as $function$
+  select distinct ra.runner_id::text
+  from public.runner_accounts ra
+  join public.runner_signup_private sp on sp.user_id = ra.user_id
+  where ra.status = 'approved'
+    and sp.publication_consent is true
+    and ra.runner_id is not null;
+$function$;
+
+-- Fonction séparée, réservée à l'administrateur, pour le recalcul du cache SEO.
+create or replace function public.elo_seo_admin_runner_ids()
 returns table(runner_id text)
 language plpgsql
 stable
@@ -79,5 +96,5 @@ begin
 end;
 $function$;
 
-revoke all on function public.elo_seo_public_runner_ids() from public, anon;
-grant execute on function public.elo_seo_public_runner_ids() to authenticated;
+revoke all on function public.elo_seo_admin_runner_ids() from public, anon;
+grant execute on function public.elo_seo_admin_runner_ids() to authenticated;
