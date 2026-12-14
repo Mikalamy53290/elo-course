@@ -111,7 +111,7 @@ async function getSections(env) {
 async function getUpcomingCourses() {
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
   const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
-  const baseUrl=SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
+  const baseUrl=SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,organization_name,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
   const editorialUrl=SUPABASE_URL + "/rest/v1/elo_editorial_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url,date_status,source_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
   const responses=await Promise.all([fetch(baseUrl,{headers}),fetch(editorialUrl,{headers})]);
   if (!responses[0].ok) throw new Error("Supabase upcoming courses HTTP " + responses[0].status);
@@ -1447,7 +1447,41 @@ async function routeSEO(request, env) {
       const registration=course.registration_url&&/^https:\/\//i.test(course.registration_url)?"<p><strong>Lien d’inscription :</strong><br><span style=\"display:block;overflow-wrap:anywhere;word-break:break-word;color:#f4f7fa\">"+esc(course.registration_url)+"</span><small class=\"muted\">Copiez ce lien et collez-le dans votre navigateur.</small></p>":"";
       const dateNote=course.is_editorial&&course.date_status==="estimated"?"<p><strong>Date prévisionnelle · à confirmer auprès de l’organisateur.</strong></p>":"";
       const source=course.is_editorial&&course.source_url&&/^https:\/\//i.test(course.source_url)?"<p><a href=\""+esc(course.source_url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Consulter le calendrier source ↗</a></p>":"";
-      const eventSchema = {"@context":"https://schema.org","@type":"SportsEvent","name":course.race_name||"Course à venir","startDate":String(course.race_date||"").slice(0,10),...(course.is_editorial&&course.date_status==="estimated"?{}:{eventStatus:"https://schema.org/EventScheduled"}),"url":SITE+upcomingPath(course),"description":(course.description||("Course à venir en "+(course.department||"Sarthe, Mayenne ou Maine-et-Loire")))+(course.is_editorial&&course.date_status==="estimated"?" Date prévisionnelle, à confirmer auprès de l’organisateur.":""),...(course.location?{location:{"@type":"Place","name":course.location}}:{}),...(course.poster_url&&/^https:\/\//i.test(course.poster_url)?{image:course.poster_url}:{})};
+      // Enrichissement ciblé des deux fiches signalées dans Search Console.
+      // Les lieux, organisateurs et liens sont confirmés par les sources officielles.
+      const verifiedEventDetails = {
+        "29954371-3dd6-4d97-bb45-3095fe7dee71": {
+          streetAddress:"Rue du Collège",
+          addressLocality:"Longué-Jumelles",
+          postalCode:"49160",
+          organizer:"Longué Run & Trail 49",
+          offerUrl:"https://www.timepulse.fr/evenements/voir/3529/corrida-de-longue-2026-longue-jumelles"
+        },
+        "d98a1f82-c54b-4982-8f58-4ee2c9d14123": {
+          streetAddress:"Route du Plessis, à hauteur de la place du 8-Mai-1945",
+          addressLocality:"La Meignanne",
+          postalCode:"49770",
+          organizer:"Association Course à pied La Meignanne",
+          offerUrl:"https://www.rondedenoel.com/"
+        }
+      };
+      const verifiedDetails = verifiedEventDetails[String(course.id)] || null;
+      const eventSchema = {
+        "@context":"https://schema.org",
+        "@type":"SportsEvent",
+        "name":course.race_name||"Course à venir",
+        "startDate":String(course.race_date||"").slice(0,10),
+        ...(verifiedDetails?{"endDate":String(course.race_date||"").slice(0,10)}:{}),
+        ...(course.is_editorial&&course.date_status==="estimated"?{}:{eventStatus:"https://schema.org/EventScheduled"}),
+        "url":SITE+upcomingPath(course),
+        "description":(course.description||("Course à venir en "+(course.department||"Sarthe, Mayenne ou Maine-et-Loire")))+(course.is_editorial&&course.date_status==="estimated"?" Date prévisionnelle, à confirmer auprès de l’organisateur.":""),
+        ...(course.location?{location:{"@type":"Place","name":course.location,...(verifiedDetails?{"address":{"@type":"PostalAddress","streetAddress":verifiedDetails.streetAddress,"addressLocality":verifiedDetails.addressLocality,"postalCode":verifiedDetails.postalCode,"addressCountry":"FR"}}:{})}}:{}),
+        ...(verifiedDetails?{
+          "organizer":{"@type":"Organization","name":verifiedDetails.organizer},
+          "offers":{"@type":"Offer","url":verifiedDetails.offerUrl,"availability":"https://schema.org/SoldOut"}
+        }:{}),
+        ...(course.poster_url&&/^https:\/\//i.test(course.poster_url)?{image:course.poster_url}:{})
+      };
       const schemaScript = "<script type=\"application/ld+json\">"+JSON.stringify(eventSchema).replace(/</g,"\\u003c")+"</script>";
       const body="<h1>"+esc(course.race_name||"Course à venir")+"</h1><p>"+esc(dateFR(course.race_date))+" · "+esc(course.distance||"Distance à préciser")+" · "+esc(course.department||"")+"</p><p>"+esc(course.location||"")+"</p>"+dateNote+poster+"<p>"+esc(course.description||"Retrouvez les informations publiques de cette épreuve sur ELO COURSE.")+"</p>"+registration+source+"<p><a href=\"/courses-a-venir\">Retour au calendrier des courses à venir</a></p>"+schemaScript;
       return new Response(layout({title,description,canonical:SITE+upcomingPath(course),body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
