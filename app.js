@@ -2779,7 +2779,7 @@ document.addEventListener("click",function(e){
     else{b.dataset.arm=1;b.textContent="Confirmer : tout effacer ?"}
   }
 });
-sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();render();},0);});
+sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();if(session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID)refreshSeoRankCache();render();},0);});
 // Lecture des données publiques et synchronisation des modifications réservée au compte administrateur.
 (async function(){
   try{
