@@ -845,27 +845,37 @@ function getEditorialNews(data) {
   ].filter(item => item.published !== false).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
 }
 
+let homepageNewsCache = { expiresAt: 0, items: null };
+
 async function renderHomepageNews(response, env) {
   if (!response.ok) return response;
   let originalHtml = null;
   try {
-    const data = await getData(env);
-    const latest = getEditorialNews(data)
-      .filter(item => item && item.slug && item.title && item.published !== false)
-      .slice(0, 3);
+    let latest = homepageNewsCache.expiresAt > Date.now() ? homepageNewsCache.items : null;
+    if (!latest) {
+      const data = await getData(env);
+      latest = getEditorialNews(data)
+        .filter(item => item && item.slug && item.title && item.published !== false)
+        .slice(0, 3)
+        .map(item => ({ slug: String(item.slug), title: String(item.title) }));
+      homepageNewsCache = { expiresAt: Date.now() + 60000, items: latest };
+    }
     if (!latest.length) return response;
     originalHtml = await response.text();
     const listItems = latest.map(item =>
-      '<li><a href="/actualites/' + esc(encodeURIComponent(String(item.slug))) + '">' + esc(item.title) + '</a></li>'
+      '<li><a href="/actualites/' + esc(encodeURIComponent(item.slug)) + '">' + esc(item.title) + '</a></li>'
     ).join("");
     const updated = originalHtml.replace(
       /(<ul\b[^>]*id=["']homeLatestNews["'][^>]*>)[\s\S]*?(<\/ul>)/i,
       "$1" + listItems + "$2"
     );
-    if (updated === originalHtml) return new Response(originalHtml, response);
+    if (updated === originalHtml) return new Response(originalHtml, {
+      status: response.status, statusText: response.statusText, headers: response.headers
+    });
     const headers = new Headers(response.headers);
     headers.delete("content-length");
     headers.delete("content-md5");
+    headers.delete("content-encoding");
     headers.delete("etag");
     return new Response(updated, {
       status: response.status,
@@ -873,7 +883,9 @@ async function renderHomepageNews(response, env) {
       headers
     });
   } catch (_) {
-    return originalHtml === null ? response : new Response(originalHtml, response);
+    return originalHtml === null ? response : new Response(originalHtml, {
+      status: response.status, statusText: response.statusText, headers: response.headers
+    });
   }
 }
 
