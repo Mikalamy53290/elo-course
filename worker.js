@@ -905,9 +905,13 @@ function editorialNewsPath(item) {
   return "/actualites/" + item.slug;
 }
 function editorialNewsArticle(item) {
-  const sources = item.sources.map(s => "<li><a class=\"source-preview-link\" href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\"><span>" + esc(s.label) + "</span><span class=\"source-hover-card\" role=\"tooltip\"><strong>Source et informations complémentaires</strong><span>" + esc(item.description || "Consulter cette source externe pour les informations complémentaires.") + "</span><small>La page complète s’ouvre uniquement si vous cliquez sur le lien.</small></span></a></li>").join("");
+  const sources = (Array.isArray(item.sources) ? item.sources : [])
+    .filter(s => s && s.url && s.label)
+    .map(s => "<li><a class=\"source-preview-link\" href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\"><span>" + esc(s.label) + "</span><span class=\"source-hover-card\" role=\"tooltip\"><strong>Source et informations complémentaires</strong><span>" + esc(item.description || "Consulter cette source externe pour les informations complémentaires.") + "</span><small>La page complète s’ouvre uniquement si vous cliquez sur le lien.</small></span></a></li>").join("");
+  const itemParagraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+
   if (item.slug === "sable-jeremy-brevard-defi-250-tours-decembre-2026") {
-    const sections = item.paragraphs.map((p,index) => {
+    const sections = itemParagraphs.map((p,index) => {
       const heading = index === 0 ? "<h2>Un défi de 100 km sur la piste</h2>" :
         index === 1 ? "<h2>46 montées de la côte de la Grange pour ses 46 ans</h2>" :
         index === 3 ? "<h2>Un défi à partager avec les habitants</h2>" :
@@ -931,7 +935,7 @@ function editorialNewsArticle(item) {
   const storyAlt = item.imageAlt || (item.image ? item.title : "Photographie d’illustration : groupe de coureurs sur une course sur route");
   const storyCredit = item.imageCredit || editorialVisualCredit(item);
   const imageFigure = '<figure class="story-hero-image"><img src="' + esc(storyImage) + '" alt="' + esc(storyAlt) + '" loading="eager"><figcaption>' + esc(storyCredit) + '</figcaption></figure>';
-  const paragraphs = item.paragraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
+  const paragraphs = itemParagraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
   const resultLinks = item.slug === "sarthe-corrida-saint-saturnin-decembre-2026"
     ? '<section class="story-sources"><h2>Consulter les classements</h2><ul><li><a href="/course/corrida-nature--mxlvpq27snu5">Résultats du 5 km · 199 résultats publiés</a></li><li><a href="/course/corrida-nature--mxlvhcz7on2t">Résultats du 10 km · 394 résultats publiés</a></li></ul></section>'
     : item.slug === "mayenne-nuille-sur-vicoin-resultats-2026"
