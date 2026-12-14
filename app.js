@@ -1354,12 +1354,12 @@ async function loadUpcomingCourses(){
     // Une même épreuve peut avoir plusieurs distances : elles sont regroupées sur une seule fiche.
     var mergedByEvent={};
     organizerItems.concat(editorialItems).forEach(function(c){
-      function keyPart(v){return String(v||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+      function keyPart(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
       var key=[c.race_date||'',keyPart(c.department),keyPart(c.location||c.city||c.commune),keyPart(c.race_name)].join('|');
       if(!mergedByEvent[key]){mergedByEvent[key]=Object.assign({},c);return;}
       var current=mergedByEvent[key],incoming=c;
       // Priorité à une page d'inscription réelle, puis à l'annonce organisateur.
-      function score(x){return (x.registration_url&&/^https:\\/\\//i.test(x.registration_url)?100:0)+(!x.is_editorial?10:0)+(x.poster_url?3:0)+(x.description?1:0);}
+      function score(x){return (x.registration_url&&/^https:\/\//i.test(x.registration_url)?100:0)+(!x.is_editorial?10:0)+(x.poster_url?3:0)+(x.description?1:0);}
       var primary=score(incoming)>score(current)?incoming:current,secondary=primary===incoming?current:incoming;
       var combined=Object.assign({},secondary,primary);
       ['registration_url','source_url','poster_url','organization_name','description','distance','location','city','commune'].forEach(function(field){
