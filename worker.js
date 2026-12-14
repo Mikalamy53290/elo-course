@@ -1085,7 +1085,7 @@ function seoRankingPage(cacheRows,key) {
   const scope=SEO_RANK_SCOPES.find(x=>x.key===key);
   if(!scope)return null;
   const allRows=Array.isArray(cacheRows)?cacheRows:[];
-  const rows=allRows.filter(item=>item.scope_key===key&&item.rank!=null);
+  const rows=allRows.filter(item=>item.scope_key===key&&item.rank!=null&&item.runner_id&&item.runner_name);
   const current=allRows.length>0&&allRows[0].is_current===true;
   const generated=allRows.length>0?dateFR(allRows[0].generated_at):"";
   const title="Classement ELO "+scope.label+" | ELO COURSE";
@@ -1128,7 +1128,7 @@ async function sitemap(data, consentedIds, sections) {
     const rankRows=await getSeoRankCache();
     if(rankRows.length&&rankRows[0].is_current===true) {
       for(const scope of SEO_RANK_SCOPES) {
-        if(rankRows.some(row=>row.scope_key===scope.key&&row.rank!=null)) addPath("/classement-elo/"+scope.key);
+        if(rankRows.some(row=>row.scope_key===scope.key&&row.rank!=null&&row.runner_id&&row.runner_name)) addPath("/classement-elo/"+scope.key);
       }
     }
   } catch (_) { /* Ne pas publier des URL de classement indisponibles dans le sitemap. */ }
