@@ -936,11 +936,13 @@ function editorialNewsArticle(item) {
   const storyCredit = item.imageCredit || editorialVisualCredit(item);
   const imageFigure = '<figure class="story-hero-image"><img src="' + esc(storyImage) + '" alt="' + esc(storyAlt) + '" loading="eager"><figcaption>' + esc(storyCredit) + '</figcaption></figure>';
   const paragraphs = itemParagraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
-  const resultLinks = item.slug === "sarthe-corrida-saint-saturnin-decembre-2026"
-    ? '<section class="story-sources"><h2>Consulter les classements</h2><ul><li><a href="/course/corrida-nature--mxlvpq27snu5">Résultats du 5 km · 199 résultats publiés</a></li><li><a href="/course/corrida-nature--mxlvhcz7on2t">Résultats du 10 km · 394 résultats publiés</a></li></ul></section>'
-    : item.slug === "mayenne-nuille-sur-vicoin-resultats-2026"
-      ? '<section class="story-sources"><h2>Consulter le classement</h2><ul><li><a href="/course/nuille-sur-vicoin--mxlzqr7qnmn4">Résultats · 8,9 km · 960 résultats publiés</a></li></ul></section>'
-      : "";
+  const resultLinks = Array.isArray(item.resultLinks) && item.resultLinks.length
+    ? '<section class="story-sources"><h2>Consulter les résultats ELO COURSE</h2><ul>' + item.resultLinks.filter(link => link && link.path && link.label).map(link => '<li><a href="' + esc(link.path) + '">' + esc(link.label) + '</a></li>').join("") + '</ul></section>'
+    : item.slug === "sarthe-corrida-saint-saturnin-decembre-2026"
+      ? '<section class="story-sources"><h2>Consulter les classements</h2><ul><li><a href="/course/corrida-nature--mxlvpq27snu5">Résultats du 5 km · 199 résultats publiés</a></li><li><a href="/course/corrida-nature--mxlvhcz7on2t">Résultats du 10 km · 394 résultats publiés</a></li></ul></section>'
+      : item.slug === "mayenne-nuille-sur-vicoin-resultats-2026"
+        ? '<section class="story-sources"><h2>Consulter le classement</h2><ul><li><a href="/course/nuille-sur-vicoin--mxlzqr7qnmn4">Résultats · 8,9 km · 960 résultats publiés</a></li></ul></section>'
+        : "";
   const content = '<article class="story-card"><div class="story-meta"><span>Résultats de course</span><span>' + esc(item.department) + '</span><span>' + esc(dateFR(item.date)) + '</span></div>' +
     imageFigure + '<div class="story-body">' + paragraphs + '</div>' + resultLinks + '<section class="story-sources"><h2>Sources et informations complémentaires</h2><ul>' + sources + '</ul></section>' +
     '<div class="story-actions"><a class="story-button" href="/actualites">Toutes les actualités</a><a class="story-button secondary" href="/rubrique/classement">Classement ELO</a></div></article>';
