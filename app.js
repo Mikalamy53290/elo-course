@@ -29,7 +29,7 @@ async function refreshSeoRankCache(){
     var racesSnapshot=JSON.parse(JSON.stringify(S.races));
     // Le cache SEO ne calcule que les coureurs ayant donné leur accord explicite.
     // En cas d'échec de lecture du consentement, on interrompt le calcul (fail closed).
-    var consentResult=await sb.rpc("elo_seo_public_runner_ids");
+    var consentResult=await sb.rpc("elo_seo_admin_runner_ids");
     if(!consentResult||consentResult.error||!Array.isArray(consentResult.data)) {
       throw new Error("Impossible de vérifier les consentements de publication. Aucun classement SEO ne sera recalculé.");
     }
