@@ -1122,7 +1122,7 @@ async function sitemap(data, consentedIds, sections) {
   for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
   try {
     const rankRows=await getSeoRankCache();
-    if(rankRows.length&&rankRows.every(row=>row.is_current===true)) {
+    if(rankRows.length&&rankRows[0].is_current===true) {
       for(const scope of SEO_RANK_SCOPES) {
         if(rankRows.some(row=>row.scope_key===scope.key&&row.rank!=null)) addPath("/classement-elo/"+scope.key);
       }
