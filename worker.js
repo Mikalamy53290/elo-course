@@ -847,21 +847,22 @@ function getEditorialNews(data) {
 
 async function renderHomepageNews(response, env) {
   if (!response.ok) return response;
+  let originalHtml = null;
   try {
     const data = await getData(env);
     const latest = getEditorialNews(data)
       .filter(item => item && item.slug && item.title && item.published !== false)
       .slice(0, 3);
     if (!latest.length) return response;
-    const html = await response.text();
+    originalHtml = await response.text();
     const listItems = latest.map(item =>
       '<li><a href="/actualites/' + esc(encodeURIComponent(String(item.slug))) + '">' + esc(item.title) + '</a></li>'
     ).join("");
-    const updated = html.replace(
-      /(<ul\\b[^>]*id=["']homeLatestNews["'][^>]*>)[\\s\\S]*?(<\\/ul>)/i,
+    const updated = originalHtml.replace(
+      /(<ul\b[^>]*id=["']homeLatestNews["'][^>]*>)[\s\S]*?(<\/ul>)/i,
       "$1" + listItems + "$2"
     );
-    if (updated === html) return new Response(html, response);
+    if (updated === originalHtml) return new Response(originalHtml, response);
     const headers = new Headers(response.headers);
     headers.delete("content-length");
     headers.delete("content-md5");
@@ -872,7 +873,7 @@ async function renderHomepageNews(response, env) {
       headers
     });
   } catch (_) {
-    return response;
+    return originalHtml === null ? response : new Response(originalHtml, response);
   }
 }
 
