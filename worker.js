@@ -111,7 +111,7 @@ async function getSections(env) {
 async function getUpcomingCourses() {
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
   const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
-  const baseUrl=SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
+  const baseUrl=SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,organization_name,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
   const editorialUrl=SUPABASE_URL + "/rest/v1/elo_editorial_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url,date_status,source_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
   const responses=await Promise.all([fetch(baseUrl,{headers}),fetch(editorialUrl,{headers})]);
   if (!responses[0].ok) throw new Error("Supabase upcoming courses HTTP " + responses[0].status);
@@ -905,9 +905,13 @@ function editorialNewsPath(item) {
   return "/actualites/" + item.slug;
 }
 function editorialNewsArticle(item) {
-  const sources = item.sources.map(s => "<li><a class=\"source-preview-link\" href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\"><span>" + esc(s.label) + "</span><span class=\"source-hover-card\" role=\"tooltip\"><strong>Source et informations complémentaires</strong><span>" + esc(item.description || "Consulter cette source externe pour les informations complémentaires.") + "</span><small>La page complète s’ouvre uniquement si vous cliquez sur le lien.</small></span></a></li>").join("");
+  const sources = (Array.isArray(item.sources) ? item.sources : [])
+    .filter(s => s && s.url && s.label)
+    .map(s => "<li><a class=\"source-preview-link\" href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\"><span>" + esc(s.label) + "</span><span class=\"source-hover-card\" role=\"tooltip\"><strong>Source et informations complémentaires</strong><span>" + esc(item.description || "Consulter cette source externe pour les informations complémentaires.") + "</span><small>La page complète s’ouvre uniquement si vous cliquez sur le lien.</small></span></a></li>").join("");
+  const itemParagraphs = Array.isArray(item.paragraphs) ? item.paragraphs : [];
+
   if (item.slug === "sable-jeremy-brevard-defi-250-tours-decembre-2026") {
-    const sections = item.paragraphs.map((p,index) => {
+    const sections = itemParagraphs.map((p,index) => {
       const heading = index === 0 ? "<h2>Un défi de 100 km sur la piste</h2>" :
         index === 1 ? "<h2>46 montées de la côte de la Grange pour ses 46 ans</h2>" :
         index === 3 ? "<h2>Un défi à partager avec les habitants</h2>" :
@@ -931,7 +935,7 @@ function editorialNewsArticle(item) {
   const storyAlt = item.imageAlt || (item.image ? item.title : "Photographie d’illustration : groupe de coureurs sur une course sur route");
   const storyCredit = item.imageCredit || editorialVisualCredit(item);
   const imageFigure = '<figure class="story-hero-image"><img src="' + esc(storyImage) + '" alt="' + esc(storyAlt) + '" loading="eager"><figcaption>' + esc(storyCredit) + '</figcaption></figure>';
-  const paragraphs = item.paragraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
+  const paragraphs = itemParagraphs.map((p,index) => (item.headings && item.headings[index] ? "<h2>" + esc(item.headings[index]) + "</h2>" : (index === 1 ? "<h2>Les faits marquants</h2>" : index === 2 ? "<h2>Le contexte et la suite</h2>" : "")) + "<p>" + esc(p) + "</p>").join("");
   const resultLinks = item.slug === "sarthe-corrida-saint-saturnin-decembre-2026"
     ? '<section class="story-sources"><h2>Consulter les classements</h2><ul><li><a href="/course/corrida-nature--mxlvpq27snu5">Résultats du 5 km · 199 résultats publiés</a></li><li><a href="/course/corrida-nature--mxlvhcz7on2t">Résultats du 10 km · 394 résultats publiés</a></li></ul></section>'
     : item.slug === "mayenne-nuille-sur-vicoin-resultats-2026"
@@ -1081,7 +1085,7 @@ function seoRankingPage(cacheRows,key) {
   const scope=SEO_RANK_SCOPES.find(x=>x.key===key);
   if(!scope)return null;
   const allRows=Array.isArray(cacheRows)?cacheRows:[];
-  const rows=allRows.filter(item=>item.scope_key===key&&item.rank!=null);
+  const rows=allRows.filter(item=>item.scope_key===key&&item.rank!=null&&item.runner_id&&item.runner_name);
   const current=allRows.length>0&&allRows[0].is_current===true;
   const generated=allRows.length>0?dateFR(allRows[0].generated_at):"";
   const title="Classement ELO "+scope.label+" | ELO COURSE";
@@ -1105,7 +1109,7 @@ async function sitemap(data, consentedIds, sections) {
   const upcoming = await getUpcomingCourses();
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
   const races = (data.races || []).filter(r => r && r.id != null && (
-    (r.results || []).some(x => !x.pending) ||
+    (r.results || []).some(x => x && !x.pending) ||
     (r.date && String(r.date).slice(0,10) >= today)
   ));
   const editorialNews = getEditorialNews(data);
@@ -1122,9 +1126,9 @@ async function sitemap(data, consentedIds, sections) {
   for (const p of [...fixed,...sections.map(section=>section.path)]) addPath(p);
   try {
     const rankRows=await getSeoRankCache();
-    if(rankRows.length&&rankRows.every(row=>row.is_current===true)) {
+    if(rankRows.length&&rankRows[0].is_current===true) {
       for(const scope of SEO_RANK_SCOPES) {
-        if(rankRows.some(row=>row.scope_key===scope.key&&row.rank!=null)) addPath("/classement-elo/"+scope.key);
+        if(rankRows.some(row=>row.scope_key===scope.key&&row.rank!=null&&row.runner_id&&row.runner_name)) addPath("/classement-elo/"+scope.key);
       }
     }
   } catch (_) { /* Ne pas publier des URL de classement indisponibles dans le sitemap. */ }
@@ -1443,7 +1447,41 @@ async function routeSEO(request, env) {
       const registration=course.registration_url&&/^https:\/\//i.test(course.registration_url)?"<p><strong>Lien d’inscription :</strong><br><span style=\"display:block;overflow-wrap:anywhere;word-break:break-word;color:#f4f7fa\">"+esc(course.registration_url)+"</span><small class=\"muted\">Copiez ce lien et collez-le dans votre navigateur.</small></p>":"";
       const dateNote=course.is_editorial&&course.date_status==="estimated"?"<p><strong>Date prévisionnelle · à confirmer auprès de l’organisateur.</strong></p>":"";
       const source=course.is_editorial&&course.source_url&&/^https:\/\//i.test(course.source_url)?"<p><a href=\""+esc(course.source_url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Consulter le calendrier source ↗</a></p>":"";
-      const eventSchema = {"@context":"https://schema.org","@type":"SportsEvent","name":course.race_name||"Course à venir","startDate":String(course.race_date||"").slice(0,10),...(course.is_editorial&&course.date_status==="estimated"?{}:{eventStatus:"https://schema.org/EventScheduled"}),"url":SITE+upcomingPath(course),"description":(course.description||("Course à venir en "+(course.department||"Sarthe, Mayenne ou Maine-et-Loire")))+(course.is_editorial&&course.date_status==="estimated"?" Date prévisionnelle, à confirmer auprès de l’organisateur.":""),...(course.location?{location:{"@type":"Place","name":course.location}}:{}),...(course.poster_url&&/^https:\/\//i.test(course.poster_url)?{image:course.poster_url}:{})};
+      // Enrichissement ciblé des deux fiches signalées dans Search Console.
+      // Les lieux, organisateurs et liens sont confirmés par les sources officielles.
+      const verifiedEventDetails = {
+        "29954371-3dd6-4d97-bb45-3095fe7dee71": {
+          streetAddress:"Rue du Collège",
+          addressLocality:"Longué-Jumelles",
+          postalCode:"49160",
+          organizer:"Longué Run & Trail 49",
+          offerUrl:"https://www.timepulse.fr/evenements/voir/3529/corrida-de-longue-2026-longue-jumelles"
+        },
+        "d98a1f82-c54b-4982-8f58-4ee2c9d14123": {
+          streetAddress:"Route du Plessis, à hauteur de la place du 8-Mai-1945",
+          addressLocality:"La Meignanne",
+          postalCode:"49770",
+          organizer:"Association Course à pied La Meignanne",
+          offerUrl:"https://www.rondedenoel.com/"
+        }
+      };
+      const verifiedDetails = verifiedEventDetails[String(course.id)] || null;
+      const eventSchema = {
+        "@context":"https://schema.org",
+        "@type":"SportsEvent",
+        "name":course.race_name||"Course à venir",
+        "startDate":String(course.race_date||"").slice(0,10),
+        ...(verifiedDetails?{"endDate":String(course.race_date||"").slice(0,10)}:{}),
+        ...(course.is_editorial&&course.date_status==="estimated"?{}:{eventStatus:"https://schema.org/EventScheduled"}),
+        "url":SITE+upcomingPath(course),
+        "description":(course.description||("Course à venir en "+(course.department||"Sarthe, Mayenne ou Maine-et-Loire")))+(course.is_editorial&&course.date_status==="estimated"?" Date prévisionnelle, à confirmer auprès de l’organisateur.":""),
+        ...(course.location?{location:{"@type":"Place","name":course.location,...(verifiedDetails?{"address":{"@type":"PostalAddress","streetAddress":verifiedDetails.streetAddress,"addressLocality":verifiedDetails.addressLocality,"postalCode":verifiedDetails.postalCode,"addressCountry":"FR"}}:{})}}:{}),
+        ...(verifiedDetails?{
+          "organizer":{"@type":"Organization","name":verifiedDetails.organizer},
+          "offers":{"@type":"Offer","url":verifiedDetails.offerUrl,"availability":"https://schema.org/SoldOut"}
+        }:{}),
+        ...(course.poster_url&&/^https:\/\//i.test(course.poster_url)?{image:course.poster_url}:{})
+      };
       const schemaScript = "<script type=\"application/ld+json\">"+JSON.stringify(eventSchema).replace(/</g,"\\u003c")+"</script>";
       const body="<h1>"+esc(course.race_name||"Course à venir")+"</h1><p>"+esc(dateFR(course.race_date))+" · "+esc(course.distance||"Distance à préciser")+" · "+esc(course.department||"")+"</p><p>"+esc(course.location||"")+"</p>"+dateNote+poster+"<p>"+esc(course.description||"Retrouvez les informations publiques de cette épreuve sur ELO COURSE.")+"</p>"+registration+source+"<p><a href=\"/courses-a-venir\">Retour au calendrier des courses à venir</a></p>"+schemaScript;
       return new Response(layout({title,description,canonical:SITE+upcomingPath(course),body}),{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=300"}});
@@ -1493,7 +1531,7 @@ async function routeSEO(request, env) {
   const id=parseId(path,"/course/");
   const race=(data.races||[]).find(r=>String(r.id)===id);
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
-  const hasResults = !!(race && (race.results||[]).some(x=>!x.pending));
+  const hasResults = !!(race && (race.results||[]).some(x=>x && !x.pending));
   const isUpcoming = !!(race && race.date && String(race.date).slice(0,10) >= today && !hasResults);
   if (!race || (!hasResults && !isUpcoming)) return new Response("Course introuvable",{status:404,headers:{"content-type":"text/plain; charset=utf-8","x-robots-tag":"noindex"}});
   const consentedIds=await getConsentIds();

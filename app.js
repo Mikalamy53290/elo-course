@@ -27,6 +27,19 @@ async function refreshSeoRankCache(){
   try{
     var runnersSnapshot=JSON.parse(JSON.stringify(S.runners));
     var racesSnapshot=JSON.parse(JSON.stringify(S.races));
+    // Le cache SEO ne calcule que les coureurs ayant donné leur accord explicite.
+    // En cas d'échec de lecture du consentement, on interrompt le calcul (fail closed).
+    var consentResult=await sb.rpc("elo_seo_admin_runner_ids");
+    if(!consentResult||consentResult.error||!Array.isArray(consentResult.data)) {
+      throw new Error("Impossible de vérifier les consentements de publication. Aucun classement SEO ne sera recalculé.");
+    }
+    var consentedRunnerIds={};
+    consentResult.data.forEach(function(row){
+      if(row&&row.runner_id!=null)consentedRunnerIds[String(row.runner_id)]=true;
+    });
+    runnersSnapshot=runnersSnapshot.filter(function(r){
+      return r&&r.id!=null&&consentedRunnerIds[String(r.id)]===true;
+    });
     var existing=await sb.rpc("elo_seo_get_rank_cache");
     var currentRows=existing&&!existing.error&&Array.isArray(existing.data)?existing.data:[];
     var requiredScopes=["general","route","nature","route-sarthe","route-mayenne","route-maine-et-loire","nature-sarthe","nature-mayenne","nature-maine-et-loire"];
@@ -2779,7 +2792,7 @@ document.addEventListener("click",function(e){
     else{b.dataset.arm=1;b.textContent="Confirmer : tout effacer ?"}
   }
 });
-sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();render();},0);});
+sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();if(session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID)refreshSeoRankCache();render();},0);});
 // Lecture des données publiques et synchronisation des modifications réservée au compte administrateur.
 (async function(){
   try{
