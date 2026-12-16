@@ -2237,6 +2237,37 @@ function openEloStory(runnerId){
   modal.querySelector("#eloStoryCopy").addEventListener("click",function(){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(caption()).then(function(){status.textContent="Texte copié."}).catch(function(){status.textContent="Copie indisponible sur ce navigateur."});else status.textContent="Copie indisponible sur ce navigateur.";});
   modal.querySelector("#eloStoryShare").addEventListener("click",function(){canvas.toBlob(async function(blob){if(!blob){status.textContent="Création de l’image impossible.";return;}var file=new File([blob],"elo-course-story.png",{type:"image/png"});try{if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:"Ma Story ELO COURSE",text:caption(),files:[file]});status.textContent="Fenêtre de partage ouverte.";}else{download();status.textContent="Le partage d’image n’est pas disponible ici : le PNG a été téléchargé.";}}catch(err){if(err&&err.name!=="AbortError")status.textContent="Partage indisponible. Tu peux télécharger le PNG.";}},"image/png");});
 }
+// Pages Umami : désactivation du pageview automatique dans index.html,
+// puis envoi manuel pour l'accueil initial et chaque rubrique de cette SPA.
+function trackEloUmamiView(destination){
+  try{
+    var umamiViews={
+      accueil:{url:"/accueil",title:"Accueil - ELO COURSE"},
+      rank:{url:"/rubrique/classement",title:"Classement ELO - ELO COURSE"},
+      races:{url:"/rubrique/courses",title:"Courses et résultats - ELO COURSE"},
+      upcoming:{url:"/rubrique/courses-a-venir",title:"Courses à venir - ELO COURSE"},
+      me:{url:"/rubrique/profil",title:"Profil coureur - ELO COURSE"},
+      help:{url:"/rubrique/reglement",title:"Règlement - ELO COURSE"},
+      chrono:{url:"/rubrique/chrono",title:"Chronométrage - ELO COURSE"},
+      organizer:{url:"/rubrique/organisateur",title:"Espace organisateur - ELO COURSE"},
+      live:{url:"/rubrique/direct",title:"Suivi en direct - ELO COURSE"},
+      ghost:{url:"/rubrique/mode-ghost",title:"Mode Ghost - ELO COURSE"}
+    };
+    var umamiView=umamiViews[destination];
+    if(umamiView&&window.umami&&typeof window.umami.track==="function"){
+      window.umami.track(function(props){
+        return Object.assign({},props,{url:umamiView.url,title:umamiView.title});
+      });
+    }
+  }catch(umamiError){
+    console.warn("Suivi Umami de la rubrique indisponible.",umamiError);
+  }
+}
+// La page d'arrivée est aussi enregistrée, y compris les liens directs vers une course.
+window.addEventListener("load",function(){
+  trackEloUmamiView(S.view);
+},{once:true});
+
 document.addEventListener("click",function(e){
   var target=e.target;
   var navButton=target&&target.closest?target.closest(".nav button[data-act=\"view\"]"):null;
@@ -2265,31 +2296,8 @@ document.addEventListener("click",function(e){
     }
   }
   if(destination==="upcoming")loadUpcomingCourses();
-  // Umami ne détecte pas les vues internes de cette application monopage,
-  // car la navigation ne modifie pas l'URL via History API. On envoie donc
-  // explicitement une page vue avec une URL représentative de la rubrique.
-  try{
-    var umamiViews={
-      accueil:{url:"/",title:"Accueil - ELO COURSE"},
-      rank:{url:"/rubrique/classement",title:"Classement ELO - ELO COURSE"},
-      races:{url:"/rubrique/courses",title:"Courses et résultats - ELO COURSE"},
-      upcoming:{url:"/rubrique/courses-a-venir",title:"Courses à venir - ELO COURSE"},
-      me:{url:"/rubrique/profil",title:"Profil coureur - ELO COURSE"},
-      help:{url:"/rubrique/reglement",title:"Règlement - ELO COURSE"},
-      chrono:{url:"/rubrique/chrono",title:"Chronométrage - ELO COURSE"},
-      organizer:{url:"/rubrique/organisateur",title:"Espace organisateur - ELO COURSE"},
-      live:{url:"/rubrique/direct",title:"Suivi en direct - ELO COURSE"},
-      ghost:{url:"/rubrique/mode-ghost",title:"Mode Ghost - ELO COURSE"}
-    };
-    var umamiView=umamiViews[destination];
-    if(umamiView&&window.umami&&typeof window.umami.track==="function"){
-      window.umami.track(function(props){
-        return Object.assign({},props,{url:umamiView.url,title:umamiView.title});
-      });
-    }
-  }catch(umamiError){
-    console.warn("Suivi Umami de la rubrique indisponible.",umamiError);
-  }
+  // Envoi explicite de la page vue correspondant à la rubrique sélectionnée.
+  trackEloUmamiView(destination);
 },true);
 
 document.addEventListener("input",function(e){
