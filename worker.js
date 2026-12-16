@@ -49,14 +49,44 @@ function layout({title,description,canonical,body,robots="index,follow",extraHea
 <link rel="canonical" href="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="ELO COURSE"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
 <style>body{margin:0;background:#0b1724;color:#f1f5f9;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:auto;padding:28px 18px 60px}a{color:#7dd3fc}header{border-bottom:1px solid #294155;padding:16px 18px}header a{font-weight:800;text-decoration:none;color:#fff}h1{line-height:1.2;font-size:clamp(1.8rem,5vw,2.8rem)}.muted{color:#b8c7d6}.panel{background:#172b3d;border:1px solid #294155;border-radius:14px;padding:16px;margin:16px 0}.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:#1b3348;border-radius:10px;padding:12px 16px}.stat strong{display:block;font-size:1.3rem}.list{padding-left:20px}.list li{margin:8px 0}.cta{display:inline-block;background:#ef8618;color:#111827;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:9px;margin:8px 8px 8px 0}footer{border-top:1px solid #294155;margin-top:30px;padding-top:18px;font-size:.9rem;color:#b8c7d6}</style>${extraHead}</head><body><header><a href="/" class="home-back-link" aria-label="Retour à l’accueil">← Accueil · ELO COURSE</a> <span class="muted">· Sarthe · Mayenne · Maine-et-Loire</span></header><main>${body}<footer><a href="/actualites">Actualités ELO COURSE</a> · Résultats issus des classements publics des courses. Pour demander la correction ou le retrait d’une fiche, <a href="mailto:mimi.6q@live.fr?subject=Contact%20ELO%20COURSE">écris-nous</a> ou consultez notre <a href="/confidentialite.html">page de confidentialité</a>.<br><a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions d’utilisation</a> · <a href="/mentions-legales.html">Mentions légales</a></footer></main></body></html>`;
 }
+let siteDataCache = { expiresAt: 0, data: null, pending: null };
 async function getData(env) {
-  const url = SUPABASE_URL + "/rest/v1/site_data?select=data&id=eq.1";
-  const response = await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
-  if (!response.ok) throw new Error("Supabase HTTP " + response.status);
-  const rows = await response.json();
-  const data = rows?.[0]?.data;
-  if (!data || !Array.isArray(data.runners) || !Array.isArray(data.races)) throw new Error("Données publiques indisponibles");
-  return data;
+  if (siteDataCache.data && siteDataCache.expiresAt > Date.now()) return siteDataCache.data;
+  if (siteDataCache.pending) return siteDataCache.pending;
+  siteDataCache.pending = (async function() {
+    const url = SUPABASE_URL + "/rest/v1/site_data?select=data&id=eq.1";
+    const cacheKey = new Request(SITE + "/__worker-cache/site-data-v1");
+    let edgeCache = null;
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        edgeCache = caches.default;
+        const cached = await edgeCache.match(cacheKey);
+        if (cached) {
+          const cachedRows = await cached.json();
+          const cachedData = cachedRows?.[0]?.data;
+          if (cachedData && Array.isArray(cachedData.runners) && Array.isArray(cachedData.races)) {
+            siteDataCache.data = cachedData;
+            siteDataCache.expiresAt = Date.now() + 60000;
+            return cachedData;
+          }
+        }
+      }
+    } catch (_) {}
+    const response = await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
+    if (!response.ok) throw new Error("Supabase HTTP " + response.status);
+    const rows = await response.json();
+    const data = rows?.[0]?.data;
+    if (!data || !Array.isArray(data.runners) || !Array.isArray(data.races)) throw new Error("Données publiques indisponibles");
+    try {
+      if (edgeCache) await edgeCache.put(cacheKey,new Response(JSON.stringify(rows),{
+        headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60"}
+      }));
+    } catch (_) {}
+    siteDataCache.data = data;
+    siteDataCache.expiresAt = Date.now() + 60000;
+    return data;
+  })().finally(function(){siteDataCache.pending=null;});
+  return siteDataCache.pending;
 }
 async function getConsentIds() {
   try {
@@ -845,21 +875,14 @@ function getEditorialNews(data) {
   ].filter(item => item.published !== false).sort((a,b) => String(b.date||"").localeCompare(String(a.date||"")));
 }
 
-let homepageNewsCache = { expiresAt: 0, items: null };
-
 async function renderHomepageNews(response, env) {
   if (!response.ok) return response;
   let originalHtml = null;
   try {
-    let latest = homepageNewsCache.expiresAt > Date.now() ? homepageNewsCache.items : null;
-    if (!latest) {
-      const data = await getData(env);
-      latest = getEditorialNews(data)
-        .filter(item => item && item.slug && item.title && item.published !== false)
-        .slice(0, 3)
-        .map(item => ({ slug: String(item.slug), title: String(item.title) }));
-      homepageNewsCache = { expiresAt: Date.now() + 60000, items: latest };
-    }
+    const latest = EDITORIAL_NEWS_LATEST
+      .filter(item => item && item.slug && item.title && item.published !== false)
+      .slice(0, 3)
+      .map(item => ({ slug: String(item.slug), title: String(item.title) }));
     if (!latest.length) return response;
     originalHtml = await response.text();
     const listItems = latest.map(item =>
