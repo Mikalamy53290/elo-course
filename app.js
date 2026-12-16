@@ -143,7 +143,7 @@ S.chronos=S.chronos||[];
 var adminModeExplicit=false;var adminLoginRequested=false;try{adminLoginRequested=new URLSearchParams(window.location.search).get("admin")==="1";}catch(ignoreAdminParam){}
 var newsAdminRoute=false;try{newsAdminRoute=new URLSearchParams(window.location.search).get("newsadmin")==="1";}catch(ignoreNewsAdminParam){}
 var s=null; // Les données de référence sont chargées depuis Supabase, pas recopiées dans le stockage du navigateur.
-if(!s)S.dist="all";S.test=false;S.rankMode=S.rankMode||"all";S.rankClass=S.rankClass||"all";S.catSel=S.catSel||"";S.view=newsAdminRoute?"newsadmin":(sharedCourseParam?"races":"accueil");S.admin=false;S.trash=Array.isArray(S.trash)?S.trash:[];S.q="";S.rankPage=Math.max(1,Number(S.rankPage)||1);S.raceResultsPage=1;S.raceResultsQuery="";S.open=sharedCourseParam||null;S.publicProfile=S.publicProfile||null;S.likes=S.likes||{};S.liked=S.liked||{};try{var sharedProfileParam=new URLSearchParams(String(window.location.hash||'').replace(/^#/,'')).get('profil');if(sharedProfileParam){S.publicProfile=sharedProfileParam;S.view='rank';}}catch(ignoreSharedProfile){}
+if(!s)S.dist="all";S.test=false;S.rankMode=S.rankMode||"all";S.rankClass=S.rankClass||"all";S.catSel=S.catSel||"";var initialViewParam="";try{initialViewParam=new URLSearchParams(window.location.search).get("view")||"";}catch(ignoreInitialView){}var validInitialViews=["rank","races","me","help","chrono","organizer","upcoming","live","ghost"];S.view=newsAdminRoute?"newsadmin":(sharedCourseParam?"races":(validInitialViews.indexOf(initialViewParam)>=0?initialViewParam:"accueil"));S.admin=false;S.trash=Array.isArray(S.trash)?S.trash:[];S.q="";S.rankPage=Math.max(1,Number(S.rankPage)||1);S.raceResultsPage=1;S.raceResultsQuery="";S.open=sharedCourseParam||null;S.publicProfile=S.publicProfile||null;S.likes=S.likes||{};S.liked=S.liked||{};try{var sharedProfileParam=new URLSearchParams(String(window.location.hash||'').replace(/^#/,'')).get('profil');if(sharedProfileParam){S.publicProfile=sharedProfileParam;S.view='rank';}}catch(ignoreSharedProfile){}
 if(!S.gsex&&!S.gcat&&S.group&&S.group!=="all"){var oldGroup=S.group.split("|");if(oldGroup.length===1)S.gsex=oldGroup[0];else{S.gsex=oldGroup[0]==="*"?"all":oldGroup[0];S.gcat=oldGroup[1];}}
 try{var savedUi=JSON.parse(localStorage.getItem(UI_KEY)||"null");if(savedUi){if(typeof savedUi.rankClass==="string")S.rankClass=savedUi.rankClass;if(typeof savedUi.rankMode==="string")S.rankMode=savedUi.rankMode;if(typeof savedUi.group==="string")S.group=savedUi.group;if(typeof savedUi.dist==="string")S.dist=savedUi.dist;if(typeof savedUi.catSel==="string")S.catSel=savedUi.catSel;if(typeof savedUi.gsex==="string")S.gsex=savedUi.gsex;if(typeof savedUi.gcat==="string")S.gcat=savedUi.gcat;}}catch(ignoreUiPrefs){}
 function normalizeStoredRankFilters(){
@@ -2935,6 +2935,7 @@ sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.
     await refreshRunnerAuth();
     S.admin=!!(adminModeExplicit&&auth.data.session&&auth.data.session.user&&auth.data.session.user.id===ADMIN_AUTH_USER_ID);
     render();
+    if(S.view==="upcoming")loadUpcomingCourses();
   }catch(e){
     remoteReady=false;console.error("Initialisation Supabase impossible :",e);
     msg.sync="Initialisation Supabase impossible : "+(e.message||"erreur inconnue");render();
