@@ -2384,20 +2384,33 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b)return;var a=b.dataset.act,v=b.dataset.v;
 
   if(a==="newsedit"){
-    var item=(Array.isArray(siteDataExtra.editorialNews)?siteDataExtra.editorialNews:[]).concat(editorialNewsAdminCache).find(function(x){return x.slug===v;});
-    if(!item){alert("Article introuvable.");return;}
-    document.getElementById("news-original-slug").value=item.slug||"";
-    document.getElementById("news-title").value=item.title||"";
-    document.getElementById("news-slug").value=item.slug||"";
-    document.getElementById("news-date").value=item.date||"";
-    document.getElementById("news-dept").value=item.department||"Sarthe";
-    document.getElementById("news-description").value=item.description||"";
-    document.getElementById("news-paragraphs").value=(item.paragraphs||[]).join("\n\n");
-    document.getElementById("news-image").value=item.image||"";newsUploadedImageUrl=item.image||"";
-    document.getElementById("news-sources").value=(item.sources||[]).map(function(s){return (s.label||"Source")+" | "+(s.url||"");}).join("\n");
-    document.getElementById("news-published").checked=item.published!==false;
-    document.getElementById("news-form-title").textContent="Modifier : "+(item.title||item.slug);
-    var editHeading=document.getElementById("news-form-title");if(editHeading)editHeading.scrollIntoView({behavior:"smooth",block:"start"});var titleField=document.getElementById("news-title");if(titleField){setTimeout(function(){titleField.focus();},350);}return;
+    // Fusionner les deux sources et retenir la version la plus complète de l'article.
+    var candidates=(Array.isArray(siteDataExtra.editorialNews)?siteDataExtra.editorialNews:[]).concat(Array.isArray(editorialNewsAdminCache)?editorialNewsAdminCache:[]).filter(function(x){return x&&String(x.slug||"")===String(v||"");});
+    if(!candidates.length){alert("Article introuvable. Recharge la rubrique Actualités puis réessaie.");return;}
+    function newsParagraphList(x){
+      var p=x&&x.paragraphs;
+      if(Array.isArray(p))return p.map(function(t){return typeof t==="string"?t:(t&&String(t.text||t.content||""));}).filter(Boolean);
+      if(typeof p==="string")return p.split(/\n\s*\n/).map(function(t){return t.trim();}).filter(Boolean);
+      var legacy=x&&(x.content||x.body||x.text);
+      if(typeof legacy==="string"&&legacy.trim())return legacy.split(/\n\s*\n/).map(function(t){return t.trim();}).filter(Boolean);
+      return [];
+    }
+    candidates.sort(function(x,y){
+      var xp=newsParagraphList(x).join("").length,yp=newsParagraphList(y).join("").length;
+      return yp-xp;
+    });
+    var item=Object.assign({},candidates[0]);
+    candidates.slice(1).forEach(function(x){
+      ["title","date","department","description","image","imageAlt","sources","published"].forEach(function(k){if((item[k]===undefined||item[k]===null||item[k]==="")&&x[k]!==undefined)item[k]=x[k];});
+    });
+    var fields={"news-original-slug":item.slug||"","news-title":item.title||"","news-slug":item.slug||"","news-date":item.date||"","news-dept":item.department||"Sarthe","news-description":item.description||"","news-paragraphs":newsParagraphList(item).join("\n\n"),"news-image":item.image||"","news-sources":(Array.isArray(item.sources)?item.sources:[]).map(function(src){return (src.label||"Source")+" | "+(src.url||"");}).join("\n")};
+    Object.keys(fields).forEach(function(id){var el=document.getElementById(id);if(el)el.value=fields[id];});
+    newsUploadedImageUrl=item.image||"";
+    var publishedField=document.getElementById("news-published");if(publishedField)publishedField.checked=item.published!==false;
+    var editHeading=document.getElementById("news-form-title");if(editHeading){editHeading.textContent="Modifier : "+(item.title||item.slug);editHeading.scrollIntoView({behavior:"smooth",block:"start"});}
+    var titleField=document.getElementById("news-title");if(titleField){setTimeout(function(){titleField.focus();},350);}
+    if(!newsParagraphList(item).length)alert("Attention : aucun paragraphe n'a été récupéré pour cet article. Ne l'enregistre pas avant vérification.");
+    return;
   }
   if(a==="newsclear"){
     ["news-original-slug","news-title","news-slug","news-description","news-paragraphs","news-image","news-sources"].forEach(function(id){var el=document.getElementById(id);if(el)el.value="";});newsUploadedImageUrl="";
