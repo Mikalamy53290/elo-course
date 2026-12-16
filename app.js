@@ -1392,7 +1392,32 @@ function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle
   if(S.view==="accueil")$("#v-accueil").innerHTML=accueilHTML(st);
   if(S.view==="rank"){if(S.publicProfile&&!eloCache.all){compute(undefined,"all");$("#v-rank").innerHTML='<p class="empty">Préparation du profil…</p>';}else $("#v-rank").innerHTML=S.testPreview?testPreviewHTML():(S.publicProfile?publicProfileHTML(S.publicProfile):rankHTML(st));}
   if(S.view==="races")$("#v-races").innerHTML=racesHTML();
-  if(S.view==="newsadmin")$("#v-newsadmin").innerHTML='<div class="courses-head"><div class="gem-eyebrow">ELO COURSE · ESPACE PRIVÉ</div><h2>Administration des actualités</h2><p>Gère les articles, leurs textes, leurs photos et leur publication.</p><a class="ghost" href="/actualites">← Retour aux actualités publiques</a></div>'+(S.admin?newsAdminHTML():adminGate());
+  if(S.view==="newsadmin"){
+    // Conserver le brouillon de l'administrateur lorsqu'un chargement asynchrone
+    // déclenche un nouveau rendu (notamment le chargement de la liste des actualités).
+    var newsDraft=null,newsEditor=document.getElementById("admin-news-editor");
+    if(newsEditor){
+      newsDraft={};
+      ["news-original-slug","news-title","news-slug","news-date","news-dept","news-description","news-paragraphs","news-image","news-sources"].forEach(function(id){
+        var field=document.getElementById(id);if(field)newsDraft[id]=field.value;
+      });
+      var publishedField=document.getElementById("news-published");
+      if(publishedField)newsDraft["news-published"]=publishedField.checked;
+      var statusField=document.getElementById("news-admin-status");
+      if(statusField)newsDraft["news-admin-status"]=statusField.textContent;
+      var formTitle=document.getElementById("news-form-title");
+      if(formTitle)newsDraft["news-form-title"]=formTitle.textContent;
+    }
+    $("#v-newsadmin").innerHTML='<div class="courses-head"><div class="gem-eyebrow">ELO COURSE · ESPACE PRIVÉ</div><h2>Administration des actualités</h2><p>Gère les articles, leurs textes, leurs photos et leur publication.</p><a class="ghost" href="/actualites">← Retour aux actualités publiques</a></div>'+(S.admin?newsAdminHTML():adminGate());
+    if(newsDraft){
+      Object.keys(newsDraft).forEach(function(id){
+        var field=document.getElementById(id);if(!field)return;
+        if(id==="news-published")field.checked=!!newsDraft[id];
+        else if(id==="news-admin-status"||id==="news-form-title")field.textContent=newsDraft[id];
+        else field.value=newsDraft[id];
+      });
+    }
+  }
   else if(S.view==="me")$("#v-me").innerHTML=meHTML(st);
   else if(S.view==="help")$("#v-help").innerHTML=helpHTML();
   else if(S.view==="chrono")$("#v-chrono").innerHTML=chronoHTML();
