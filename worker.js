@@ -66,7 +66,7 @@ async function getData(env) {
           const cachedData = cachedRows?.[0]?.data;
           if (cachedData && Array.isArray(cachedData.runners) && Array.isArray(cachedData.races)) {
             siteDataCache.data = cachedData;
-            siteDataCache.expiresAt = Date.now() + 60000;
+            siteDataCache.expiresAt = Date.now() + 300000;
             return cachedData;
           }
         }
@@ -79,11 +79,11 @@ async function getData(env) {
     if (!data || !Array.isArray(data.runners) || !Array.isArray(data.races)) throw new Error("Données publiques indisponibles");
     try {
       if (edgeCache) await edgeCache.put(cacheKey,new Response(JSON.stringify(rows),{
-        headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60"}
+        headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300"}
       }));
     } catch (_) {}
     siteDataCache.data = data;
-    siteDataCache.expiresAt = Date.now() + 60000;
+    siteDataCache.expiresAt = Date.now() + 300000;
     return data;
   })().finally(function(){siteDataCache.pending=null;});
   return siteDataCache.pending;
