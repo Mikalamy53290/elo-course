@@ -2397,7 +2397,7 @@ document.addEventListener("click",function(e){
     document.getElementById("news-sources").value=(item.sources||[]).map(function(s){return (s.label||"Source")+" | "+(s.url||"");}).join("\n");
     document.getElementById("news-published").checked=item.published!==false;
     document.getElementById("news-form-title").textContent="Modifier : "+(item.title||item.slug);
-    document.getElementById("admin-news-editor").scrollIntoView({behavior:"smooth",block:"start"});return;
+    var editHeading=document.getElementById("news-form-title");if(editHeading)editHeading.scrollIntoView({behavior:"smooth",block:"start"});var titleField=document.getElementById("news-title");if(titleField){setTimeout(function(){titleField.focus();},350);}return;
   }
   if(a==="newsclear"){
     ["news-original-slug","news-title","news-slug","news-description","news-paragraphs","news-image","news-sources"].forEach(function(id){var el=document.getElementById(id);if(el)el.value="";});newsUploadedImageUrl="";
