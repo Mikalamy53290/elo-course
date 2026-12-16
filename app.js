@@ -1,7 +1,7 @@
 (function(){
 var TEST_BUILD=false; // Synchronisation Supabase activee.
 var SUPABASE_URL="https://gkxsxaeexbxyswlsftsz.supabase.co",SUPABASE_KEY="sb_publishable_jiboviI5BaRii9_Lz9JK_A_qwXsVC-O";
-var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),remoteReady=false,saveTimer=null,saveInFlight=false,siteDataExtra={},siteDataRevision=null,editorialNewsAdminCache=[],editorialNewsAdminLoading=false;
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),remoteReady=false,saveTimer=null,saveInFlight=false,siteDataExtra={},siteDataRevision=null,siteDataLoaded=false,siteDataLoading=null,siteDataError=null,editorialNewsAdminCache=[],editorialNewsAdminLoading=false;
 // Cache ELO : les calculs coûteux sont réutilisés tant que les résultats ne changent pas.
 var eloCache={},eloFingerprint=null,eloVersion=0,eloWorker=null,eloWorkerUrl=null,eloWorkerFailed=false,eloPending={},profileRankCacheState=null,profileRankCacheRunners=null,profileRankCacheValue=null,boardCacheState=null,boardCacheRunners=null,boardCacheValue={},fightMetricCacheState=null,fightMetricCache={},authUser=null,linkedRunner=null,pendingRunner=null,elocoinsBalance=0,referralCode='',referralUsageCount=0,avatarMap={},runnerDetails={},socialBusy=false;
 function invalidateEloCache(){
@@ -987,13 +987,10 @@ function trashHTML(){
 }
 function accueilHTML(st){
   var homeSeo='<section class="seo-intro" aria-labelledby="seo-home-title"><h1 id="seo-home-title">Classement Elo des coureurs en Maine-et-Loire, Mayenne et Sarthe</h1><p>ELO COURSE rassemble les résultats des courses à pied sur route et des courses nature en Maine-et-Loire (49), Mayenne (53) et Sarthe (72).</p><p>Consultez les classements, les chronos, les résultats des épreuves et les profils des coureurs. Les classements sont établis à partir des résultats de course publiés.</p></section>';
-  var totalRunners=uniqueRunnerCount().toLocaleString("fr-FR"),totalRanked=(eloPending[String(S.dist||"all")]===eloVersion?"Calcul…":classifiedRunnerCount(st).toLocaleString("fr-FR")),totalRaces=S.races.length.toLocaleString("fr-FR"),totalResults=totalResultCount().toLocaleString("fr-FR");
-  function raceLastImportAt(c){var batches=Array.isArray(c.importBatches)?c.importBatches:[],latestAt="";batches.forEach(function(batch){var at=String(batch&&batch.createdAt||"");if(at>latestAt)latestAt=at;});return latestAt;}var latest=S.races.slice().filter(function(c){return c.date;}).sort(function(a,b){var ia=raceLastImportAt(a)||String(a.date||"")+"T00:00:00",ib=raceLastImportAt(b)||String(b.date||"")+"T00:00:00";return ib.localeCompare(ia);}).slice(0,3);
   var h='<section class="home-scope-title" aria-label="Types de courses ELO COURSE"><h2>COURSES SUR ROUTE ET COURSES NATURE</h2></section>'+homeSeo+'<section class="home-news-card" aria-label="Actualités ELO COURSE" style="margin:14px 0 20px;padding:16px 18px;border:1px solid #e58a32;border-radius:14px;background:linear-gradient(110deg,#352313,#172b3d);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><div style="font-size:11px;font-weight:900;letter-spacing:.12em;color:#ffc18e">À LA UNE · 49 · 53 · 72</div><h2 style="margin:4px 0 5px;color:#ffad5c">Les actualités des courses près de chez vous</h2><p style="margin:0;color:#e0e8ef;font-size:14px"><a href="/actualites/agenda-running-sarthe-mayenne-maine-et-loire-decembre-2026" style="color:#fff;text-decoration:underline">Le calendrier de décembre</a> · <a href="/actualites/maine-et-loire-cross-es-haut-anjou-segre-decembre-2026" style="color:#fff;text-decoration:underline">Le cross de Segré</a> · <a href="/actualites/sarthe-guecel-yard-course-solidaire-guecelard-novembre-2026" style="color:#fff;text-decoration:underline">Le Guécé’yard</a></p></div><a href="/actualites" style="display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:9px;background:#f08a32;color:#21150c;text-decoration:none;font-weight:900;white-space:nowrap">Lire les actualités →</a></section><section class="gem-home-hero"><div class="gem-hero-copy"><div class="gem-eyebrow"><span class="gem-live-dot"></span> LE CLASSEMENT RUNNING RÉGIONAL</div><h2>Chaque course<br><em>fait évoluer</em> ton ELO.</h2><p>Les résultats officiels du Maine-et-Loire, de la Mayenne et de la Sarthe réunis dans un classement unique. Retrouve les coureurs, leurs performances et leur progression.</p><div class="home-actions"><button class="btn gem-primary" data-act="view" data-v="rank">Explorer le classement <span aria-hidden="true">→</span></button><a class="btn" href="boutique.html" style="background:linear-gradient(135deg,#FFD166,#E7A928);color:#172B3D;font-weight:900;border:2px solid #fff4c2;box-shadow:0 6px 22px #d6a83c66;text-decoration:none">🛍️ Ouvrir la boutique ELOCOINS</a></div><div class="gem-trust"><span>✓ Résultats officiels · Classement dès une course · Profils coureurs</span></div></div><div class="gem-hero-art" aria-hidden="true"><div class="gem-ring gem-ring-one"></div><div class="gem-ring gem-ring-two"></div><div class="gem-runner-mark">ELO<span>+</span></div><div class="gem-art-label">49&nbsp; · &nbsp;53&nbsp; · &nbsp;72</div></div></section>';
   h+='<section class="home-training-card" aria-labelledby="home-training-title"><div class="home-training-mark" aria-hidden="true">ELO<span>+</span></div><div class="home-training-copy"><div class="home-training-kicker">ELO COURSE · PRÉPARATION PERSONNALISÉE</div><h2 id="home-training-title">Mon entraînement</h2><p>Prépare ta prochaine course avec un plan personnalisé, des séances détaillées et un calendrier que tu peux adapter à ton emploi du temps.</p><a class="home-training-link" href="https://elo-course.eu/training.html">Accéder à Mon entraînement <span aria-hidden="true">→</span></a></div></section>';
   h+='<nav class="home-shortcuts" aria-label="Accès rapides"><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="rank" aria-label="Ouvrir le classement ELO"><span class="home-shortcut-icon" aria-hidden="true">🏆</span><span class="home-shortcut-copy"><strong>Classement ELO</strong><small>Voir les classements</small></span></button><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="races" aria-label="Consulter les résultats des courses"><span class="home-shortcut-icon" aria-hidden="true">🏁</span><span class="home-shortcut-copy"><strong>Résultats</strong><small>Retrouver les courses</small></span></button><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="upcoming" aria-label="Voir les courses à venir"><span class="home-shortcut-icon" aria-hidden="true">📅</span><span class="home-shortcut-copy"><strong>Courses à venir</strong><small>Préparer sa prochaine épreuve</small></span></button><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="me" aria-label="Rechercher un profil coureur"><span class="home-shortcut-icon" aria-hidden="true">👤</span><span class="home-shortcut-copy"><strong>Coureurs</strong><small>Rechercher un profil</small></span></button></nav>';
   h+='<section class="home-course-explorer" aria-label="Explorer les courses par département" style="margin:22px 0;padding:17px;border:1px solid #38566b;border-radius:16px;background:linear-gradient(130deg,#142c40,#1b3b4c)"><div class="gem-eyebrow">AGENDA DES RÉSULTATS · 49 · 53 · 72</div><h3 class="home-section-title" style="margin:5px 0 7px">Explorer les courses</h3><p style="margin:0 0 13px;color:#cbd8e1;font-size:14px">Accède directement aux résultats de ton département ou consulte toutes les épreuves.</p><div class="department-tabs" role="group" aria-label="Choisir un département"><button class="btn gem-primary" data-act="home-racedepartment" data-v="Tous">Toutes les courses</button><button class="ghost" data-act="home-racedepartment" data-v="Sarthe">72 · Sarthe</button><button class="ghost" data-act="home-racedepartment" data-v="Mayenne">53 · Mayenne</button><button class="ghost" data-act="home-racedepartment" data-v="Maine-et-Loire">49 · Maine-et-Loire</button></div></section>';
-  if(latest.length){h+='<div class="gem-section-head gem-latest-head"><div><div class="gem-eyebrow">LES DERNIÈRES ÉPREUVES</div><h3 class="home-section-title">Courses récemment intégrées</h3></div><button class="ghost" data-act="view" data-v="races">Toutes les courses →</button></div><div class="home-latest gem-latest">';h+=latest.map(function(c){var importedAt=raceLastImportAt(c),eventDate=c.date?new Date(c.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}):'DATE NC',importDate=importedAt?new Date(importedAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}):'';return '<div class="card gem-race-card"><div class="gem-race-date">Course : '+eventDate+(importDate?' · Intégrée le '+importDate:'')+'</div><strong>'+esc(c.name)+'</strong><p class="meta">'+esc(c.dist||'Distance non précisée')+' · '+((c.results||[]).length.toLocaleString('fr-FR'))+' résultats</p><button class="ghost" data-act="homerace" data-v="'+esc(c.id)+'">Consulter les résultats <span aria-hidden="true">→</span></button></div>';}).join('')+'</div>';}
   h+='<div class="gem-footnote">Les classements sont établis à partir des résultats officiels des courses chronométrées. Un profil entre dans le classement ELO officiel dès une course.</div>';
   return h;
 }
@@ -1383,11 +1380,45 @@ function testPreviewHTML(){
   if(S.testPreview==='organizer')return '<div class="card"><button class="ghost" data-act="closeTestPreview">← Retour</button><h2>🏁 Espace organisateur — aperçu de test</h2><p class="meta">Bac à sable local : aucune annonce réelle ne sera publiée.</p><label>Nom de l’association</label><input id="testorgname" value="Association Démonstration"><label>Nom de la course</label><input id="testorgrace" value="Les Foulées de Démonstration"><label>Date</label><input id="testorgdate" type="date" value="2027-05-16"><label>Département</label><select id="testorgdept"><option>Loire-Atlantique</option><option>Maine-et-Loire</option><option>Mayenne</option><option>Sarthe</option><option>Vendée</option></select><label>Distance</label><input id="testorgdist" value="10 km"><label>Lien d’inscription</label><input id="testorglink" type="url" placeholder="https://…"><label>Présentation</label><textarea id="testorgdesc" rows="3" placeholder="Présentez votre événement…"></textarea><button class="btn" data-act="testOrganizerPublish">Simuler la publication</button><p class="msg" id="testorgmsg">Aperçu uniquement : aucune donnée ne sera envoyée au serveur.</p></div>';
   return '';
 }
+function siteDataRequired(view){return ["rank","races","me","ghost","chrono","live"].indexOf(view)>=0;}
+async function ensureSiteDataLoaded(){
+  if(siteDataLoaded)return true;
+  if(siteDataLoading)return siteDataLoading;
+  siteDataError=null;
+  siteDataLoading=(async function(){
+    var q=await sb.from("site_data").select("data,updated_at").eq("id",1).maybeSingle();
+    if(q.error)throw q.error;
+    if(!q.data||!q.data.data)throw new Error("Aucune ligne de données trouvée dans site_data (id=1).");
+    var d=q.data.data;
+    if(!q.data.updated_at)throw new Error("Version de sauvegarde absente dans site_data.");
+    if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides.");
+    var extra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)extra[k]=d[k];});
+    var exclusionsQuery=await sb.from("runner_result_exclusions").select("runner_id,race_id");
+    if(exclusionsQuery.error)throw exclusionsQuery.error;
+    siteDataRevision=q.data.updated_at;siteDataExtra=extra;
+    S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];
+    profileResultExclusions=Array.isArray(exclusionsQuery.data)?exclusionsQuery.data:[];profileExclusionsLoaded=true;
+    remoteReady=true;siteDataLoaded=true;
+    try{localStorage.removeItem(KEY)}catch(ignoreLegacyCache){}
+    invalidateEloCache();reconcileStoredRankFilters();refreshSeoRankCache();
+    return true;
+  })().catch(function(error){siteDataError=error;remoteReady=false;throw error;}).finally(function(){siteDataLoading=null;});
+  return siteDataLoading;
+}
+
 function render(){window.ELO_ADMIN_MODE=!!S.admin;document.body.classList.toggle("elo-profile-view",S.view==="me"||(S.view==="rank"&&!!S.publicProfile));setTimeout(arrows,30);
+   if(siteDataRequired(S.view)&&!siteDataLoaded){
+     var waitingHost=document.getElementById("v-"+S.view);
+     if(waitingHost)waitingHost.innerHTML=siteDataError?'<p class="msg" role="alert">Les données de cette rubrique n’ont pas pu être chargées : '+esc(siteDataError.message||"erreur inconnue")+'. Recharge la page pour réessayer.</p>':'<p class="empty">Chargement des données ELO COURSE…</p>';
+     ["accueil","rank","races","newsadmin","me","help","chrono","organizer","upcoming","live","ghost"].forEach(function(v){var sec=document.getElementById("v-"+v);if(sec)sec.classList.toggle("on",v===S.view);});
+     var homeBackWaiting=document.getElementById("global-home-wrap");if(homeBackWaiting)homeBackWaiting.hidden=(S.view==="accueil");
+     if(!siteDataError)ensureSiteDataLoaded().then(function(){render();}).catch(function(){render();});
+     return;
+   }
   if(S.view==="races"&&!raceCitiesLoaded&&!raceCitiesLoading)ensureRaceCitiesLoaded();
   if(S.view==="ghost"){sendGhostVirtualRaceTitles();if(eloCache.all)sendGhostRaceTitles();}
   // Le calcul ELO reste partagé, mais seule la rubrique visible est reconstruite.
-  var needsStats=S.view==="rank"||S.view==="me"||S.view==="accueil";
+  var needsStats=S.view==="rank"||S.view==="me";
   var st=needsStats?compute(undefined,S.rankClass||"all"):(eloCache[String(S.rankClass||"all")]||ALL||{});if(needsStats)ALL=st;
   var top=document.getElementById("topinfo");if(top)top.innerHTML=topInfoHTML(st);var pop=document.getElementById("accountpopover");if(pop){pop.hidden=!accountPopoverOpen;pop.innerHTML=accountPopoverOpen?accountPanelHTML():"";if(accountPopoverOpen&&accountMode==='signup'){refreshReferralUsage();var referralInput=document.getElementById('signupreferral');if(referralInput&&!referralInput.dataset.usageBound){referralInput.dataset.usageBound='1';referralInput.addEventListener('input',function(){refreshReferralUsage();});}}}
   if(S.view==="accueil")$("#v-accueil").innerHTML=accueilHTML(st);
@@ -2897,19 +2928,17 @@ document.addEventListener("click",function(e){
   }
 });
 sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();if(session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID)refreshSeoRankCache();render();},0);});
-// Lecture des données publiques et synchronisation des modifications réservée au compte administrateur.
+// L'accueil reste léger : les données complètes ne sont lues qu'à l'ouverture d'une rubrique qui en a besoin.
 (async function(){
   try{
     var auth=await sb.auth.getSession();
     await refreshRunnerAuth();
-    // Restaurer le mode administrateur uniquement si la session Supabase appartient au compte autorisé.
     S.admin=!!(adminModeExplicit&&auth.data.session&&auth.data.session.user&&auth.data.session.user.id===ADMIN_AUTH_USER_ID);
-    var q=await sb.from("site_data").select("data,updated_at").eq("id",1).maybeSingle();
-    if(q.error)throw q.error;
-    if(q.data&&q.data.data){var d=q.data.data;if(!q.data.updated_at)throw new Error("Version de sauvegarde absente dans site_data. Aucune sauvegarde automatique ne sera autorisée.");siteDataRevision=q.data.updated_at;if(!Array.isArray(d.runners)||!Array.isArray(d.races))throw new Error("Structure site_data inattendue : les tableaux runners et races sont absents ou invalides. Aucune donnée locale ou distante ne sera remplacée.");siteDataExtra={};Object.keys(d).forEach(function(k){if(["runners","races","chronos","likes","liked","trash"].indexOf(k)===-1)siteDataExtra[k]=d[k];});S.runners=d.runners;S.races=d.races;S.chronos=Array.isArray(d.chronos)?d.chronos:[];S.likes=d.likes||{};S.liked=d.liked||{};S.trash=Array.isArray(d.trash)?d.trash:[];}else{throw new Error("Aucune ligne de données trouvée dans site_data (id=1). Aucune sauvegarde automatique effectuée.");}
-    var exclusionsQuery=await sb.from('runner_result_exclusions').select('runner_id,race_id');if(exclusionsQuery.error)throw exclusionsQuery.error;profileResultExclusions=Array.isArray(exclusionsQuery.data)?exclusionsQuery.data:[];profileExclusionsLoaded=true;
-    remoteReady=true;try{localStorage.removeItem(KEY)}catch(ignoreLegacyCache){}loadUpcomingCourses();invalidateEloCache();reconcileStoredRankFilters();render();refreshSeoRankCache();
-  }catch(e){remoteReady=false;console.error("Lecture Supabase impossible :",e);msg.sync="Lecture Supabase impossible : "+(e.message||"erreur inconnue")+". Aucune sauvegarde automatique effectuée.";render();}
+    render();
+  }catch(e){
+    remoteReady=false;console.error("Initialisation Supabase impossible :",e);
+    msg.sync="Initialisation Supabase impossible : "+(e.message||"erreur inconnue");render();
+  }
 })();
 
 })();
