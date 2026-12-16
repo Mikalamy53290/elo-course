@@ -2161,17 +2161,22 @@ target.postMessage({type:"elo-ghost-virtual-race-data",raceId:String(course.id),
 })();
 
 
+var newsUploadedImageUrl="";
 document.addEventListener("change",function(e){
   if(!e.target||e.target.id!=="news-image-file")return;
   var file=e.target.files&&e.target.files[0];if(!file)return;
   if(!S.admin||!authUser||authUser.id!==ADMIN_AUTH_USER_ID){alert("Action réservée à l’administration.");e.target.value="";return;}
   if(["image/jpeg","image/png","image/webp"].indexOf(file.type)<0||file.size>5*1024*1024){alert("Choisis une image JPG, PNG ou WebP de 5 Mo maximum.");e.target.value="";return;}
-  (async function(){var status=document.getElementById("news-admin-status");try{
-    if(status)status.textContent="Envoi de la photo…";
-    var ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path="editorial-news/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    var up=await sb.storage.from("elo-upcoming-posters").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});if(up.error)throw up.error;
-    var url=sb.storage.from("elo-upcoming-posters").getPublicUrl(path).data.publicUrl;document.getElementById("news-image").value=url;if(status)status.textContent="Photo envoyée. Enregistre maintenant l’article pour publier la modification.";
-  }catch(err){if(status)status.textContent="Envoi impossible : "+(err.message||"erreur Supabase");}})();
+  var status=document.getElementById("news-admin-status");
+  if(status)status.textContent="Envoi de la photo…";
+  var fileToUpload=file;
+  (async function(){try{
+    var path="editorial-news/"+Date.now()+"-"+fileToUpload.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    var up=await sb.storage.from("elo-upcoming-posters").upload(path,fileToUpload,{cacheControl:"3600",contentType:fileToUpload.type,upsert:false});if(up.error)throw up.error;
+    newsUploadedImageUrl=sb.storage.from("elo-upcoming-posters").getPublicUrl(path).data.publicUrl;
+    var imageField=document.getElementById("news-image");if(imageField)imageField.value=newsUploadedImageUrl;
+    var currentStatus=document.getElementById("news-admin-status");if(currentStatus)currentStatus.textContent="Photo envoyée. Enregistre maintenant l’article.";
+  }catch(err){var currentStatus=document.getElementById("news-admin-status");if(currentStatus)currentStatus.textContent="Envoi impossible : "+(err.message||"erreur Supabase");}})();
 });
 
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="orgposter"){var file=e.target.files&&e.target.files[0],preview=document.getElementById("orgposterpreview"),box=document.getElementById("orgposterpreviewbox");if(!file)return;if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>5*1024*1024){alert("Choisis une image JPG, PNG ou WebP de 5 Mo maximum.");e.target.value="";return;}if(preview){preview.src=URL.createObjectURL(file);if(box)box.style.display="block";}else{var wrap=document.createElement("div");wrap.style.cssText="margin:8px 0 14px";var img=document.createElement("img");img.id="orgposterpreview";img.alt="Aperçu de la nouvelle affiche";img.src=URL.createObjectURL(file);img.style.cssText="display:block;width:100%;max-width:320px;max-height:220px;object-fit:contain;border-radius:12px;background:#0B1724";wrap.appendChild(img);e.target.insertAdjacentElement("afterend",wrap);}}else if(e.target&&e.target.id==="signupdob"){var box=document.getElementById("signupguardianbox");if(box){var v=e.target.value,parts=v.split("-").map(Number),now=new Date(),age=now.getFullYear()-parts[0];if(now.getMonth()+1<parts[1]||(now.getMonth()+1===parts[1]&&now.getDate()<parts[2]))age--;var minor=!!v&&age<18;box.style.display=minor?"block":"none";if(!minor){var consent=document.getElementById("signupguardian"),mail=document.getElementById("signupguardianemail");if(consent)consent.checked=false;if(mail)mail.value="";}}}});
@@ -2379,14 +2384,14 @@ document.addEventListener("click",function(e){
     document.getElementById("news-dept").value=item.department||"Sarthe";
     document.getElementById("news-description").value=item.description||"";
     document.getElementById("news-paragraphs").value=(item.paragraphs||[]).join("\n\n");
-    document.getElementById("news-image").value=item.image||"";
+    document.getElementById("news-image").value=item.image||"";newsUploadedImageUrl=item.image||"";
     document.getElementById("news-sources").value=(item.sources||[]).map(function(s){return (s.label||"Source")+" | "+(s.url||"");}).join("\n");
     document.getElementById("news-published").checked=item.published!==false;
     document.getElementById("news-form-title").textContent="Modifier : "+(item.title||item.slug);
     document.getElementById("admin-news-editor").scrollIntoView({behavior:"smooth",block:"start"});return;
   }
   if(a==="newsclear"){
-    ["news-original-slug","news-title","news-slug","news-description","news-paragraphs","news-image","news-sources"].forEach(function(id){var el=document.getElementById(id);if(el)el.value="";});
+    ["news-original-slug","news-title","news-slug","news-description","news-paragraphs","news-image","news-sources"].forEach(function(id){var el=document.getElementById(id);if(el)el.value="";});newsUploadedImageUrl="";
     document.getElementById("news-date").value=new Date().toISOString().slice(0,10);document.getElementById("news-published").checked=true;document.getElementById("news-form-title").textContent="Ajouter une actualité";return;
   }
   if(a==="newsdelete"){
@@ -2395,7 +2400,7 @@ document.addEventListener("click",function(e){
   }
   if(a==="newssave"){
     if(!S.admin||!authUser||authUser.id!==ADMIN_AUTH_USER_ID){alert("Action réservée à l’administrateur.");return;}
-    var title=document.getElementById("news-title").value.trim(),slug=document.getElementById("news-slug").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,""),date=document.getElementById("news-date").value,description=document.getElementById("news-description").value.trim(),paragraphs=document.getElementById("news-paragraphs").value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean),image=document.getElementById("news-image").value.trim(),sources=document.getElementById("news-sources").value.split(/\r?\n/).map(function(line){var p=line.split("|");return {label:(p.shift()||"").trim(),url:p.join("|").trim()};}).filter(function(s){return s.label&&/^https:\/\//i.test(s.url);}),original=document.getElementById("news-original-slug").value;
+    var title=document.getElementById("news-title").value.trim(),slug=document.getElementById("news-slug").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,""),date=document.getElementById("news-date").value,description=document.getElementById("news-description").value.trim(),paragraphs=document.getElementById("news-paragraphs").value.split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean),image=(document.getElementById("news-image").value.trim()||newsUploadedImageUrl),sources=document.getElementById("news-sources").value.split(/\r?\n/).map(function(line){var p=line.split("|");return {label:(p.shift()||"").trim(),url:p.join("|").trim()};}).filter(function(s){return s.label&&/^https:\/\//i.test(s.url);}),original=document.getElementById("news-original-slug").value;
     if(!title||!slug||!date||!description||!paragraphs.length){alert("Complète le titre, l’adresse, la date, le résumé et au moins un paragraphe.");return;}
     if(image&&!/^https:\/\//i.test(image)){alert("L’adresse de la photo doit commencer par https://.");return;}
     var list=Array.isArray(siteDataExtra.editorialNews)?siteDataExtra.editorialNews.slice():[];
