@@ -2265,6 +2265,31 @@ document.addEventListener("click",function(e){
     }
   }
   if(destination==="upcoming")loadUpcomingCourses();
+  // Umami ne détecte pas les vues internes de cette application monopage,
+  // car la navigation ne modifie pas l'URL via History API. On envoie donc
+  // explicitement une page vue avec une URL représentative de la rubrique.
+  try{
+    var umamiViews={
+      accueil:{url:"/",title:"Accueil - ELO COURSE"},
+      rank:{url:"/rubrique/classement",title:"Classement ELO - ELO COURSE"},
+      races:{url:"/rubrique/courses",title:"Courses et résultats - ELO COURSE"},
+      upcoming:{url:"/rubrique/courses-a-venir",title:"Courses à venir - ELO COURSE"},
+      me:{url:"/rubrique/profil",title:"Profil coureur - ELO COURSE"},
+      help:{url:"/rubrique/reglement",title:"Règlement - ELO COURSE"},
+      chrono:{url:"/rubrique/chrono",title:"Chronométrage - ELO COURSE"},
+      organizer:{url:"/rubrique/organisateur",title:"Espace organisateur - ELO COURSE"},
+      live:{url:"/rubrique/direct",title:"Suivi en direct - ELO COURSE"},
+      ghost:{url:"/rubrique/mode-ghost",title:"Mode Ghost - ELO COURSE"}
+    };
+    var umamiView=umamiViews[destination];
+    if(umamiView&&window.umami&&typeof window.umami.track==="function"){
+      window.umami.track(function(props){
+        return Object.assign({},props,{url:umamiView.url,title:umamiView.title});
+      });
+    }
+  }catch(umamiError){
+    console.warn("Suivi Umami de la rubrique indisponible.",umamiError);
+  }
 },true);
 
 document.addEventListener("input",function(e){
