@@ -533,11 +533,11 @@ const EDITORIAL_NEWS = [
     date:"2026-12-13",
     department:"Mayenne",
     title:"Résultats de la course nature de Nuillé-sur-Vicoin 2026 : 8,9 km",
-    description:"Consultez les résultats de la course nature de Nuillé-sur-Vicoin du 13 décembre 2026 : 960 résultats publiés sur 8,9 km.",
-    headings:["Le classement de Nuillé-sur-Vicoin est disponible","960 résultats publiés sur 8,9 km","Une course nature en Mayenne"],
+    description:"Consultez les résultats de la course nature de Nuillé-sur-Vicoin du 13 décembre 2026 : 970 résultats publiés sur 8,9 km.",
+    headings:["Le classement de Nuillé-sur-Vicoin est disponible","970 résultats publiés sur 8,9 km","Une course nature en Mayenne"],
     paragraphs:[
       "La course nature de Nuillé-sur-Vicoin s’est déroulée le dimanche 13 décembre 2026 en Mayenne. Le classement est maintenant disponible sur ELO COURSE.",
-      "L’épreuve proposait un parcours de 8,9 kilomètres. Le classement publié rassemble 960 résultats, avec les places et les chronos disponibles pour retrouver sa performance.",
+      "L’épreuve proposait un parcours de 8,9 kilomètres. Le classement publié rassemble 970 résultats, avec les places et les chronos disponibles pour retrouver sa performance.",
       "La fiche permet de consulter le classement complet et de rechercher un coureur par son nom. Les résultats intégrés sur ELO COURSE contribuent au suivi des performances et au classement ELO.",
       "ELO COURSE référence les résultats des courses sur route et des courses nature en Mayenne (53), Sarthe (72) et Maine-et-Loire (49)."
     ],
