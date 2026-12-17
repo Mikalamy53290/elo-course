@@ -1178,6 +1178,40 @@ async function routeSEO(request, env) {
       return new Response(layout({title:"Classement ELO momentanément indisponible | ELO COURSE",description:"Les classements ELO COURSE seront de nouveau disponibles dans quelques instants.",canonical:SITE+path,robots:"noindex,follow",body:"<h1>Classement momentanément indisponible</h1><p>Les données du classement ne sont pas accessibles pour le moment. Réessayez dans quelques instants.</p><p><a href=\"/rubrique/classement\">Retour aux classements ELO</a></p>"}),{status:503,headers:{"content-type":"text/html; charset=utf-8","retry-after":"60","cache-control":"no-store"}});
     }
   }
+  if (path === "/api/home-latest-races" && request.method === "GET") {
+    try {
+      const data = await getData(env);
+      const latest = (data.races || [])
+        .filter(race => race && race.date)
+        .map(race => {
+          const batches = Array.isArray(race.importBatches) ? race.importBatches : [];
+          const importedAt = batches.reduce((latestAt, batch) => {
+            const at = String(batch && batch.createdAt || "");
+            return at > latestAt ? at : latestAt;
+          }, "");
+          return {
+            id: String(race.id),
+            name: String(race.name || race.event || "Course"),
+            dist: String(race.dist || ""),
+            date: String(race.date),
+            importedAt,
+            resultsCount: Array.isArray(race.results) ? race.results.length : 0,
+            sortAt: importedAt || String(race.date) + "T00:00:00"
+          };
+        })
+        .sort((a, b) => b.sortAt.localeCompare(a.sortAt))
+        .slice(0, 3)
+        .map(({sortAt, ...race}) => race);
+      return new Response(JSON.stringify(latest), {
+        headers: {"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60"}
+      });
+    } catch (_) {
+      return new Response(JSON.stringify({error:"Dernières courses indisponibles"}), {
+        status:503,
+        headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}
+      });
+    }
+  }
   if (path === "/api/editorial-news" && request.method === "GET") {
     try { const data = await getData(env); return new Response(JSON.stringify(getEditorialNews(data)),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=60","access-control-allow-origin":SITE}}); }
     catch (_) { return new Response(JSON.stringify({error:"Actualités indisponibles"}),{status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}}); }
