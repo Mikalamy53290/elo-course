@@ -2952,7 +2952,7 @@ document.addEventListener("click",function(e){
     else{b.dataset.arm=1;b.textContent="Confirmer : tout effacer ?"}
   }
 });
-sb.auth.onAuthStateChange(function(event,session){setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();if(session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID)refreshSeoRankCache();render();},0);});
+sb.auth.onAuthStateChange(function(event,session){if(event==="INITIAL_SESSION")return;setTimeout(async function(){S.admin=!!(adminModeExplicit&&session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID);await refreshRunnerAuth();if(session&&session.user&&session.user.id===ADMIN_AUTH_USER_ID)refreshSeoRankCache();render();},0);});
 // L'accueil reste léger : les données complètes ne sont lues qu'à l'ouverture d'une rubrique qui en a besoin.
 (async function(){
   try{
