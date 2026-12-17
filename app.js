@@ -991,6 +991,7 @@ function accueilHTML(st){
   h+='<section class="home-training-card" aria-labelledby="home-training-title"><div class="home-training-mark" aria-hidden="true">ELO<span>+</span></div><div class="home-training-copy"><div class="home-training-kicker">ELO COURSE · PRÉPARATION PERSONNALISÉE</div><h2 id="home-training-title">Mon entraînement</h2><p>Prépare ta prochaine course avec un plan personnalisé, des séances détaillées et un calendrier que tu peux adapter à ton emploi du temps.</p><a class="home-training-link" href="https://elo-course.eu/training.html">Accéder à Mon entraînement <span aria-hidden="true">→</span></a></div></section>';
   h+='<nav class="home-shortcuts" aria-label="Accès rapides"><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="rank" aria-label="Ouvrir le classement ELO"><span class="home-shortcut-icon" aria-hidden="true">🏆</span><span class="home-shortcut-copy"><strong>Classement ELO</strong><small>Voir les classements</small></span></button><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="races" aria-label="Consulter les résultats des courses"><span class="home-shortcut-icon" aria-hidden="true">🏁</span><span class="home-shortcut-copy"><strong>Résultats</strong><small>Retrouver les courses</small></span></button><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="upcoming" aria-label="Voir les courses à venir"><span class="home-shortcut-icon" aria-hidden="true">📅</span><span class="home-shortcut-copy"><strong>Courses à venir</strong><small>Préparer sa prochaine épreuve</small></span></button><button type="button" class="home-shortcut" aria-pressed="false" data-act="view" data-v="me" aria-label="Rechercher un profil coureur"><span class="home-shortcut-icon" aria-hidden="true">👤</span><span class="home-shortcut-copy"><strong>Coureurs</strong><small>Rechercher un profil</small></span></button></nav>';
   h+='<section class="home-course-explorer" aria-label="Explorer les courses par département" style="margin:22px 0;padding:17px;border:1px solid #38566b;border-radius:16px;background:linear-gradient(130deg,#142c40,#1b3b4c)"><div class="gem-eyebrow">AGENDA DES RÉSULTATS · 49 · 53 · 72</div><h3 class="home-section-title" style="margin:5px 0 7px">Explorer les courses</h3><p style="margin:0 0 13px;color:#cbd8e1;font-size:14px">Accède directement aux résultats de ton département ou consulte toutes les épreuves.</p><div class="department-tabs" role="group" aria-label="Choisir un département"><button class="btn gem-primary" data-act="home-racedepartment" data-v="Tous">Toutes les courses</button><button class="ghost" data-act="home-racedepartment" data-v="Sarthe">72 · Sarthe</button><button class="ghost" data-act="home-racedepartment" data-v="Mayenne">53 · Mayenne</button><button class="ghost" data-act="home-racedepartment" data-v="Maine-et-Loire">49 · Maine-et-Loire</button></div></section>';
+  h+='<section class="home-latest-races-loader" aria-label="Dernières courses intégrées"><div class="gem-section-head"><div><div class="gem-eyebrow">LES DERNIÈRES ÉPREUVES</div><h3 class="home-section-title">Courses récemment intégrées</h3></div><button class="ghost" type="button" data-act="load-home-latest-races">Afficher les 3 dernières courses</button></div><div id="home-latest-races" aria-live="polite"></div></section>';
   h+='<div class="gem-footnote">Les classements sont établis à partir des résultats officiels des courses chronométrées. Un profil entre dans le classement ELO officiel dès une course.</div>';
   return h;
 }
@@ -2570,6 +2571,29 @@ document.addEventListener("click",function(e){
   if(a==='accountMode'){accountMode=v==='login'?'login':'signup';window.selectedRunnerLink=null;render();return;}
   if(a==='selectrunnerlink'){window.selectedRunnerLink=v;var r=S.runners.filter(function(x){return x.id===v})[0],inp=document.getElementById('runnersearch'),box=document.getElementById('runnersearchresults');if(inp&&r)inp.value=r.name;if(box)box.innerHTML=r?'<div class="account-step done"><strong>Fiche sélectionnée : '+esc(r.name)+'</strong><span class="step-check">✓</span></div><button type="button" class="ghost" data-act="clear_runner_selection">Changer de fiche</button>':'';}
   else if(a==='clear_runner_selection'){window.selectedRunnerLink=null;var inp=document.getElementById('runnersearch'),box=document.getElementById('runnersearchresults');if(inp)inp.value='';if(box)box.innerHTML='<p class="meta">Recherche annulée. Tape le nom du coureur.</p>';}
+  else if(a==="load-home-latest-races"){
+     var latestHost=document.getElementById("home-latest-races");
+     if(!latestHost||latestHost.dataset.loading==="1")return;
+     latestHost.dataset.loading="1";
+     latestHost.innerHTML='<p class="meta">Chargement des dernières courses…</p>';
+     (async function(){
+       try{
+         var response=await fetch("/api/home-latest-races",{headers:{accept:"application/json"}});
+         if(!response.ok)throw new Error("HTTP "+response.status);
+         var latest=await response.json();
+         if(!Array.isArray(latest))throw new Error("Réponse invalide");
+         if(!latest.length){latestHost.innerHTML='<p class="meta">Aucune course récente à afficher.</p>';return;}
+         latestHost.innerHTML='<div class="home-latest gem-latest">'+latest.map(function(race){
+           var eventDate=race.date?new Date(race.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"}):"Date non précisée";
+           var importDate=race.importedAt?new Date(race.importedAt).toLocaleDateString("fr-FR",{day:"2-digit",month:"short",year:"numeric"}):"";
+           return '<div class="card gem-race-card"><div class="gem-race-date">Course : '+esc(eventDate)+(importDate?' · Intégrée le '+esc(importDate):'')+'</div><strong>'+esc(race.name)+'</strong><p class="meta">'+esc(race.dist||"Distance non précisée")+' · '+Number(race.resultsCount||0).toLocaleString("fr-FR")+' résultats</p><a class="ghost" href="/course/'+encodeURIComponent(String(race.id))+'">Consulter les résultats →</a></div>';
+         }).join('')+'</div>';
+       }catch(error){
+         latestHost.innerHTML='<p class="msg">Les dernières courses ne sont pas disponibles pour le moment. <button class="ghost" type="button" data-act="load-home-latest-races">Réessayer</button></p>';
+       }finally{latestHost.dataset.loading="0";}
+     })();
+     return;
+   }
   else if(a==="view"){if(b.classList&&b.classList.contains("home-shortcut")){document.querySelectorAll(".home-shortcut").forEach(function(button){button.classList.remove("is-selected");button.setAttribute("aria-pressed","false");});b.classList.add("is-selected");b.setAttribute("aria-pressed","true");}S.testPreview=null;S.publicProfile=null;if(v==="races"&&S.view!=="races"){}render2(v);if(v==="upcoming")loadUpcomingCourses();}
   else if(a==="publicprofile"){accountPopoverOpen=false;S.publicProfile=v;S.view="rank";savePrefs();render();window.scrollTo(0,0)}
   else if(a==="backrank"){S.publicProfile=null;S.view="rank";render();window.scrollTo(0,0)}
