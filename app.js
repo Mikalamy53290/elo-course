@@ -1289,7 +1289,8 @@ function topInfoHTML(st){
       else if(personalHeader)html+='<span class="top-account-elo-points"><strong>'+formatElo(personalHeader.elo)+'</strong> pts ELO</span>';
       html+='</div><button class="top-account-profile" data-act="view" data-v="me">Mon profil</button>';
     }else{
-      html+='<div class="top-account-summary"><span class="top-account-kicker">COMPTE CONNECTÉ</span><strong>'+esc(authUser.email||'Compte ELO COURSE')+'</strong><span>'+(pendingRunner?'Demande de rattachement coureur en attente de validation.':'Accès organisateur disponible.')+'</span></div>';
+      html+='<div class="top-account-summary"><span class="top-account-kicker">COMPTE CONNECTÉ</span><strong>'+(linkedRunner?'Profil coureur rattaché':esc(authUser.email||'Compte ELO COURSE'))+'</strong><span>'+(linkedRunner?'Ton profil ELO et son classement seront chargés à son ouverture.':(pendingRunner?'Demande de rattachement coureur en attente de validation.':'Accès organisateur disponible.'))+'</span></div>';
+      if(linkedRunner)html+='<button class="top-account-profile" data-act="view" data-v="me">Mon profil</button>';
     }
     html+='<button class="top-account-organizer" data-act="view" data-v="organizer">ESPACE ORGANISATEUR</button><button class="toplogin" data-act="runner_logout">DÉCONNEXION</button></div>';
   }else{
