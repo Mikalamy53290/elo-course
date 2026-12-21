@@ -50,6 +50,7 @@ function layout({title,description,canonical,body,robots="index,follow",extraHea
 <style>body{margin:0;background:#0b1724;color:#f1f5f9;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:900px;margin:auto;padding:28px 18px 60px}a{color:#7dd3fc}header{border-bottom:1px solid #294155;padding:16px 18px}header a{font-weight:800;text-decoration:none;color:#fff}h1{line-height:1.2;font-size:clamp(1.8rem,5vw,2.8rem)}.muted{color:#b8c7d6}.panel{background:#172b3d;border:1px solid #294155;border-radius:14px;padding:16px;margin:16px 0}.stats{display:flex;flex-wrap:wrap;gap:10px}.stat{background:#1b3348;border-radius:10px;padding:12px 16px}.stat strong{display:block;font-size:1.3rem}.list{padding-left:20px}.list li{margin:8px 0}.cta{display:inline-block;background:#ef8618;color:#111827;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:9px;margin:8px 8px 8px 0}footer{border-top:1px solid #294155;margin-top:30px;padding-top:18px;font-size:.9rem;color:#b8c7d6}</style>${extraHead}</head><body><header><a href="/" class="home-back-link" aria-label="Retour à l’accueil">← Accueil · ELO COURSE</a> <span class="muted">· Sarthe · Mayenne · Maine-et-Loire</span></header><main>${body}<footer><a href="/actualites">Actualités ELO COURSE</a> · Résultats issus des classements publics des courses. Pour demander la correction ou le retrait d’une fiche, <a href="mailto:mimi.6q@live.fr?subject=Contact%20ELO%20COURSE">écris-nous</a> ou consultez notre <a href="/confidentialite.html">page de confidentialité</a>.<br><a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">Conditions d’utilisation</a> · <a href="/mentions-legales.html">Mentions légales</a></footer></main></body></html>`;
 }
 let siteDataCache = { expiresAt: 0, data: null, pending: null };
+let upcomingCoursesCache = { day: null, expiresAt: 0, data: null, pending: null };
 async function getData(env) {
   if (siteDataCache.data && siteDataCache.expiresAt > Date.now()) return siteDataCache.data;
   if (siteDataCache.pending) return siteDataCache.pending;
@@ -66,7 +67,7 @@ async function getData(env) {
           const cachedData = cachedRows?.[0]?.data;
           if (cachedData && Array.isArray(cachedData.runners) && Array.isArray(cachedData.races)) {
             siteDataCache.data = cachedData;
-            siteDataCache.expiresAt = Date.now() + 300000;
+            siteDataCache.expiresAt = Date.now() + 3600000;
             return cachedData;
           }
         }
@@ -79,11 +80,11 @@ async function getData(env) {
     if (!data || !Array.isArray(data.runners) || !Array.isArray(data.races)) throw new Error("Données publiques indisponibles");
     try {
       if (edgeCache) await edgeCache.put(cacheKey,new Response(JSON.stringify(rows),{
-        headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=300"}
+        headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=3600"}
       }));
     } catch (_) {}
     siteDataCache.data = data;
-    siteDataCache.expiresAt = Date.now() + 300000;
+    siteDataCache.expiresAt = Date.now() + 3600000;
     return data;
   })().finally(function(){siteDataCache.pending=null;});
   return siteDataCache.pending;
@@ -140,52 +141,81 @@ async function getSections(env) {
 }
 async function getUpcomingCourses() {
   const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date());
-  const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
-  const baseUrl=SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,organization_name,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
-  const editorialUrl=SUPABASE_URL + "/rest/v1/elo_editorial_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url,date_status,source_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
-  const responses=await Promise.all([fetch(baseUrl,{headers}),fetch(editorialUrl,{headers})]);
-  if (!responses[0].ok) throw new Error("Supabase upcoming courses HTTP " + responses[0].status);
-  const rows=await responses[0].json();
-  // Une indisponibilité de la table éditoriale ne doit pas faire tomber l’agenda historique.
-  const editorialRows=responses[1].ok?await responses[1].json():[];
-  if (!responses[1].ok) console.warn("Supabase editorial upcoming courses HTTP " + responses[1].status);
-  // Le calendrier public reste strictement limité aux trois départements ELO COURSE.
-  const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
-  const allowed = row => allowedDepartments.has(String(row.department||"")) && ["route","nature","trail"].includes(String(row.discipline||"").toLowerCase());
-  const combined = [
-    ...(Array.isArray(rows)?rows.filter(allowed):[]),
-    ...(Array.isArray(editorialRows)?editorialRows.filter(allowed).map(row=>({...row,is_editorial:true})):[])
-  ];
-  // Une même épreuve peut exister dans les deux tables. On conserve une seule carte
-  // publique, en privilégiant la fiche principale et en récupérant ses liens/affiches.
-  const byEvent = new Map();
-  for (const row of combined) {
-    const key = [
-      slug(row.race_name),
-      String(row.race_date || "").slice(0,10),
-      String(row.department || "").trim().toLowerCase(),
-      slug(row.location || "")
-    ].join("|");
-    const previous = byEvent.get(key);
-    if (!previous) {
-      byEvent.set(key,{...row});
-      continue;
+  if (upcomingCoursesCache.day === today && upcomingCoursesCache.data && upcomingCoursesCache.expiresAt > Date.now()) return upcomingCoursesCache.data;
+  if (upcomingCoursesCache.day === today && upcomingCoursesCache.pending) return upcomingCoursesCache.pending;
+  upcomingCoursesCache.day = today;
+  upcomingCoursesCache.pending = (async function() {
+    const cacheKey = new Request(SITE + "/__worker-cache/upcoming-v1-" + today);
+    let edgeCache = null;
+    try {
+      if (typeof caches !== "undefined" && caches.default) {
+        edgeCache = caches.default;
+        const cached = await edgeCache.match(cacheKey);
+        if (cached) {
+          const cachedCourses = await cached.json();
+          if (Array.isArray(cachedCourses)) {
+            upcomingCoursesCache.data = cachedCourses;
+            upcomingCoursesCache.expiresAt = Date.now() + 900000;
+            return cachedCourses;
+          }
+        }
+      }
+    } catch (_) {}
+    const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
+    const baseUrl=SUPABASE_URL + "/rest/v1/elo_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,organization_name,registration_url,description,poster_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
+    const editorialUrl=SUPABASE_URL + "/rest/v1/elo_editorial_upcoming_courses?select=id,race_name,race_date,department,discipline,distance,location,registration_url,description,poster_url,date_status,source_url&is_published=eq.true&race_date=gte." + today + "&order=race_date.asc";
+    const responses=await Promise.all([fetch(baseUrl,{headers}),fetch(editorialUrl,{headers})]);
+    if (!responses[0].ok) throw new Error("Supabase upcoming courses HTTP " + responses[0].status);
+    const rows=await responses[0].json();
+    // Une indisponibilité de la table éditoriale ne doit pas faire tomber l’agenda historique.
+    const editorialRows=responses[1].ok?await responses[1].json():[];
+    if (!responses[1].ok) console.warn("Supabase editorial upcoming courses HTTP " + responses[1].status);
+    // Le calendrier public reste strictement limité aux trois départements ELO COURSE.
+    const allowedDepartments = new Set(["Sarthe","Mayenne","Maine-et-Loire"]);
+    const allowed = row => allowedDepartments.has(String(row.department||"")) && ["route","nature","trail"].includes(String(row.discipline||"").toLowerCase());
+    const combined = [
+      ...(Array.isArray(rows)?rows.filter(allowed):[]),
+      ...(Array.isArray(editorialRows)?editorialRows.filter(allowed).map(row=>({...row,is_editorial:true})):[])
+    ];
+    // Une même épreuve peut exister dans les deux tables. On conserve une seule carte
+    // publique, en privilégiant la fiche principale et en récupérant ses liens/affiches.
+    const byEvent = new Map();
+    for (const row of combined) {
+      const key = [
+        slug(row.race_name),
+        String(row.race_date || "").slice(0,10),
+        String(row.department || "").trim().toLowerCase(),
+        slug(row.location || "")
+      ].join("|");
+      const previous = byEvent.get(key);
+      if (!previous) {
+        byEvent.set(key,{...row});
+        continue;
+      }
+      const primary = previous.is_editorial && !row.is_editorial ? row : previous;
+      const secondary = primary === previous ? row : previous;
+      byEvent.set(key,{
+        ...secondary,
+        ...primary,
+        registration_url: primary.registration_url || secondary.registration_url || null,
+        poster_url: primary.poster_url || secondary.poster_url || null,
+        description: primary.description || secondary.description || "",
+        source_url: primary.source_url || secondary.source_url || null,
+        date_status: primary.date_status || secondary.date_status || null,
+        is_editorial: !!(primary.is_editorial || secondary.is_editorial)
+      });
     }
-    const primary = previous.is_editorial && !row.is_editorial ? row : previous;
-    const secondary = primary === previous ? row : previous;
-    byEvent.set(key,{
-      ...secondary,
-      ...primary,
-      registration_url: primary.registration_url || secondary.registration_url || null,
-      poster_url: primary.poster_url || secondary.poster_url || null,
-      description: primary.description || secondary.description || "",
-      source_url: primary.source_url || secondary.source_url || null,
-      date_status: primary.date_status || secondary.date_status || null,
-      is_editorial: !!(primary.is_editorial || secondary.is_editorial)
-    });
-  }
-  return Array.from(byEvent.values())
-    .sort((a,b)=>String(a.race_date||"").localeCompare(String(b.race_date||"")));
+    const result = Array.from(byEvent.values()).sort((a,b)=>String(a.race_date||"").localeCompare(String(b.race_date||"")));
+    try {
+      if (edgeCache) await edgeCache.put(cacheKey,new Response(JSON.stringify(result),{
+        headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=900"}
+      }));
+    } catch (_) {}
+    upcomingCoursesCache.data = result;
+    upcomingCoursesCache.expiresAt = Date.now() + 900000;
+    return result;
+  })().finally(function(){upcomingCoursesCache.pending=null;});
+  return upcomingCoursesCache.pending;
 }
 
 
