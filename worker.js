@@ -84,7 +84,7 @@ async function getData(env) {
       }));
     } catch (_) {}
     siteDataCache.data = data;
-    siteDataCache.expiresAt = Date.now() + 300000;
+    siteDataCache.expiresAt = Date.now() + 3600000;
     return data;
   })().finally(function(){siteDataCache.pending=null;});
   return siteDataCache.pending;
