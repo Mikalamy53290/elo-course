@@ -1,41 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Disallow: /compte
+Disallow: /actions
+Disallow: /deconnexion
+Disallow: /sante
 
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /admin
-Disallow: /compte
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /admin
-Disallow: /compte
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /admin
-Disallow: /compte
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /admin
-Disallow: /compte
-
-User-agent: Claude-User
-Allow: /
-Disallow: /admin
-Disallow: /compte
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /admin
-Disallow: /compte
-
-User-agent: Perplexity-User
-Allow: /
-Disallow: /admin
-Disallow: /compte
-
-Sitemap: https://elo-course.eu/sitemap.xml
+Sitemap: https://ma-ruche-virtuelle.mickaellamy.workers.dev/sitemap.xml

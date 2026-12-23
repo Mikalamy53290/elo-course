@@ -1,24 +1,33 @@
 {
-  "name": "elo-course-sarthe-mayenne-maineetloire",
-  "main": "worker.js",
-  "routes": [
-    { "pattern": "elo-course.eu/*", "zone_name": "elo-course.eu" },
-    { "pattern": "*.elo-course.eu/*", "zone_name": "elo-course.eu" }
-  ],
-  "compatibility_date": "2026-11-14",
+  // Ma ruche virtuelle — Cloudflare Workers + D1
+  // Le Worker (worker.ts) sert la page du jeu, gère les comptes et
+  // répond aux actions du jeu en lisant/écrivant dans la base D1
+  // liée sous le nom DB. L'identifiant ci-dessous est celui de la
+  // base « ma-ruche-virtuelle » déjà créée : ce n'est pas un secret.
+  "name": "ma-ruche-virtuelle",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-22",
+  "keep_vars": true,
+  // run_worker_first : INDISPENSABLE. Sans lui, Cloudflare sert
+  // index.html directement, sans passer par le Worker : la page du jeu
+  // s'ouvrait sans connexion, puis les actions répondaient « session
+  // expirée » en boucle. Avec lui, le Worker vérifie le compte
+  // d'abord et redirige vers /connexion si besoin.
+  // html_handling "none" : INDISPENSABLE aussi. Par défaut, Cloudflare
+  // redirige /index.html vers / ; le Worker, qui demande /index.html
+  // après la connexion, renvoyait cette redirection au navigateur,
+  // qui revenait sur / : ERR_TOO_MANY_REDIRECTS après l'inscription.
   "assets": {
-    "directory": "./",
+    "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": true
+    "run_worker_first": true,
+    "html_handling": "none"
   },
-  "observability": {
-    "enabled": true,
-    "logs": {
-      "enabled": true,
-      "invocation_logs": true
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ma-ruche-virtuelle",
+      "database_id": "f208eb0f-b496-4746-8522-a61ea467cebd"
     }
-  },
-  "ai": {
-    "binding": "AI"
-  }
+  ]
 }

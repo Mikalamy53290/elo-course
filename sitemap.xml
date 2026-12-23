@@ -1,19 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://elo-course.eu/</loc></url>
-  <url><loc>https://elo-course.eu/ghost-mode.html</loc></url>
-  <url><loc>https://elo-course.eu/actualites</loc></url>
-  <url><loc>https://elo-course.eu/courses-a-venir</loc></url>
-  <url><loc>https://elo-course.eu/boutique</loc></url>
-  <url><loc>https://elo-course.eu/training</loc></url>
-  <url><loc>https://elo-course.eu/carnet-seances.html</loc></url>
-  <url><loc>https://elo-course.eu/rubrique/classement</loc></url>
-  <url><loc>https://elo-course.eu/rubrique/courses</loc></url>
-  <url><loc>https://elo-course.eu/rubrique/reglement-du-site</loc></url>
-  <url><loc>https://elo-course.eu/rubrique/mode-ghost</loc></url>
-  <url><loc>https://elo-course.eu/ghost-duel.html</loc></url>
-  <url><loc>https://elo-course.eu/ghost-toi-vs-toi.html</loc></url>
-  <url><loc>https://elo-course.eu/ghost-course-virtuelle.html</loc></url>
-  <url><loc>https://elo-course.eu/ghost-calculateur-allure.html</loc></url>
-  <url><loc>https://elo-course.eu/ghost-parcours-records.html</loc></url>
+  <url><loc>https://ma-ruche-virtuelle.mickaellamy.workers.dev/</loc></url>
+  <url><loc>https://ma-ruche-virtuelle.mickaellamy.workers.dev/inscription</loc></url>
+  <url><loc>https://ma-ruche-virtuelle.mickaellamy.workers.dev/connexion</loc></url>
 </urlset>
